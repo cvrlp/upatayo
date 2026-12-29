@@ -16,6 +16,22 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  login:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm --http-port=8180
+    environment:
+      KC_HOSTNAME: http://${UPATAYO_DEV_HOST:-localhost}:8180
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: local-only
+    ports:
+      - "${UPATAYO_DEV_HOST:-127.0.0.1}:8180:8180"
+    volumes:
+      - ./dev/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8180"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
 
 volumes:
   db-data:

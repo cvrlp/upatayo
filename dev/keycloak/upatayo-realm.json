@@ -1,0 +1,53 @@
+{
+  "realm": "upatayo",
+  "displayName": "upatayo",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "upatayo-web",
+      "name": "upatayo website",
+      "publicClient": false,
+      "secret": "local-web-secret",
+      "redirectUris": ["http://localhost:3000/auth/callback"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/"
+      }
+    },
+    {
+      "clientId": "upatayo-mobile",
+      "name": "upatayo mobile app",
+      "publicClient": true,
+      "redirectUris": ["upatayo://*", "exp://*"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "tenant@upatayo.test",
+      "email": "tenant@upatayo.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Tenant",
+      "enabled": true,
+      "realmRoles": ["default-roles-upatayo"],
+      "credentials": [{ "type": "password", "value": "local-only" }]
+    },
+    {
+      "username": "landlord@upatayo.test",
+      "email": "landlord@upatayo.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Landlord",
+      "enabled": true,
+      "realmRoles": ["default-roles-upatayo"],
+      "credentials": [{ "type": "password", "value": "local-only" }]
+    }
+  ]
+}

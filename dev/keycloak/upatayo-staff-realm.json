@@ -1,0 +1,33 @@
+{
+  "realm": "upatayo-staff",
+  "displayName": "upatayo staff",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "clients": [
+    {
+      "clientId": "upatayo-admin",
+      "name": "upatayo admin site",
+      "publicClient": false,
+      "secret": "local-admin-secret",
+      "redirectUris": ["http://localhost:3001/auth/callback"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3001/"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin@upatayo.test",
+      "email": "admin@upatayo.test",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "Admin",
+      "enabled": true,
+      "realmRoles": ["default-roles-upatayo-staff"],
+      "credentials": [{ "type": "password", "value": "local-only" }]
+    }
+  ]
+}
