@@ -1,0 +1,50 @@
+# Kotlin notes
+
+Kotlin features used in this project, with the closest thing in TypeScript.
+
+## Values and functions
+
+| Kotlin | What it does | Where to see it | TypeScript |
+|---|---|---|---|
+| `val` / `var` | A value that cannot change / can change | everywhere | `const` / `let` |
+| `lateinit var` | Gets its value later, before it is first used | `ApiTest` | `field!: Type` |
+| `fun a() = b` | A function that returns one expression | `StatusController` | `const a = () => b` |
+| `name = "x"` in a call | Names the argument, so the order does not matter | `LandlordAccountController` | passing an object |
+| `subject: String = "x"` | A default value for a parameter | `FakeIdentityProvider` | the same |
+| `"$issuer/keys"` | Puts a value inside text | `FakeIdentityProvider` | `` `${issuer}/keys` `` |
+| `{ it.id }` | A small function. `it` is its only parameter | `LandlordAccounts` | `(x) => x.id` |
+| `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
+
+## Empty values
+
+Kotlin will not compile code that might use an empty value by accident.
+
+| Kotlin | What it does | Where to see it | TypeScript |
+|---|---|---|---|
+| `String?` | Text that may be `null`. Plain `String` never is | `UserInfoClient` | `string \| null` |
+| `a ?: b` | Uses `b` when `a` is `null`. `b` can also be a `throw` | `UserAccounts` | `a ?? b` |
+| `a?.email` | Reads `email`, or gives `null` when `a` is `null` | `UserInfoClient` | the same |
+| `a!!` | "I know this is not null." Stops with an error if wrong | `LandlordAccounts` | `a!`, but checked when it runs |
+| `checkNotNull(a) { "…" }` | Like `!!`, with a message | `UserInfoClient` | an `if` that throws |
+
+## Classes
+
+| Kotlin | What it does | Where to see it | TypeScript |
+|---|---|---|---|
+| `class A(private val b: B)` | The brackets are the constructor. Spring passes `b` in | `MeController` | `constructor(private b: B)` |
+| `class A : B()` | `A` extends `B` | `AccessRulesTest` | `extends` |
+| `data class` | Holds data. Equality and printing are built in | `CurrentUser` | a type with only fields |
+| `enum class` | A fixed list of choices | `LandlordTypes` | a union such as `"OWNER" \| "MEMBER"` |
+| `init { }` | Runs when the object is created | `LandlordAccess` | the constructor body |
+| `companion object` | Things that belong to the class itself | `UserInfoClient` | `static` |
+| `fun Record.toMembership()` | Adds a function to a class we did not write | `LandlordAccounts` | a helper `toMembership(record)` |
+
+## Choosing and handling errors
+
+| Kotlin | What it does | Where to see it | TypeScript |
+|---|---|---|---|
+| `when { … }` | Picks the first rule that matches and returns its value | `TokenRulesValidator` | `if / else if / else` |
+| `x in list`, `x !in list` | Is it in the list or not | `TokenRulesValidator` | `list.includes(x)` |
+| `= try { … } catch …` | `try` returns a value too | `UserInfoClient` | not available |
+| `.use { }` | Closes something afterwards, even after an error | `FakeIdentityProvider` | `try / finally` |
+| `.apply { }` | Sets things up on an object, then returns it | `UserInfoClient` | not available |
