@@ -54,6 +54,11 @@ class AccessRulesTest : ApiTest() {
     }
 
     @Test
+    fun `token that names nobody is refused`() {
+        expectRefused(customers.token(subject = null))
+    }
+
+    @Test
     fun `staff token opens admin`() {
         openWith(staff.token(subject = "admin-1"), ADMIN_PATH).andExpect {
             status { isOk() }

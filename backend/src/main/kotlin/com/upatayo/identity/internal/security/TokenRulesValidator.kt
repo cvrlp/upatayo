@@ -14,6 +14,7 @@ class TokenRulesValidator(private val clientIds: Set<String>) : OAuth2TokenValid
         return when {
             app !in clientIds -> refuse("The token was made for another app")
             kind !in setOf("access", "Bearer") -> refuse("This is not an access token")
+            token.subject.isNullOrBlank() -> refuse("The token does not say who it belongs to")
             else -> OAuth2TokenValidatorResult.success()
         }
     }

@@ -5,6 +5,7 @@ plugins {
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.2.1"
     id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
+    id("dev.monosoul.jooq-docker") version "9.0.14"
 }
 
 group = "com.upatayo"
@@ -52,11 +53,35 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+    jooqCodegen(platform(SpringBootPlugin.BOM_COORDINATES))
+    jooqCodegen("org.flywaydb:flyway-core")
+    jooqCodegen("org.flywaydb:flyway-database-postgresql")
+    jooqCodegen("org.jooq:jooq-codegen")
+    jooqCodegen("org.postgresql:postgresql")
 }
 
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Xemit-jvm-type-annotations")
+    }
+}
+
+jooq {
+    withContainer {
+        image {
+            name = "postgis/postgis:18-3.7"
+        }
+    }
+}
+
+tasks.generateJooqClasses {
+    schemas = listOf("identity")
+    basePackageName = "com.upatayo.identity.internal.db"
+    usingJavaConfig {
+        name = "org.jooq.codegen.KotlinGenerator"
+        generate.withKotlinNotNullRecordAttributes(true)
+        database.withExcludes("flyway_schema_history")
     }
 }
 
@@ -70,4 +95,7 @@ tasks.bootRun {
 
 ktlint {
     version = "1.8.0"
+    filter {
+        exclude { it.file.path.contains("generated-jooq") }
+    }
 }
