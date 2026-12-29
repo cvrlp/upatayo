@@ -3,3 +3,10 @@ spring:
     url: jdbc:postgresql://localhost:5433/upatayo
     username: upatayo
     password: upatayo
+
+upatayo:
+  auth:
+    customers:
+      issuer: http://${UPATAYO_DEV_HOST:localhost}:8180/realms/upatayo
+      jwk-set-uri: ${upatayo.auth.customers.issuer}/protocol/openid-connect/certs
+      client-ids: upatayo-web, upatayo-mobile
