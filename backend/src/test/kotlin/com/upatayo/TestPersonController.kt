@@ -10,4 +10,7 @@ class TestPersonController {
 
     @GetMapping("/api/v1/test/person")
     fun getPerson(@AuthenticationPrincipal token: Jwt) = mapOf("subject" to token.subject)
+
+    @GetMapping("/api/v1/admin/test/person")
+    fun getStaffPerson(@AuthenticationPrincipal token: Jwt) = mapOf("subject" to token.subject)
 }

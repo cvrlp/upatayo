@@ -10,3 +10,7 @@ upatayo:
       issuer: http://${UPATAYO_DEV_HOST:localhost}:8180/realms/upatayo
       jwk-set-uri: ${upatayo.auth.customers.issuer}/protocol/openid-connect/certs
       client-ids: upatayo-web, upatayo-mobile
+    staff:
+      issuer: http://${UPATAYO_DEV_HOST:localhost}:8180/realms/upatayo-staff
+      jwk-set-uri: ${upatayo.auth.staff.issuer}/protocol/openid-connect/certs
+      client-ids: upatayo-admin

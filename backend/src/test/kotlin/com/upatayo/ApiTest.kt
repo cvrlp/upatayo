@@ -18,6 +18,7 @@ abstract class ApiTest {
 
     companion object {
         val customers = FakeIdentityProvider(clientId = "upatayo-web")
+        val staff = FakeIdentityProvider(clientId = "upatayo-admin")
 
         @JvmStatic
         @DynamicPropertySource
@@ -25,6 +26,9 @@ abstract class ApiTest {
             registry.add("upatayo.auth.customers.issuer") { customers.issuer }
             registry.add("upatayo.auth.customers.jwk-set-uri") { customers.jwkSetUri }
             registry.add("upatayo.auth.customers.client-ids") { "upatayo-web" }
+            registry.add("upatayo.auth.staff.issuer") { staff.issuer }
+            registry.add("upatayo.auth.staff.jwk-set-uri") { staff.jwkSetUri }
+            registry.add("upatayo.auth.staff.client-ids") { "upatayo-admin" }
         }
     }
 }
