@@ -1,8 +1,10 @@
+import org.springframework.boot.gradle.plugin.SpringBootPlugin
+
 plugins {
     kotlin("jvm") version "2.4.21"
     kotlin("plugin.spring") version "2.4.21"
     id("org.springframework.boot") version "4.2.1"
-    id("io.spring.dependency-management") version "1.1.7"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
 }
 
 group = "com.upatayo"
@@ -18,9 +20,9 @@ repositories {
     mavenCentral()
 }
 
-extra["springModulithVersion"] = "2.2.0"
-
 dependencies {
+    implementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-jooq")
@@ -52,12 +54,6 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-dependencyManagement {
-    imports {
-        mavenBom("org.springframework.modulith:spring-modulith-bom:${property("springModulithVersion")}")
-    }
-}
-
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll("-Xjsr305=strict", "-Xemit-jvm-type-annotations")
@@ -70,4 +66,8 @@ tasks.withType<Test> {
 
 tasks.bootRun {
     systemProperty("spring.profiles.active", "local")
+}
+
+ktlint {
+    version = "1.8.0"
 }

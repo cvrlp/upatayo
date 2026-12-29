@@ -7,5 +7,5 @@ import org.springframework.boot.runApplication
 class UpatayoApplication
 
 fun main(args: Array<String>) {
-	runApplication<UpatayoApplication>(*args)
+    runApplication<UpatayoApplication>(*args)
 }
