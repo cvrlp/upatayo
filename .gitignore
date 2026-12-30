@@ -9,6 +9,8 @@ next-env.d.ts
 *.tsbuildinfo
 .expo/
 expo-env.d.ts
+apps/mobile/android/
+apps/mobile/ios/
 .turbo/
 
 packages/api-client/src/generated/

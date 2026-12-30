@@ -28,7 +28,8 @@
           "image": "./assets/logo.png",
           "imageWidth": 96
         }
-      ]
+      ],
+      "./plugins/short-build-paths"
     ]
   }
 }
