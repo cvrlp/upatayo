@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "upatayo",
+    "slug": "upatayo",
+    "scheme": "upatayo",
+    "version": "0.1.0",
+    "platforms": ["android", "ios"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.upatayo.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b5d51",
+        "foregroundImage": "./assets/icon-android.png"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.upatayo.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "image": "./assets/logo.png",
+          "imageWidth": 96
+        }
+      ]
+    ]
+  }
+}

@@ -8,6 +8,7 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 .expo/
+expo-env.d.ts
 .turbo/
 
 packages/api-client/src/generated/
