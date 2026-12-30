@@ -45,7 +45,8 @@ class LandlordAccounts(private val db: DSLContext) : LandlordAccess {
         .fetchOne { it.toMembership() }
         ?: throw LandlordAccountNotFoundException()
 
-    override fun roleOf(userId: UUID, landlordAccountId: UUID): LandlordRole = membershipOf(userId, landlordAccountId).role
+    override fun roleOf(userId: UUID, landlordAccountId: UUID): LandlordRole =
+        membershipOf(userId, landlordAccountId).role
 
     private fun selectMemberships() = db
         .select(LANDLORD_ACCOUNT.ID, LANDLORD_ACCOUNT.NAME, LANDLORD_ACCOUNT.KIND, LANDLORD_MEMBER.ROLE)

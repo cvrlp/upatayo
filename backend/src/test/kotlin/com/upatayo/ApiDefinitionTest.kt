@@ -28,14 +28,20 @@ class ApiDefinitionTest : ApiTest() {
         }
 
         val committed = if (definitionFile.exists()) json.readTree(definitionFile.readText()) else null
-        assertEquals(current, committed, "API changed. Run: ./gradlew test --tests '*ApiDefinitionTest' -PupdateApiDefinition")
+        assertEquals(
+            current,
+            committed,
+            "API changed. Run: ./gradlew test --tests '*ApiDefinitionTest' -PupdateApiDefinition",
+        )
     }
 
     @Test
     fun `fields the backend insists on cannot be null`() {
-        val fields = json.readTree(definitionFromCode()).at("/components/schemas/CreateLandlordAccountRequest/properties")
+        val fields = json.readTree(definitionFromCode())
+            .at("/components/schemas/CreateLandlordAccountRequest/properties")
+        val requiredKind = json.readTree("""{"type": "string", "enum": ["INDIVIDUAL", "PROPERTY_MANAGER"]}""")
 
-        assertEquals(json.readTree("""{"type": "string", "enum": ["INDIVIDUAL", "PROPERTY_MANAGER"]}"""), fields["kind"])
+        assertEquals(requiredKind, fields["kind"])
         assertEquals("string", fields["name"]["type"].asString())
     }
 
