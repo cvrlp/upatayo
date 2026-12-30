@@ -2,14 +2,25 @@
 
 @theme {
   --color-*: initial;
+  --color-black: #000000;
   --color-white: #ffffff;
-  --color-ink: #1c2430;
+  --color-quiet: #5a5a5a;
+  --color-soft: #f4f4f4;
+  --color-soft-dark: #e9e9e9;
   --color-accent: #0b5d51;
+  --color-accent-dark: #08463d;
   --color-alert: #8a1c1c;
+  --color-alert-soft: #fbeaea;
+
+  --font-sans: var(--font-wix-text), system-ui, sans-serif;
+  --font-display: var(--font-wix-display), system-ui, sans-serif;
+
+  --spacing-edge: clamp(1.25rem, 4.4vw, 4.5rem);
+  --spacing-page: clamp(2rem, 6vw, 5rem);
 }
 
 @layer base {
   :focus-visible {
-    @apply outline-3 outline-offset-2 outline-ink;
+    @apply outline-3 outline-offset-3 outline-black;
   }
 }
