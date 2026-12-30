@@ -25,6 +25,6 @@
     }
   },
   "tailwind": {
-    "stylesheet": "./apps/web/app/globals.css"
+    "stylesheet": "./packages/web-ui/src/styles.css"
   }
 }

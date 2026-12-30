@@ -1,6 +1,4 @@
-import { Alert } from "@/components/alert";
-import { PageTitle } from "@/components/page-title";
-import { Unavailable } from "@/components/unavailable";
+import { Alert, PageTitle, Unavailable } from "@upatayo/web-ui";
 import { currentPerson } from "@/lib/api";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {

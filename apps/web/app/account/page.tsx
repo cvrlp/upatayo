@@ -1,8 +1,6 @@
+import { PageTitle, SignOutButton, Unavailable } from "@upatayo/web-ui";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageTitle } from "@/components/page-title";
-import { SignOutButton } from "@/components/sign-out-button";
-import { Unavailable } from "@/components/unavailable";
 import { currentPerson } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Your account" };
