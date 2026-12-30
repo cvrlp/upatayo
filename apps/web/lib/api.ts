@@ -1,0 +1,22 @@
+import {
+  createApiClient,
+  loadPerson,
+  type PersonState,
+} from "@upatayo/api-client";
+import { connection } from "next/server";
+import { cache } from "react";
+import { auth } from "./auth";
+import { setting } from "./settings";
+
+export function api() {
+  return createApiClient({
+    baseUrl: setting("BACKEND_URL"),
+    getAccessToken: auth().getAccessToken,
+  });
+}
+
+export const currentPerson = cache(async (): Promise<PersonState> => {
+  await connection();
+  const token = await auth().getAccessToken();
+  return token ? loadPerson(api().getMe) : { state: "signed-out" };
+});

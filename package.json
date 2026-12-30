@@ -6,6 +6,7 @@
     "node": ">=26"
   },
   "scripts": {
+    "build": "turbo run build",
     "check": "turbo run lint typecheck test",
     "dev": "turbo run dev",
     "format": "biome check --write",

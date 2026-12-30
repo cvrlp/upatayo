@@ -7,6 +7,10 @@
       "inputs": ["openapi.json", "openapi-ts.config.ts", "package.json"],
       "outputs": ["src/generated/**"]
     },
+    "build": {
+      "dependsOn": ["^generate"],
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+    },
     "typecheck": {
       "dependsOn": ["generate", "^generate"]
     },

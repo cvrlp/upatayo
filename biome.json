@@ -15,5 +15,16 @@
   },
   "formatter": {
     "useEditorconfig": true
+  },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noTailwindConflictingClasses": "error",
+        "useTailwindSortedClasses": { "level": "error", "fix": "safe" }
+      }
+    }
+  },
+  "tailwind": {
+    "stylesheet": "./apps/web/app/globals.css"
   }
 }

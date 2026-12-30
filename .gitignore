@@ -5,6 +5,8 @@ dist/
 .gradle/
 .kotlin/
 .next/
+next-env.d.ts
+*.tsbuildinfo
 .expo/
 .turbo/
 

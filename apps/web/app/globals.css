@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #1c2430;
+  --color-accent: #0b5d51;
+  --color-alert: #8a1c1c;
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-ink;
+  }
+}
