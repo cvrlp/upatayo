@@ -4,5 +4,8 @@ packages:
 
 catalog:
   "@types/node": 26.6.12
+  next: 16.5.3
+  react: 19.3.0
+  react-dom: 19.3.0
   typescript: 6.0.3
   vitest: 5.1.2
