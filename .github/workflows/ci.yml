@@ -45,3 +45,34 @@ jobs:
         run: pnpm build
       - name: Bundle the mobile app
         run: pnpm --filter mobile exec expo export --platform android --platform ios
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+      - name: Install the browser
+        run: pnpm --filter e2e exec playwright install --with-deps --only-shell chromium
+      - name: Test the websites in a browser
+        run: pnpm e2e
+      - name: Keep the report of failed tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: browser-test-report
+          path: e2e/playwright-report/
+          retention-days: 7

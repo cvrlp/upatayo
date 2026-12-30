@@ -9,6 +9,7 @@
     "build": "turbo run build",
     "check": "turbo run lint typecheck test",
     "dev": "turbo run dev",
+    "e2e": "docker compose up --detach --wait && pnpm build && pnpm --filter e2e e2e",
     "format": "biome check --write",
     "generate": "turbo run generate",
     "lint": "biome check"
