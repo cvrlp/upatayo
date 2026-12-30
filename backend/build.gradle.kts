@@ -21,6 +21,10 @@ repositories {
     mavenCentral()
 }
 
+configurations.runtimeClasspath {
+    resolutionStrategy.activateDependencyLocking()
+}
+
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
     implementation(platform("org.springframework.modulith:spring-modulith-bom:2.2.0"))

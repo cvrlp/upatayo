@@ -76,3 +76,25 @@ jobs:
           name: browser-test-report
           path: e2e/playwright-report/
           retention-days: 7
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look for leaked secrets
+        run: >-
+          docker run --rm --volume "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --redact --verbose --no-banner /repo
+      - name: Look for vulnerable packages
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --volume "$PWD:/repo:ro"
+          ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          filesystem --scanners vuln --include-dev-deps
+          --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+          --disable-telemetry --skip-version-check --no-progress /repo
