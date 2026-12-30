@@ -10,11 +10,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <Image
-        source={require("../../assets/logo.png")}
-        style={styles.logo}
-        alt=""
-      />
+      <Image source={require("../../assets/logo.png")} style={styles.logo} />
       <Text role="heading" style={styles.heading}>
         upatayo
       </Text>
@@ -66,7 +62,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 44,
     letterSpacing: -1.76,
-    lineHeight: 48,
+    lineHeight: 56,
   },
   status: { gap: 24, minHeight: 148 },
   loading: { alignSelf: "flex-start", minHeight: 48 },
