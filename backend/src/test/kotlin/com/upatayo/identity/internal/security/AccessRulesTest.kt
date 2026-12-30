@@ -86,6 +86,11 @@ class AccessRulesTest : ApiTest() {
         openWith(customers.token(issuer = staff.issuer), ADMIN_PATH).andExpect { status { isUnauthorized() } }
     }
 
+    @Test
+    fun `API description is off unless a setting turns it on`() {
+        mockMvc.get("/v3/api-docs").andExpect { status { isNotFound() } }
+    }
+
     private fun openWith(token: String, path: String = CUSTOMER_PATH) = mockMvc.get(path) {
         headers { setBearerAuth(token) }
     }

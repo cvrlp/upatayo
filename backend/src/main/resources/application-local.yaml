@@ -4,6 +4,10 @@ spring:
     username: upatayo
     password: upatayo
 
+springdoc:
+  api-docs:
+    enabled: true
+
 upatayo:
   auth:
     customers:

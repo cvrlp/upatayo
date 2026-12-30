@@ -33,6 +33,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-api:3.3.1")
     implementation("org.springframework.modulith:spring-modulith-observability-api")
     implementation("org.springframework.modulith:spring-modulith-starter-core")
     implementation("tools.jackson.module:jackson-module-kotlin")
@@ -87,6 +88,8 @@ tasks.generateJooqClasses {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    inputs.files("../packages/api-client/openapi.json")
+    systemProperty("updateApiDefinition", providers.gradleProperty("updateApiDefinition").isPresent)
 }
 
 tasks.bootRun {

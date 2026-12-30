@@ -9,3 +9,9 @@ spring:
       enabled: true
   flyway:
     out-of-order: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  default-produces-media-type: application/json
+  writer-with-order-by-keys: true

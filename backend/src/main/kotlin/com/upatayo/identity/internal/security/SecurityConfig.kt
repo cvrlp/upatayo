@@ -37,6 +37,7 @@ class SecurityConfig {
             authorizeHttpRequests {
                 authorize("/api/v1/status", permitAll)
                 authorize("/actuator/health", permitAll)
+                authorize("/v3/api-docs", permitAll)
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
                 authorize("/api/v1/admin/**", hasRole("ADMIN"))
                 authorize(anyRequest, hasRole("USER"))

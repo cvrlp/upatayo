@@ -1,6 +1,7 @@
 package com.upatayo.identity.internal.users
 
 import com.upatayo.identity.CurrentUser
+import org.springdoc.core.utils.SpringDocUtils
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.MethodParameter
 import org.springframework.security.core.context.SecurityContextHolder
@@ -30,6 +31,10 @@ class CurrentUserArgumentResolver(private val userAccounts: UserAccounts) : Hand
 
 @Configuration
 class CurrentUserConfig(private val currentUser: CurrentUserArgumentResolver) : WebMvcConfigurer {
+
+    init {
+        SpringDocUtils.getConfig().addRequestWrapperToIgnore(CurrentUser::class.java)
+    }
 
     override fun addArgumentResolvers(resolvers: MutableList<HandlerMethodArgumentResolver>) {
         resolvers.add(currentUser)

@@ -21,7 +21,7 @@ class CreateLandlordAccountRequest(name: String?, kind: LandlordKind?) {
 
     @field:NotBlank(message = "Enter a name.")
     @field:Size(max = 120, message = "Use 120 characters or fewer.")
-    @field:Pattern(regexp = "\\P{Cntrl}*", message = "Remove line breaks and hidden characters.")
+    @field:Pattern(regexp = "^[^\\x00-\\x1F\\x7F]*$", message = "Remove line breaks and hidden characters.")
     val name: String? = name?.trim()
 
     @field:NotNull(message = "Choose what kind of landlord you are.")

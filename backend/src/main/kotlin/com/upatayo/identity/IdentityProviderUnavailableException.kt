@@ -3,7 +3,8 @@ package com.upatayo.identity
 import org.springframework.http.HttpStatus
 import org.springframework.web.ErrorResponseException
 
-class IdentityProviderUnavailableException(cause: Throwable) : ErrorResponseException(HttpStatus.SERVICE_UNAVAILABLE, cause) {
+class IdentityProviderUnavailableException(cause: Throwable) :
+    ErrorResponseException(HttpStatus.SERVICE_UNAVAILABLE, cause) {
 
     init {
         setTitle("Sign-in service unavailable")

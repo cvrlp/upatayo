@@ -13,6 +13,7 @@ Kotlin features used in this project, with the closest thing in TypeScript.
 | `subject: String = "x"` | A default value for a parameter | `FakeIdentityProvider` | the same |
 | `"$issuer/keys"` | Puts a value inside text | `FakeIdentityProvider` | `` `${issuer}/keys` `` |
 | `{ it.id }` | A small function. `it` is its only parameter | `LandlordAccounts` | `(x) => x.id` |
+| `OpenApiCustomizer { api -> … }` | Makes an object from an interface that has only one function | `ApiDefinitionConfig` | passing a function |
 | `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
 
 ## Empty values
@@ -38,12 +39,14 @@ Kotlin will not compile code that might use an empty value by accident.
 | `init { }` | Runs when the object is created | `LandlordAccess` | the constructor body |
 | `companion object` | Things that belong to the class itself | `UserInfoClient` | `static` |
 | `fun Record.toMembership()` | Adds a function to a class we did not write | `LandlordAccounts` | a helper `toMembership(record)` |
+| `Schema<*>` | A `Schema` of any type | `ApiDefinitionConfig` | `Schema<unknown>` |
 
 ## Choosing and handling errors
 
 | Kotlin | What it does | Where to see it | TypeScript |
 |---|---|---|---|
 | `when { … }` | Picks the first rule that matches and returns its value | `TokenRulesValidator` | `if / else if / else` |
+| `if (a) b else c` | `if` returns a value | `ApiDefinitionTest` | `a ? b : c` |
 | `x in list`, `x !in list` | Is it in the list or not | `TokenRulesValidator` | `list.includes(x)` |
 | `= try { … } catch …` | `try` returns a value too | `UserInfoClient` | not available |
 | `.use { }` | Closes something afterwards, even after an error | `FakeIdentityProvider` | `try / finally` |
