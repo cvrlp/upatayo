@@ -30,3 +30,5 @@ upatayo:
       secret-key: local-only
   photos:
     public-url: ${upatayo.storage.local-server.url}/${upatayo.storage.photos-bucket}
+  samples:
+    folder: ../dev/samples

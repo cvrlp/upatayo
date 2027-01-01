@@ -102,6 +102,7 @@ tasks.generateJooqClasses {
 tasks.withType<Test> {
     useJUnitPlatform()
     inputs.files("../packages/api-client/openapi.json")
+    inputs.dir("../dev/samples")
     systemProperty("updateApiDefinition", providers.gradleProperty("updateApiDefinition").isPresent)
 }
 

@@ -53,6 +53,8 @@ pnpm dev
 | Website | http://localhost:3000 | `tenant@upatayo.test` or `landlord@upatayo.test` | in `dev/keycloak/upatayo-realm.json` |
 | Admin site | http://localhost:3001 | `admin@upatayo.test` | in `dev/keycloak/upatayo-staff-realm.json` |
 
+The first start adds 13 sample homes with photos from `dev/samples`. They exist only on your computer.
+
 ### Everyday commands
 
 | Command | What it does |
