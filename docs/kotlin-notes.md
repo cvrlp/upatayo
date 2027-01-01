@@ -15,6 +15,8 @@ Kotlin features used in this project, with the closest thing in TypeScript.
 | `{ it.id }` | A small function. `it` is its only parameter | `LandlordAccounts` | `(x) => x.id` |
 | `OpenApiCustomizer { api -> … }` | Makes an object from an interface that has only one function | `ApiDefinitionConfig` | passing a function |
 | `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
+| `(name, value) ->` | Takes a pair apart | `FakeIdentityProvider` | `([name, value]) =>` |
+| `vararg params: T` | Takes any number of values | `PlaceControllerTest` | `...params: T[]` |
 
 ## Empty values
 
@@ -26,6 +28,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `a ?: b` | Uses `b` when `a` is `null`. `b` can also be a `throw` | `UserAccounts` | `a ?? b` |
 | `a?.email` | Reads `email`, or gives `null` when `a` is `null` | `UserInfoClient` | the same |
 | `a!!` | "I know this is not null." Stops with an error if wrong | `LandlordAccounts` | `a!`, but checked when it runs |
+| `a.orEmpty()` | Uses an empty text or list when `a` is `null` | `Places` | `a ?? ""` |
 | `checkNotNull(a) { "…" }` | Like `!!`, with a message | `UserInfoClient` | an `if` that throws |
 
 ## Classes
@@ -38,6 +41,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `enum class` | A fixed list of choices | `LandlordTypes` | a union such as `"OWNER" \| "MEMBER"` |
 | `init { }` | Runs when the object is created | `LandlordAccess` | the constructor body |
 | `companion object` | Things that belong to the class itself | `UserInfoClient` | `static` |
+| `const val` | A fixed value known before the program runs | `Places` | `const` at the top of a file |
 | `fun Record.toMembership()` | Adds a function to a class we did not write | `LandlordAccounts` | a helper `toMembership(record)` |
 | `Schema<*>` | A `Schema` of any type | `ApiDefinitionConfig` | `Schema<unknown>` |
 
@@ -49,5 +53,6 @@ Kotlin will not compile code that might use an empty value by accident.
 | `if (a) b else c` | `if` returns a value | `ApiDefinitionTest` | `a ? b : c` |
 | `x in list`, `x !in list` | Is it in the list or not | `TokenRulesValidator` | `list.includes(x)` |
 | `= try { … } catch …` | `try` returns a value too | `UserInfoClient` | not available |
+| `.ifEmpty { }` | Does something else when a list is empty | `Places` | `list.length ? list : …` |
 | `.use { }` | Closes something afterwards, even after an error | `FakeIdentityProvider` | `try / finally` |
 | `.apply { }` | Sets things up on an object, then returns it | `UserInfoClient` | not available |

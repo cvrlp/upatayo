@@ -81,11 +81,15 @@ jooq {
 }
 
 tasks.generateJooqClasses {
-    schemas = listOf("identity")
-    basePackageName = "com.upatayo.identity.internal.db"
+    schemas = listOf("identity", "listings")
+    basePackageName = "com.upatayo"
+    schemaToPackageMapping = mapOf(
+        "identity" to "identity.internal.db",
+        "listings" to "listings.internal.db",
+    )
     usingJavaConfig {
         name = "org.jooq.codegen.KotlinGenerator"
-        generate.withKotlinNotNullRecordAttributes(true)
+        generate.withKotlinNotNullRecordAttributes(true).withDefaultCatalog(false)
         database.withExcludes("flyway_schema_history")
     }
 }

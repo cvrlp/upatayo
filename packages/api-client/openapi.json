@@ -102,6 +102,68 @@
         "tags" : [ "me-controller" ]
       }
     },
+    "/api/v1/places" : {
+      "get" : {
+        "operationId" : "searchPlaces",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlaceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "place-controller" ]
+      }
+    },
+    "/api/v1/places/{code}/barangays" : {
+      "get" : {
+        "operationId" : "getBarangays",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PlaceResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "place-controller" ]
+      }
+    },
     "/api/v1/status" : {
       "get" : {
         "operationId" : "getStatus",
@@ -213,6 +275,33 @@
           }
         },
         "required" : [ "email", "id", "landlordAccounts" ]
+      },
+      "PlaceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "level" : {
+            "type" : "string",
+            "enum" : [ "REGION", "PROVINCE", "CITY", "DISTRICT", "BARANGAY" ]
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "label", "latitude", "level", "longitude", "name" ]
       },
       "StatusResponse" : {
         "type" : "object",

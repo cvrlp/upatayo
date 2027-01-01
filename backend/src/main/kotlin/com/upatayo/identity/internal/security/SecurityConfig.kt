@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.security.authentication.AuthenticationManager
 import org.springframework.security.authentication.AuthenticationManagerResolver
 import org.springframework.security.authentication.ProviderManager
@@ -36,6 +37,7 @@ class SecurityConfig {
         http {
             authorizeHttpRequests {
                 authorize("/api/v1/status", permitAll)
+                authorize(HttpMethod.GET, "/api/v1/places/**", permitAll)
                 authorize("/actuator/health", permitAll)
                 authorize("/v3/api-docs", permitAll)
                 authorize(DispatcherTypeRequestMatcher(DispatcherType.ERROR), permitAll)
