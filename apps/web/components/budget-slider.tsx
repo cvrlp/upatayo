@@ -4,6 +4,7 @@ import type { PriceStepsResponse } from "@upatayo/api-client";
 import { BUDGET, budgetLabel, homesWithin } from "@upatayo/shared";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useSearch } from "./search-provider";
+import { budgetTitle, budgetTrack } from "./shapes";
 
 const MOST_LARGE_DOTS = 24;
 
@@ -23,7 +24,7 @@ export function BudgetSlider({ prices }: { prices: PriceStepsResponse }) {
 
   return (
     <section>
-      <h1 className="font-display text-[clamp(1.875rem,11.1vw,4rem)] leading-none font-bold tracking-[-0.045em] text-balance tabular-nums [word-spacing:0.08em] md:text-[min(7.1vw,6.5rem)]">
+      <h1 className={budgetTitle}>
         <span className="inline-block whitespace-nowrap">
           {anyBudget ? "Homes at" : "Homes up to"}
         </span>{" "}
@@ -31,7 +32,7 @@ export function BudgetSlider({ prices }: { prices: PriceStepsResponse }) {
           {anyBudget ? label : `${label} a month`}
         </span>
       </h1>
-      <div className="relative mt-[clamp(1rem,2.6vw,2.125rem)] h-21">
+      <div className={budgetTrack}>
         <div className="absolute inset-x-0 top-10 h-1 rounded-xs bg-line" />
         <div className="absolute inset-x-5.5 top-10 h-1" aria-hidden>
           <div

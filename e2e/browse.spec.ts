@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { fillLoginPage, tenant } from "./login";
 
 const website = "http://localhost:3000";
 
@@ -7,6 +8,7 @@ const slider = (page: Page) =>
   page.getByRole("slider", { name: "What you can pay each month" });
 const placeSearch = (page: Page) =>
   page.getByRole("combobox", { name: "Change place" });
+const account = (page: Page) => page.getByRole("link", { name: "Account" });
 const homes = (page: Page) =>
   page.getByRole("region", { name: "Homes" }).getByRole("article");
 
@@ -256,18 +258,78 @@ test("the website only prepares public photos", async ({ request }) => {
   }
 });
 
-test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
+test("search engines get the homes in the first reply", async ({ request }) => {
+  const reply = await request.get(website);
 
-  test("the first page already shows homes", async ({ page }) => {
+  const html = await reply.text();
+  expect(html).toContain("Poblacion, Makati");
+  expect(html).toContain("₱18,576");
+});
+
+test("without JavaScript the page says what is needed", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(website);
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Please turn on JavaScript to use upatayo.",
+  );
+  await page.close();
+});
+
+test("a page that does not exist says so", async ({ page }) => {
+  const reply = await page.goto(`${website}/nowhere`);
+
+  expect(reply?.status()).toBe(404);
+  await expect(heading(page)).toHaveText("Page not found");
+});
+
+test.describe("coming back from another page", () => {
+  test.beforeEach(async ({ page }) => {
     await page.goto(website);
+    await page.getByRole("link", { name: "Sign in" }).click();
+    await fillLoginPage(page, tenant);
+    await expect(account(page)).toBeVisible();
+  });
 
-    await expect(homeIn(page, "Poblacion, Makati")).toBeVisible();
-    await expect(homeIn(page, "Poblacion, Makati")).toContainText(
-      "₱18,576 a month",
-    );
+  test("Back shows the homes as they were left", async ({ page }) => {
+    const home = homeIn(page, "Poblacion, Makati");
+    const secondPhoto = home.getByRole("img", { name: /, 2 of 5$/ });
+    await home.hover();
+    await home.getByRole("button", { name: "Next photo" }).click();
+    await expect(secondPhoto).toBeInViewport({ ratio: 0.9 });
+
+    await openAccount(page);
+    await page.goBack();
+
+    await expect(secondPhoto).toBeInViewport({ ratio: 0.9 });
+  });
+
+  test("Back forgets a budget that was not searched yet", async ({ page }) => {
+    await slider(page).fill("40000");
+    await openAccount(page);
+    await page.goBack();
+
+    await expect(heading(page)).toHaveText("Homes up to ₱25,000 a month");
+    await expect(homeIn(page, "Fort Bonifacio, Taguig")).toBeHidden();
+  });
+
+  test("an open panel does not stay over the next page", async ({ page }) => {
+    await openAccount(page);
+    await page.goBack();
+    await page.getByRole("button", { name: "More filters" }).click();
+    await expect(page.getByLabel("Move in by")).toBeVisible();
+
+    await page.goForward();
+
+    await expect(page.getByText(`Signed in as ${tenant.email}`)).toBeVisible();
+    await expect(page.getByLabel("Move in by")).toBeHidden();
   });
 });
+
+async function openAccount(page: Page) {
+  await account(page).dispatchEvent("click");
+  await expect(page.getByText(`Signed in as ${tenant.email}`)).toBeVisible();
+}
 
 function homeIn(page: Page, spot: string) {
   return homes(page).filter({ hasText: spot });

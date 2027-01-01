@@ -5,16 +5,27 @@ import {
   SignOutButton,
   Unavailable,
 } from "@upatayo/web-ui";
+import { Suspense } from "react";
 import { currentPerson } from "@/lib/api";
 
-export default async function HomePage({ searchParams }: PageProps<"/">) {
+export default function HomePage({ searchParams }: PageProps<"/">) {
+  return (
+    <>
+      <PageTitle>upatayo admin</PageTitle>
+      <Suspense>
+        <Welcome searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Welcome({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { signin } = await searchParams;
   const person = await currentPerson();
 
   if (person.state === "signed-out") {
     return (
       <>
-        <PageTitle>upatayo admin</PageTitle>
         {signin === "failed" && (
           <Alert>Sign-in did not work. Please try again.</Alert>
         )}
@@ -27,7 +38,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <PageTitle>upatayo admin</PageTitle>
       {person.state === "signed-in" ? (
         <p className="mb-6 text-lg/normal text-quiet">
           Signed in as {person.email}

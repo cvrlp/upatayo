@@ -1,8 +1,10 @@
 import { Alert, PageTitle, Unavailable } from "@upatayo/web-ui";
+import { Suspense } from "react";
 import { BudgetSlider } from "@/components/budget-slider";
 import { Filters } from "@/components/filters";
 import { HomeCard } from "@/components/home-card";
 import { HomeGrid } from "@/components/home-grid";
+import { HomesLoading } from "@/components/homes-loading";
 import { NoHomes } from "@/components/no-homes";
 import { PageFrame } from "@/components/page-frame";
 import { PlacePicker } from "@/components/place-picker";
@@ -14,7 +16,15 @@ import { readSearch } from "@/lib/search";
 
 const CARDS_IN_FIRST_ROW = 4;
 
-export default async function HomePage({ searchParams }: PageProps<"/">) {
+export default function HomePage({ searchParams }: PageProps<"/">) {
+  return (
+    <Suspense fallback={<HomesLoading />}>
+      <Homes searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Homes({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   const [person, results] = await Promise.all([
     currentPerson(),

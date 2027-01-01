@@ -19,7 +19,11 @@ test("a tenant signs in, sees their email and signs out", async ({ page }) => {
 
 test("the account page sends visitors to sign in and back", async ({
   page,
+  request,
 }) => {
+  const reply = await request.get(`${website}/account`, { maxRedirects: 0 });
+  expect(reply.status()).toBe(307);
+
   await page.goto(`${website}/account`);
   await fillLoginPage(page, tenant);
 

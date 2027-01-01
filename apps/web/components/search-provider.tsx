@@ -5,7 +5,7 @@ import {
   createContext,
   type ReactNode,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -35,7 +35,13 @@ export function SearchProvider({ current, children }: SearchProviderProps) {
   const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
   const search = wanted ?? current;
 
-  useEffect(() => () => clearTimeout(pause.current), []);
+  useLayoutEffect(
+    () => () => {
+      clearTimeout(pause.current);
+      setWanted(null);
+    },
+    [],
+  );
 
   function change(changes: Partial<Search>) {
     const next = want(changes);

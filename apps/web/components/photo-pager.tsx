@@ -3,6 +3,7 @@
 import type { PhotoResponse } from "@upatayo/api-client";
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { photoFrame } from "./shapes";
 
 interface PhotoPagerProps {
   title: string;
@@ -16,6 +17,8 @@ export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
   const [furthest, setFurthest] = useState(0);
 
   function see(row: HTMLDivElement) {
+    const pageIsHidden = row.clientWidth === 0;
+    if (pageIsHidden) return;
     const index = Math.round(row.scrollLeft / row.clientWidth);
     setShown(index);
     setFurthest((before) => Math.max(before, index));
@@ -26,7 +29,7 @@ export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
   }
 
   return (
-    <div className="group relative isolate aspect-[1/0.92] overflow-hidden rounded-[1.375rem] bg-soft md:aspect-[1/1.02]">
+    <div className={`group relative isolate ${photoFrame}`}>
       <div
         ref={row}
         className="flex h-full snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain scroll-smooth motion-reduce:scroll-auto"
@@ -36,7 +39,7 @@ export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
         {photos.map((photo, index) => (
           <div
             key={photo.id}
-            className="w-full flex-none snap-center snap-always noscript:empty:hidden"
+            className="w-full flex-none snap-center snap-always"
           >
             {index <= furthest + 1 && (
               <Image
@@ -94,7 +97,7 @@ function TurnButton({ label, side, arrow, ...button }: TurnButtonProps) {
   return (
     <button
       type="button"
-      className={`absolute top-1/2 grid size-9.5 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white opacity-0 shadow-[0_2px_8px_rgb(0_0_0/0.2)] transition-opacity focus-visible:opacity-100 group-hover:enabled:opacity-100 noscript:hidden ${side}`}
+      className={`absolute top-1/2 grid size-9.5 -translate-y-1/2 cursor-pointer place-items-center rounded-full bg-white opacity-0 shadow-[0_2px_8px_rgb(0_0_0/0.2)] transition-opacity focus-visible:opacity-100 group-hover:enabled:opacity-100 ${side}`}
       aria-label={label}
       {...button}
     >

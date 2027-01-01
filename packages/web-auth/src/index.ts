@@ -13,7 +13,9 @@ import { safeReturnTo } from "./return-to";
 export type { OidcClient, SignInFlow, TokenSet } from "./oidc";
 export { safeReturnTo } from "./return-to";
 
-export type AuthConfig = OidcConfig & CookieConfig;
+export interface AuthConfig extends OidcConfig, CookieConfig {
+  privatePaths?: string[];
+}
 
 const RENEW_BEFORE_MS = 60_000;
 
@@ -70,14 +72,22 @@ export function createAuth(
     return redirect(goodbye, signedOut(), 303);
   }
 
-  async function refreshIfNeeded(request: NextRequest) {
+  async function beforePage(request: NextRequest) {
     const access = await cookies.open("access", request.cookies);
     const refresh = await cookies.open("refresh", request.cookies);
     const isFresh = access && access.expiresAt - Date.now() > RENEW_BEFORE_MS;
-    if (isFresh || !refresh) return NextResponse.next();
+    if (isFresh) return NextResponse.next();
+    if (!refresh) {
+      return isPrivate(request) && !access
+        ? askToSignIn(request)
+        : NextResponse.next();
+    }
 
     try {
       const tokens = await oidc.refresh(refresh.token);
+      if (!tokens && isPrivate(request)) {
+        return askToSignIn(request, signedOut());
+      }
       const changed = tokens
         ? await sealTokens(tokens, tokens.refreshToken ?? refresh.token)
         : signedOut();
@@ -86,6 +96,18 @@ export function createAuth(
       console.error("Could not renew a sign-in:", error);
       return NextResponse.next();
     }
+  }
+
+  function isPrivate({ nextUrl }: NextRequest) {
+    return config.privatePaths?.some((path) =>
+      `${nextUrl.pathname}/`.startsWith(`${path}/`),
+    );
+  }
+
+  function askToSignIn({ nextUrl }: NextRequest, cookies: SealedCookie[] = []) {
+    const login = ourPage("/auth/login");
+    login.searchParams.set("returnTo", `${nextUrl.pathname}${nextUrl.search}`);
+    return redirect(login, cookies);
   }
 
   async function getAccessToken() {
@@ -118,7 +140,7 @@ export function createAuth(
     return new URL(path, config.appUrl);
   }
 
-  return { login, callback, logout, refreshIfNeeded, getAccessToken };
+  return { login, callback, logout, beforePage, getAccessToken };
 }
 
 function redirect(url: URL, cookies: SealedCookie[], status = 307) {

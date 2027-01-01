@@ -9,6 +9,7 @@ const config = {
   appUrl: "https://upatayo.test",
   cookiePrefix: "up_web",
   cookieSecret: "a-cookie-secret-used-only-in-these-tests",
+  privatePaths: ["/account"],
 };
 
 const tokens = (accessToken: string, secondsLeft = 300): TokenSet => ({
@@ -182,6 +183,42 @@ test("a login server outage does not sign the person out", async () => {
   expect(await tokenSeenByPage()).toBe("second");
 });
 
+test("a private page asks a visitor to sign in and come back", async () => {
+  const response = await openPage("/account/bills?year=2027");
+
+  expect(response.status).toBe(307);
+  expect(response.headers.get("location")).toBe(
+    "https://upatayo.test/auth/login?returnTo=%2Faccount%2Fbills%3Fyear%3D2027",
+  );
+});
+
+test("a page with a similar address stays public", async () => {
+  const response = await openPage("/accounting");
+
+  expect(response.headers.get("location")).toBeNull();
+});
+
+test("a private page opens for a signed-in person", async () => {
+  await signIn();
+
+  const response = await openPage("/account");
+
+  expect(response.headers.get("location")).toBeNull();
+});
+
+test("a private page asks to sign in again after a refused renewal", async () => {
+  oidc.exchange.mockResolvedValue(tokens("first", 30));
+  oidc.refresh.mockResolvedValue(null);
+  await signIn();
+
+  const response = await openPage("/account");
+
+  expect(response.headers.get("location")).toBe(
+    "https://upatayo.test/auth/login?returnTo=%2Faccount",
+  );
+  expect([...browser.keys()]).toEqual([]);
+});
+
 test("a cookie changed by hand counts as signed out", async () => {
   await signIn();
   const sealed = browser.get("up_web_access") ?? "";
@@ -305,8 +342,8 @@ async function signIn(returnTo?: string, origin?: string) {
   );
 }
 
-async function openPage() {
-  return keep(await auth.refreshIfNeeded(visit("/account")));
+async function openPage(path = "/") {
+  return keep(await auth.beforePage(visit(path)));
 }
 
 async function tokenSeenByPage(response?: NextResponse) {

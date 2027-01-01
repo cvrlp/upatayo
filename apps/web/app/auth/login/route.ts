@@ -1,6 +1,7 @@
-import type { NextRequest } from "next/server";
+import { connection, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 
-export function GET(request: NextRequest) {
+export async function GET(request: NextRequest) {
+  await connection();
   return auth().login(request);
 }

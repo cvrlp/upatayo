@@ -1,5 +1,5 @@
 import { SiteHeader } from "@upatayo/web-ui";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { AccountLink } from "./account-link";
 
 interface PageFrameProps {
@@ -11,7 +11,9 @@ export function PageFrame({ search, children }: PageFrameProps) {
   return (
     <>
       <SiteHeader search={search}>
-        <AccountLink />
+        <Suspense fallback={<div className="h-12" />}>
+          <AccountLink />
+        </Suspense>
       </SiteHeader>
       <main className="px-edge py-page">{children}</main>
     </>
