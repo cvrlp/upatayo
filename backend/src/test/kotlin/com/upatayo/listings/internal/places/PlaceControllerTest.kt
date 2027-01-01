@@ -30,6 +30,21 @@ class PlaceControllerTest : ApiTest() {
     }
 
     @Test
+    fun `a place is found by its code`() {
+        mockMvc.get("/api/v1/places/1380300000").andExpect {
+            status { isOk() }
+            jsonPath("$.code") { value("1380300000") }
+            jsonPath("$.name") { value("Makati") }
+        }
+        listOf("9999999999", "makati").forEach { code ->
+            mockMvc.get("/api/v1/places/$code").andExpect {
+                status { isNotFound() }
+                jsonPath("$.title") { value("Place not found") }
+            }
+        }
+    }
+
+    @Test
     fun `accents and capital letters do not matter`() {
         listOf("paranaque", "PARAÑAQUE", "Parañaque", "  parañaque ").forEach {
             assertEquals("Parañaque, Metro Manila", search(it).first(), it)

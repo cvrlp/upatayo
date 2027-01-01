@@ -29,6 +29,14 @@ class CityNotFoundException : ErrorResponseException(HttpStatus.NOT_FOUND) {
     }
 }
 
+class PlaceNotFoundException : ErrorResponseException(HttpStatus.NOT_FOUND) {
+
+    init {
+        setTitle("Place not found")
+        setDetail("Search for the place by its name.")
+    }
+}
+
 @Service
 class Places(private val db: DSLContext) {
 
@@ -46,6 +54,11 @@ class Places(private val db: DSLContext) {
             .limit(MOST_RESULTS)
             .fetch { it.toPlace() }
     }
+
+    fun withCode(code: String): Place = db.selectFrom(PLACE)
+        .where(PLACE.CODE.eq(code))
+        .fetchOne { it.toPlace() }
+        ?: throw PlaceNotFoundException()
 
     fun barangaysOf(cityCode: String): List<Place> = db.selectFrom(PLACE)
         .where(PLACE.LEVEL.eq(PlaceLevel.BARANGAY.name))

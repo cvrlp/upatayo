@@ -99,6 +99,16 @@ test("sends the home search in the address", async () => {
   expect(received.url).toBe("/api/v1/homes/7f1c");
 });
 
+test("finds places by name and by code", async () => {
+  const api = createApiClient({ baseUrl });
+
+  await api.searchPlaces("las piñas");
+  expect(received.url).toBe("/api/v1/places?query=las%20pi%C3%B1as");
+
+  await api.getPlace("1380300000");
+  expect(received.url).toBe("/api/v1/places/1380300000");
+});
+
 test("an old sign-in does not get in the way of browsing", async () => {
   const getAccessToken = async () => "expired-token";
 

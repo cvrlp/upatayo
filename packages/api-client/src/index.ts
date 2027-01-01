@@ -13,6 +13,7 @@ export type {
   LandlordMembership,
   MeResponse,
   PhotoResponse,
+  PlaceResponse,
   PriceStep,
   PriceStepsResponse,
   StatusResponse,
@@ -64,6 +65,10 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.createLandlordAccount({ client, body })),
     getLandlordAccount: (id: string) =>
       bodyOf(backend.getLandlordAccount({ client, path: { id } })),
+    searchPlaces: (query: string) =>
+      bodyOf(backend.searchPlaces({ client, query: { query } })),
+    getPlace: (code: string) =>
+      bodyOf(backend.getPlace({ client, path: { code } })),
     findHomes: (query?: HomeSearch) =>
       bodyOf(backend.findHomes({ client, query })),
     getHomePrices: (query?: HomeFilters) =>

@@ -24,6 +24,9 @@ class PlaceController(private val places: Places) {
     fun searchPlaces(@RequestParam @Size(max = 100) query: String): List<PlaceResponse> =
         places.search(query).map { it.toResponse() }
 
+    @GetMapping("/api/v1/places/{code}")
+    fun getPlace(@PathVariable code: String): PlaceResponse = places.withCode(code).toResponse()
+
     @GetMapping("/api/v1/places/{code}/barangays")
     fun getBarangays(@PathVariable code: String): List<PlaceResponse> = places.barangaysOf(code).map { it.toResponse() }
 

@@ -54,6 +54,14 @@ class AccessRulesTest : ApiTest() {
     }
 
     @Test
+    fun `anyone can ask if the backend is ready`() {
+        mockMvc.get("/actuator/health/readiness").andExpect {
+            status { isOk() }
+            jsonPath("$.status") { value("UP") }
+        }
+    }
+
+    @Test
     fun `token that names nobody is refused`() {
         expectRefused(customers.token(subject = null))
     }

@@ -14,7 +14,7 @@ export default defineConfig({
       name: "backend",
       command: `${gradlew} bootRun`,
       cwd: "../backend",
-      url: "http://localhost:8080/actuator/health",
+      url: "http://localhost:8080/actuator/health/readiness",
       reuseExistingServer: !isCI,
       timeout: 300_000,
     },

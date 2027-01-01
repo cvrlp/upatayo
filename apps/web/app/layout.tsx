@@ -1,7 +1,6 @@
-import { fontVariables, logo, SiteHeader } from "@upatayo/web-ui";
+import { fontVariables, logo } from "@upatayo/web-ui";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AccountLink } from "@/components/account-link";
 import "@upatayo/web-ui/styles.css";
 
 export const metadata: Metadata = {
@@ -12,13 +11,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontVariables}>
-      <body>
-        <SiteHeader>
-          <AccountLink />
-        </SiteHeader>
-        <main className="px-edge py-page">{children}</main>
-      </body>
+    <html lang="en" className={`${fontVariables} scroll-pt-24`}>
+      <body>{children}</body>
     </html>
   );
 }

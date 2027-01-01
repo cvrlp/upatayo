@@ -429,6 +429,33 @@
         "tags" : [ "place-controller" ]
       }
     },
+    "/api/v1/places/{code}" : {
+      "get" : {
+        "operationId" : "getPlace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlaceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "place-controller" ]
+      }
+    },
     "/api/v1/places/{code}/barangays" : {
       "get" : {
         "operationId" : "getBarangays",

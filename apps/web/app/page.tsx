@@ -1,19 +1,57 @@
 import { Alert, PageTitle, Unavailable } from "@upatayo/web-ui";
-import { currentPerson } from "@/lib/api";
+import { BudgetSlider } from "@/components/budget-slider";
+import { Filters } from "@/components/filters";
+import { HomeCard } from "@/components/home-card";
+import { HomeGrid } from "@/components/home-grid";
+import { NoHomes } from "@/components/no-homes";
+import { PageFrame } from "@/components/page-frame";
+import { PlacePicker } from "@/components/place-picker";
+import { SearchProvider } from "@/components/search-provider";
+import { ShowMore } from "@/components/show-more";
+import { api, currentPerson } from "@/lib/api";
+import { browse } from "@/lib/homes";
+import { readSearch } from "@/lib/search";
+
+const CARDS_IN_FIRST_ROW = 4;
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const { signin } = await searchParams;
-  const person = await currentPerson();
+  const params = await searchParams;
+  const [person, results] = await Promise.all([
+    currentPerson(),
+    browse(api(), readSearch(params)),
+  ]);
+
+  if (!results) {
+    return (
+      <PageFrame>
+        <PageTitle>Homes for rent in the Philippines</PageTitle>
+        <Unavailable />
+      </PageFrame>
+    );
+  }
+
+  const { search, place, homes, hasMore, prices } = results;
+  const signInFailed =
+    params.signin === "failed" && person.state === "signed-out";
 
   return (
-    <>
-      <PageTitle>
-        Find, rent and manage apartments in the Philippines.
-      </PageTitle>
-      {person.state === "unavailable" && <Unavailable />}
-      {person.state === "signed-out" && signin === "failed" && (
-        <Alert>Sign-in did not work. Please try again.</Alert>
-      )}
-    </>
+    <SearchProvider current={search}>
+      <PageFrame search={<PlacePicker place={place} />}>
+        {signInFailed && <Alert>Sign-in did not work. Please try again.</Alert>}
+        <BudgetSlider prices={prices} />
+        <Filters />
+        <HomeGrid>
+          {homes.map((home, index) => (
+            <HomeCard
+              key={home.id}
+              home={home}
+              loadAtOnce={index < CARDS_IN_FIRST_ROW}
+            />
+          ))}
+          {homes.length === 0 && <NoHomes prices={prices} place={place} />}
+        </HomeGrid>
+        {hasMore && <ShowMore search={search} />}
+      </PageFrame>
+    </SearchProvider>
   );
 }

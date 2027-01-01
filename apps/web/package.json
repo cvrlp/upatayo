@@ -7,10 +7,13 @@
     "build": "next build",
     "dev": "next dev --port 3000",
     "start": "next start --port 3000",
+    "test": "vitest run",
     "typecheck": "next typegen && tsc"
   },
   "dependencies": {
+    "@base-ui/react": "1.10.0",
     "@upatayo/api-client": "workspace:*",
+    "@upatayo/shared": "workspace:*",
     "@upatayo/web-auth": "workspace:*",
     "@upatayo/web-ui": "workspace:*",
     "next": "catalog:",
@@ -22,6 +25,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

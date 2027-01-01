@@ -3,17 +3,27 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import logo from "./logo.svg";
 
-export function SiteHeader({ children }: { children?: ReactNode }) {
+interface SiteHeaderProps {
+  search?: ReactNode;
+  children?: ReactNode;
+}
+
+export function SiteHeader({ search, children }: SiteHeaderProps) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 px-edge py-4">
+    <header
+      className={`sticky z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-x-5 gap-y-3 bg-white px-edge py-3.5 ${search ? "-top-16 md:top-0" : "top-0"}`}
+    >
       <Link
-        className="inline-flex items-center gap-2 font-display text-2xl leading-none font-extrabold tracking-[-0.045em]"
+        className="inline-flex items-center gap-2 justify-self-start font-display text-2xl leading-none font-extrabold tracking-[-0.045em]"
         href="/"
       >
         <Image src={logo} alt="" loading="eager" />
         upatayo
       </Link>
-      {children}
+      {search && (
+        <div className="max-md:col-span-full max-md:row-start-2">{search}</div>
+      )}
+      <div className="col-start-3 justify-self-end">{children}</div>
     </header>
   );
 }
