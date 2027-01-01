@@ -16,6 +16,7 @@ Kotlin features used in this project, with the closest thing in TypeScript.
 | `OpenApiCustomizer { api -> … }` | Makes an object from an interface that has only one function | `ApiDefinitionConfig` | passing a function |
 | `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
 | `(name, value) ->` | Takes a pair apart | `FakeIdentityProvider` | `([name, value]) =>` |
+| `0..10` | Every number from 0 to 10. `x in 0..10` checks if `x` is one of them | `SettingsRentFees` | `x >= 0 && x <= 10` |
 | `vararg params: T` | Takes any number of values | `PlaceControllerTest` | `...params: T[]` |
 
 ## Empty values
@@ -29,6 +30,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `a?.email` | Reads `email`, or gives `null` when `a` is `null` | `UserInfoClient` | the same |
 | `a!!` | "I know this is not null." Stops with an error if wrong | `LandlordAccounts` | `a!`, but checked when it runs |
 | `a.orEmpty()` | Uses an empty text or list when `a` is `null` | `Places` | `a ?? ""` |
+| `a?.takeIf { … }` | Keeps `a` only if the rule is true, otherwise gives `null` | `Position` | `a && rule(a) ? a : null` |
 | `checkNotNull(a) { "…" }` | Like `!!`, with a message | `UserInfoClient` | an `if` that throws |
 
 ## Classes
@@ -39,6 +41,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `class A : B()` | `A` extends `B` | `AccessRulesTest` | `extends` |
 | `data class` | Holds data. Equality and printing are built in | `CurrentUser` | a type with only fields |
 | `enum class` | A fixed list of choices | `LandlordTypes` | a union such as `"OWNER" \| "MEMBER"` |
+| `enum class A(val b: B)` | Choices that each carry their own values | `ListingStatus` | an object with one entry for each choice |
 | `init { }` | Runs when the object is created | `LandlordAccess` | the constructor body |
 | `companion object` | Things that belong to the class itself | `UserInfoClient` | `static` |
 | `const val` | A fixed value known before the program runs | `Places` | `const` at the top of a file |
@@ -52,6 +55,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `when { … }` | Picks the first rule that matches and returns its value | `TokenRulesValidator` | `if / else if / else` |
 | `if (a) b else c` | `if` returns a value | `ApiDefinitionTest` | `a ? b : c` |
 | `x in list`, `x !in list` | Is it in the list or not | `TokenRulesValidator` | `list.includes(x)` |
+| `require(a) { "…" }` | Refuses a wrong value with a message | `SettingsRentFees` | an `if` that throws |
 | `= try { … } catch …` | `try` returns a value too | `UserInfoClient` | not available |
 | `.ifEmpty { }` | Does something else when a list is empty | `Places` | `list.length ? list : …` |
 | `.use { }` | Closes something afterwards, even after an error | `FakeIdentityProvider` | `try / finally` |
