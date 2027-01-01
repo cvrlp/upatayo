@@ -19,3 +19,5 @@ springdoc:
 upatayo:
   billing:
     service-fee-basis-points: 320
+  storage:
+    region: ap-southeast-1

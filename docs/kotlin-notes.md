@@ -17,6 +17,9 @@ Kotlin features used in this project, with the closest thing in TypeScript.
 | `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
 | `(name, value) ->` | Takes a pair apart | `FakeIdentityProvider` | `([name, value]) =>` |
 | `0..10` | Every number from 0 to 10. `x in 0..10` checks if `x` is one of them | `SettingsRentFees` | `x >= 0 && x <= 10` |
+| `fun <T> orBroken(read: () -> T)` | Takes a small function and returns whatever it returns | `PhotoProcessor` | `function f<T>(read: () => T)` |
+| `list.associateWith { … }` | Makes a map: each item, with the value made from it | `PhotoProcessor` | `Object.fromEntries(list.map(…))` |
+| `e::addSuppressed` | Passes an existing function instead of writing a new one | `Photos` | `(x) => e.addSuppressed(x)` |
 | `vararg params: T` | Takes any number of values | `PlaceControllerTest` | `...params: T[]` |
 
 ## Empty values
@@ -31,6 +34,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `a!!` | "I know this is not null." Stops with an error if wrong | `LandlordAccounts` | `a!`, but checked when it runs |
 | `a.orEmpty()` | Uses an empty text or list when `a` is `null` | `Places` | `a ?? ""` |
 | `a?.takeIf { … }` | Keeps `a` only if the rule is true, otherwise gives `null` | `Position` | `a && rule(a) ? a : null` |
+| `a?.let { … }` | Runs the block only when `a` is not `null` | `StorageConfig` | `if (a) { … }` |
 | `checkNotNull(a) { "…" }` | Like `!!`, with a message | `UserInfoClient` | an `if` that throws |
 
 ## Classes
@@ -57,6 +61,9 @@ Kotlin will not compile code that might use an empty value by accident.
 | `x in list`, `x !in list` | Is it in the list or not | `TokenRulesValidator` | `list.includes(x)` |
 | `require(a) { "…" }` | Refuses a wrong value with a message | `SettingsRentFees` | an `if` that throws |
 | `= try { … } catch …` | `try` returns a value too | `UserInfoClient` | not available |
+| `catch (_: Problem)` | Catches an error without using it | `S3FileStorage` | `catch { }` |
+| `runCatching { … }` | Keeps the result or the error, so the program goes on | `PhotoOrientation` | `try / catch` that returns both |
 | `.ifEmpty { }` | Does something else when a list is empty | `Places` | `list.length ? list : …` |
 | `.use { }` | Closes something afterwards, even after an error | `FakeIdentityProvider` | `try / finally` |
+| `.also { }` | Does something extra with an object, then returns it | `TestPhotos` | not available |
 | `.apply { }` | Sets things up on an object, then returns it | `UserInfoClient` | not available |

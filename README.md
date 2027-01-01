@@ -11,6 +11,7 @@ An apartment rental marketplace for the Philippines, with a website, an Android 
 - **Mobile app:** React Native with Expo, in `apps/mobile`.
 - **Shared code:** the API client, sign-in and the look of the websites, in `packages`.
 - **Database:** PostgreSQL with PostGIS, with Flyway migrations and jOOQ queries.
+- **Files:** RustFS on your computer, which works like Amazon S3.
 - **Login:** Keycloak on your computer, with test accounts in `dev/keycloak`.
 
 The reasons behind the big choices are in [docs/decisions](docs/decisions).
@@ -34,7 +35,7 @@ cp apps/admin/.env.example apps/admin/.env.local
 
 ### Start everything
 
-Start the database, the login service and the backend:
+Start the database, the login service, the file storage and the backend:
 
 ```sh
 docker compose up --detach --wait
@@ -57,13 +58,13 @@ pnpm dev
 | Command | What it does |
 | --- | --- |
 | `pnpm check` | Checks the style, types and tests of the websites, the mobile app and the shared code |
-| `./backend/gradlew -p backend check` | Checks the style and tests of the backend. The tests start their own database in Docker. |
+| `./backend/gradlew -p backend check` | Checks the style and tests of the backend. The tests start their own database and file storage in Docker. |
 | `pnpm e2e` | Signs in to both websites in a real browser. It uses the backend and websites you have running, or starts them. |
 | `pnpm format` | Fixes the style of the TypeScript code |
 | `./backend/gradlew -p backend ktlintFormat` | Fixes the style of the Kotlin code |
 | `./backend/gradlew -p backend test -PupdateApiDefinition` | Updates `openapi.json` after you change the API. Run `pnpm generate` after it. |
 | `./backend/gradlew -p backend dependencies --write-locks` | Updates `gradle.lockfile` after you add or update a backend library |
-| `docker compose stop` | Stops the database and the login service. The data stays. |
+| `docker compose stop` | Stops the database, the login service and the file storage. The data stays. |
 
 The first `pnpm e2e` needs a browser. Install it with `pnpm --filter e2e exec playwright install chromium`.
 

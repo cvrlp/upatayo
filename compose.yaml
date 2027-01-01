@@ -32,6 +32,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 40
+  files:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: upatayo
+      RUSTFS_SECRET_KEY: local-only
+      RUSTFS_REGION: ap-southeast-1
+      RUSTFS_CONSOLE_ENABLE: "false"
+    ports:
+      - "${UPATAYO_DEV_HOST:-127.0.0.1}:9000:9000"
+    volumes:
+      - files-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:9000/health/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
 volumes:
   db-data:
+  files-data:

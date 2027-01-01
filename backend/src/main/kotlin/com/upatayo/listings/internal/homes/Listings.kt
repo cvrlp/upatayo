@@ -5,6 +5,7 @@ import com.upatayo.listings.internal.db.tables.references.LISTING
 import org.jooq.DSLContext
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.ErrorResponseException
 import java.time.OffsetDateTime
@@ -51,7 +52,8 @@ class Listings(private val db: DSLContext) {
         listing.update()
     }
 
-    private fun lock(id: UUID): ListingRecord = db.selectFrom(LISTING)
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun lock(id: UUID): ListingRecord = db.selectFrom(LISTING)
         .where(LISTING.ID.eq(id))
         .forUpdate()
         .fetchOne()

@@ -20,3 +20,13 @@ upatayo:
       jwk-set-uri: ${upatayo.auth.staff.issuer}/protocol/openid-connect/certs
       user-info-uri: ${upatayo.auth.staff.issuer}/protocol/openid-connect/userinfo
       client-ids: upatayo-admin
+  storage:
+    photos-bucket: upatayo-photos
+    full-size-photos-bucket: upatayo-full-size-photos
+    documents-bucket: upatayo-documents
+    local-server:
+      url: http://${UPATAYO_DEV_HOST:localhost}:9000
+      access-key: upatayo
+      secret-key: local-only
+  photos:
+    public-url: ${upatayo.storage.local-server.url}/${upatayo.storage.photos-bucket}
