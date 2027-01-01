@@ -9,7 +9,7 @@ An apartment rental marketplace for the Philippines, with a website, an Android 
 - **Backend:** Kotlin and Spring Boot, in `backend`.
 - **Website and admin site:** Next.js and Tailwind CSS, in `apps/web` and `apps/admin`.
 - **Mobile app:** React Native with Expo, in `apps/mobile`.
-- **Shared code:** the API client, sign-in and the look of the websites, in `packages`.
+- **Shared code:** the API client, sign-in, the look of the websites, and texts such as prices, in `packages`.
 - **Database:** PostgreSQL with PostGIS, with Flyway migrations and jOOQ queries.
 - **Files:** RustFS on your computer, which works like Amazon S3.
 - **Login:** Keycloak on your computer, with test accounts in `dev/keycloak`.
