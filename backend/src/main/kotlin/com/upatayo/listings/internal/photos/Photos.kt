@@ -50,8 +50,13 @@ class Photos(
             }.onFailure(e::addSuppressed)
             throw e
         }
-        return PhotoResponse(id, photo.width, photo.height, urlOf(id, 480), urlOf(id, 960), urlOf(id, 1920))
+        return responseOf(id, photo.width, photo.height)
     }
+
+    fun of(listingIds: Collection<UUID>): Map<UUID, List<PhotoResponse>> = db.selectFrom(LISTING_PHOTO)
+        .where(LISTING_PHOTO.LISTING_ID.`in`(listingIds))
+        .orderBy(LISTING_PHOTO.POSITION)
+        .fetchGroups({ it.listingId }, { responseOf(it.id!!, it.width, it.height) })
 
     private fun insert(id: UUID, listingId: UUID, photo: ProcessedPhoto) {
         listings.lock(listingId)
@@ -69,6 +74,9 @@ class Photos(
             .set(LISTING_PHOTO.HEIGHT, photo.height)
             .execute()
     }
+
+    private fun responseOf(id: UUID, width: Int, height: Int) =
+        PhotoResponse(id, width, height, urlOf(id, 480), urlOf(id, 960), urlOf(id, 1920))
 
     private fun keyOf(id: UUID, size: Int) = "$id/$size.jpg"
 

@@ -4,11 +4,23 @@ import { createClient, createConfig } from "./generated/client";
 export type {
   AdminMeResponse,
   CreateLandlordAccountRequest,
+  HomeCard,
+  HomeMapResponse,
+  HomePageResponse,
+  HomePoint,
+  HomeResponse,
   LandlordAccountResponse,
   LandlordMembership,
   MeResponse,
+  PhotoResponse,
+  PriceStep,
+  PriceStepsResponse,
   StatusResponse,
 } from "./generated";
+
+export type HomeFilters = NonNullable<backend.GetHomePricesData["query"]>;
+export type HomeSearch = NonNullable<backend.FindHomesData["query"]>;
+export type HomeMapSearch = backend.GetHomesOnMapData["query"];
 
 export interface ApiClientOptions {
   baseUrl: string;
@@ -52,6 +64,13 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.createLandlordAccount({ client, body })),
     getLandlordAccount: (id: string) =>
       bodyOf(backend.getLandlordAccount({ client, path: { id } })),
+    findHomes: (query?: HomeSearch) =>
+      bodyOf(backend.findHomes({ client, query })),
+    getHomePrices: (query?: HomeFilters) =>
+      bodyOf(backend.getHomePrices({ client, query })),
+    getHomesOnMap: (query: HomeMapSearch) =>
+      bodyOf(backend.getHomesOnMap({ client, query })),
+    getHome: (id: string) => bodyOf(backend.getHome({ client, path: { id } })),
   };
 }
 

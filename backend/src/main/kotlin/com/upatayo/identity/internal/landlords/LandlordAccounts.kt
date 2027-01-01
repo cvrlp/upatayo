@@ -2,6 +2,7 @@ package com.upatayo.identity.internal.landlords
 
 import com.upatayo.identity.LandlordAccess
 import com.upatayo.identity.LandlordAccountNotFoundException
+import com.upatayo.identity.LandlordDirectory
 import com.upatayo.identity.LandlordKind
 import com.upatayo.identity.LandlordRole
 import com.upatayo.identity.internal.db.tables.references.LANDLORD_ACCOUNT
@@ -15,7 +16,9 @@ import java.util.UUID
 data class LandlordMembership(val accountId: UUID, val name: String, val kind: LandlordKind, val role: LandlordRole)
 
 @Service
-class LandlordAccounts(private val db: DSLContext) : LandlordAccess {
+class LandlordAccounts(private val db: DSLContext) :
+    LandlordAccess,
+    LandlordDirectory {
 
     @Transactional
     fun create(name: String, kind: LandlordKind, ownerId: UUID): LandlordMembership {
@@ -47,6 +50,11 @@ class LandlordAccounts(private val db: DSLContext) : LandlordAccess {
 
     override fun roleOf(userId: UUID, landlordAccountId: UUID): LandlordRole =
         membershipOf(userId, landlordAccountId).role
+
+    override fun nameOf(landlordAccountId: UUID): String = db.select(LANDLORD_ACCOUNT.NAME)
+        .from(LANDLORD_ACCOUNT)
+        .where(LANDLORD_ACCOUNT.ID.eq(landlordAccountId))
+        .fetchSingle { it.value1() }
 
     private fun selectMemberships() = db
         .select(LANDLORD_ACCOUNT.ID, LANDLORD_ACCOUNT.NAME, LANDLORD_ACCOUNT.KIND, LANDLORD_MEMBER.ROLE)

@@ -70,6 +70,43 @@ test("keeps an id inside its own part of the address", async () => {
   expect(received.url).toBe("/api/v1/landlord-accounts/..%2Fme%3Fx%3D1");
 });
 
+test("sends the home search in the address", async () => {
+  const api = createApiClient({ baseUrl });
+
+  await api.findHomes({
+    place: "1380300000",
+    bedrooms: 0,
+    pets: true,
+    furnished: undefined,
+    maxMonthlyTotalCentavos: 2_500_000,
+  });
+  expect(received.url).toBe(
+    "/api/v1/homes?place=1380300000&bedrooms=0&pets=true&maxMonthlyTotalCentavos=2500000",
+  );
+
+  await api.findHomes();
+  expect(received.url).toBe("/api/v1/homes");
+
+  await api.getHomePrices({ bedrooms: 2 });
+  expect(received.url).toBe("/api/v1/homes/prices?bedrooms=2");
+
+  await api.getHomesOnMap({ west: 121, south: 14.5, east: 121.1, north: 14.6 });
+  expect(received.url).toBe(
+    "/api/v1/homes/map?west=121&south=14.5&east=121.1&north=14.6",
+  );
+
+  await api.getHome("7f1c");
+  expect(received.url).toBe("/api/v1/homes/7f1c");
+});
+
+test("an old sign-in does not get in the way of browsing", async () => {
+  const getAccessToken = async () => "expired-token";
+
+  await createApiClient({ baseUrl, getAccessToken }).findHomes();
+
+  expect(received.headers).not.toHaveProperty("authorization");
+});
+
 test("turns a 400 into ApiError with field messages", async () => {
   reply = {
     status: 400,

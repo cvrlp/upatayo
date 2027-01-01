@@ -37,6 +37,7 @@ class SecurityConfig {
         http {
             authorizeHttpRequests {
                 authorize("/api/v1/status", permitAll)
+                authorize(HttpMethod.GET, "/api/v1/homes/**", permitAll)
                 authorize(HttpMethod.GET, "/api/v1/places/**", permitAll)
                 authorize("/actuator/health", permitAll)
                 authorize("/v3/api-docs", permitAll)

@@ -29,6 +29,301 @@
         "tags" : [ "admin-me-controller" ]
       }
     },
+    "/api/v1/homes" : {
+      "get" : {
+        "operationId" : "findHomes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "place",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[0-9]{10}"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bedrooms",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "pets",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "furnished",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minFloorArea",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "availableBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxMonthlyTotalCentavos",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 1000000000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomePageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "home-controller" ]
+      }
+    },
+    "/api/v1/homes/map" : {
+      "get" : {
+        "operationId" : "getHomesOnMap",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "west",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "south",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "east",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "north",
+          "required" : true,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "place",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[0-9]{10}"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bedrooms",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "pets",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "furnished",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minFloorArea",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "availableBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "maxMonthlyTotalCentavos",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64",
+            "maximum" : 1000000000,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeMapResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "home-controller" ]
+      }
+    },
+    "/api/v1/homes/prices" : {
+      "get" : {
+        "operationId" : "getHomePrices",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "place",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[0-9]{10}"
+          }
+        }, {
+          "in" : "query",
+          "name" : "bedrooms",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "pets",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "furnished",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "minFloorArea",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "availableBy",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceStepsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "home-controller" ]
+      }
+    },
+    "/api/v1/homes/{id}" : {
+      "get" : {
+        "operationId" : "getHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "home-controller" ]
+      }
+    },
     "/api/v1/landlord-accounts" : {
       "post" : {
         "operationId" : "createLandlordAccount",
@@ -215,6 +510,187 @@
         },
         "required" : [ "kind", "name" ]
       },
+      "HomeCard" : {
+        "type" : "object",
+        "properties" : {
+          "bedrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "floorAreaSqm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "furnishing" : {
+            "type" : "string",
+            "enum" : [ "UNFURNISHED", "SEMI_FURNISHED", "FURNISHED" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "monthlyTotalCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "petsAllowed" : {
+            "type" : "boolean"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhotoResponse"
+            }
+          },
+          "spot" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bedrooms", "floorAreaSqm", "furnishing", "id", "monthlyTotalCentavos", "petsAllowed", "photos", "spot", "title" ]
+      },
+      "HomeMapResponse" : {
+        "type" : "object",
+        "properties" : {
+          "homes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HomePoint"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "homes", "total" ]
+      },
+      "HomePageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "homes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HomeCard"
+            }
+          },
+          "next" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "homes", "total" ]
+      },
+      "HomePoint" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "monthlyTotalCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "id", "latitude", "longitude", "monthlyTotalCentavos" ]
+      },
+      "HomeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "advanceMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "approximateLatitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "approximateLongitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "availableFrom" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "bathrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "bedrooms" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depositMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "floorAreaSqm" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "furnishing" : {
+            "type" : "string",
+            "enum" : [ "UNFURNISHED", "SEMI_FURNISHED", "FURNISHED" ]
+          },
+          "houseRules" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "landlordName" : {
+            "type" : "string"
+          },
+          "monthlyTotalCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "petsAllowed" : {
+            "type" : "boolean"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhotoResponse"
+            }
+          },
+          "rentCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "serviceFeeCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "spot" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "advanceMonths", "approximateLatitude", "approximateLongitude", "availableFrom", "bathrooms", "bedrooms", "depositMonths", "description", "floorAreaSqm", "furnishing", "id", "landlordName", "monthlyTotalCentavos", "petsAllowed", "photos", "rentCentavos", "serviceFeeCentavos", "spot", "title" ]
+      },
       "LandlordAccountResponse" : {
         "type" : "object",
         "properties" : {
@@ -276,6 +752,33 @@
         },
         "required" : [ "email", "id", "landlordAccounts" ]
       },
+      "PhotoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "large" : {
+            "type" : "string"
+          },
+          "medium" : {
+            "type" : "string"
+          },
+          "small" : {
+            "type" : "string"
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "height", "id", "large", "medium", "small", "width" ]
+      },
       "PlaceResponse" : {
         "type" : "object",
         "properties" : {
@@ -302,6 +805,40 @@
           }
         },
         "required" : [ "code", "label", "latitude", "level", "longitude", "name" ]
+      },
+      "PriceStep" : {
+        "type" : "object",
+        "properties" : {
+          "homes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monthlyTotalCentavos" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "homes", "monthlyTotalCentavos" ]
+      },
+      "PriceStepsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "above" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cheapestMonthlyTotalCentavos" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PriceStep"
+            }
+          }
+        },
+        "required" : [ "above", "steps" ]
       },
       "StatusResponse" : {
         "type" : "object",

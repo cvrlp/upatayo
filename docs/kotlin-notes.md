@@ -17,8 +17,11 @@ Kotlin features used in this project, with the closest thing in TypeScript.
 | `a to b` | A pair, mostly used to build maps | `SecurityConfig` | `[a, b]` |
 | `(name, value) ->` | Takes a pair apart | `FakeIdentityProvider` | `([name, value]) =>` |
 | `0..10` | Every number from 0 to 10. `x in 0..10` checks if `x` is one of them | `SettingsRentFees` | `x >= 0 && x <= 10` |
+| `0..10 step 2` | The same range, but only every second number | `HomeSearch` | a `for` loop with `i += 2` |
 | `fun <T> orBroken(read: () -> T)` | Takes a small function and returns whatever it returns | `PhotoProcessor` | `function f<T>(read: () => T)` |
 | `list.associateWith { … }` | Makes a map: each item, with the value made from it | `PhotoProcessor` | `Object.fromEntries(list.map(…))` |
+| `list.partition { … }` | Splits a list in two: items that match the rule, and the rest | `HomeSearch` | two calls of `list.filter(…)` |
+| `change: Home.() -> Unit` | Takes a block that works directly on a `Home`, so it can say `title = "x"` | `HomeControllerTest` | `(home) => { home.title = "x" }` |
 | `e::addSuppressed` | Passes an existing function instead of writing a new one | `Photos` | `(x) => e.addSuppressed(x)` |
 | `vararg params: T` | Takes any number of values | `PlaceControllerTest` | `...params: T[]` |
 
@@ -35,6 +38,7 @@ Kotlin will not compile code that might use an empty value by accident.
 | `a.orEmpty()` | Uses an empty text or list when `a` is `null` | `Places` | `a ?? ""` |
 | `a?.takeIf { … }` | Keeps `a` only if the rule is true, otherwise gives `null` | `Position` | `a && rule(a) ? a : null` |
 | `a?.let { … }` | Runs the block only when `a` is not `null` | `StorageConfig` | `if (a) { … }` |
+| `listOfNotNull(a, b)` | Makes a list and leaves out what is `null` | `HomeSearch` | `[a, b].filter((x) => x !== null)` |
 | `checkNotNull(a) { "…" }` | Like `!!`, with a message | `UserInfoClient` | an `if` that throws |
 
 ## Classes

@@ -17,7 +17,9 @@ class ErrorHandler : ResponseEntityExceptionHandler() {
         status: HttpStatusCode,
         request: WebRequest,
     ): ResponseEntity<Any>? {
-        val errors = ex.bindingResult.fieldErrors.associate { it.field to it.defaultMessage }
+        val errors = ex.bindingResult.fieldErrors.associate {
+            it.field to if (it.isBindingFailure) "This value is not valid." else it.defaultMessage
+        }
         ex.body.setProperty("errors", errors)
         return super.handleMethodArgumentNotValid(ex, headers, status, request)
     }
