@@ -58,6 +58,8 @@ data class HomePoint(val id: UUID, val latitude: Double, val longitude: Double, 
 
 data class HomeMapResponse(val homes: List<HomePoint>, val total: Int)
 
+data class HomeDirectoryResponse(val homes: List<UUID>, val cities: List<String>)
+
 data class HomeResponse(
     val id: UUID,
     val spot: String,
@@ -104,6 +106,9 @@ class HomeController(private val search: HomeSearch) {
         @Valid @ParameterObject filters: HomeFilters,
         @RequestParam @PositiveOrZero @Max(HIGHEST_BUDGET) maxMonthlyTotalCentavos: Long?,
     ): HomeMapResponse = search.onMap(MapArea(west, south, east, north), filters, maxMonthlyTotalCentavos)
+
+    @GetMapping("/api/v1/homes/directory")
+    fun getHomeDirectory(): HomeDirectoryResponse = search.directory()
 
     @GetMapping("/api/v1/homes/{id}")
     fun getHome(@PathVariable id: UUID): HomeResponse = search.open(id)

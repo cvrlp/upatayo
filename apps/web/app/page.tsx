@@ -1,4 +1,6 @@
+import { ApiError } from "@upatayo/api-client";
 import { Alert, PageTitle, Unavailable } from "@upatayo/web-ui";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { BudgetSlider } from "@/components/budget-slider";
 import { Filters } from "@/components/filters";
@@ -11,12 +13,34 @@ import { PlacePicker } from "@/components/place-picker";
 import { SearchProvider } from "@/components/search-provider";
 import { ShowMore } from "@/components/show-more";
 import { api, currentPerson } from "@/lib/api";
-import { browse } from "@/lib/homes";
-import { readSearch } from "@/lib/search";
+import { browse, placeOf } from "@/lib/homes";
+import { placeAddress, readSearch } from "@/lib/search";
+import { setting } from "@/lib/settings";
 
 const CARDS_IN_FIRST_ROW = 4;
 
-export default function HomePage({ searchParams }: PageProps<"/">) {
+type Props = Pick<PageProps<"/">, "searchParams">;
+
+export async function generateMetadata({
+  searchParams,
+}: Props): Promise<Metadata> {
+  const search = readSearch(await searchParams);
+  try {
+    const place = await placeOf(api(), search);
+    const where = place?.label ?? "the Philippines";
+    return {
+      metadataBase: new URL(setting("APP_URL")),
+      title: `Homes for rent in ${where} | upatayo`,
+      description: `Find an apartment in ${where}. Every price includes the service fee.`,
+      alternates: { canonical: placeAddress(place?.code ?? null) },
+    };
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return {};
+  }
+}
+
+export default function HomePage({ searchParams }: Props) {
   return (
     <Suspense fallback={<HomesLoading />}>
       <Homes searchParams={searchParams} />
@@ -24,7 +48,7 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
   );
 }
 
-async function Homes({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+async function Homes({ searchParams }: Props) {
   const params = await searchParams;
   const [person, results] = await Promise.all([
     currentPerson(),

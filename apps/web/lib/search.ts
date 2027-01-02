@@ -71,6 +71,10 @@ export function addressOf(search: Search): string {
   return `/?${params}`;
 }
 
+export function placeAddress(place: string | null): string {
+  return place ? addressOf({ ...START, place, budget: BUDGET.max }) : "/";
+}
+
 export function toFilters(search: Search): HomeFilters {
   return {
     ...(search.place && { place: search.place }),

@@ -8,12 +8,12 @@ import { cache } from "react";
 import { auth } from "./auth";
 import { setting } from "./settings";
 
-export function api() {
-  return createApiClient({
+export const api = cache(() =>
+  createApiClient({
     baseUrl: setting("BACKEND_URL"),
     getAccessToken: auth().getAccessToken,
-  });
-}
+  }),
+);
 
 export const currentPerson = cache(async (): Promise<PersonState> => {
   await connection();

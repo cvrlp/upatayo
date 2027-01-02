@@ -116,6 +116,25 @@
         "tags" : [ "home-controller" ]
       }
     },
+    "/api/v1/homes/directory" : {
+      "get" : {
+        "operationId" : "getHomeDirectory",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeDirectoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "tags" : [ "home-controller" ]
+      }
+    },
     "/api/v1/homes/map" : {
       "get" : {
         "operationId" : "getHomesOnMap",
@@ -577,6 +596,25 @@
           }
         },
         "required" : [ "bedrooms", "floorAreaSqm", "furnishing", "id", "monthlyTotalCentavos", "petsAllowed", "photos", "spot", "title" ]
+      },
+      "HomeDirectoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cities" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "homes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "cities", "homes" ]
       },
       "HomeMapResponse" : {
         "type" : "object",

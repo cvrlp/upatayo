@@ -4,11 +4,12 @@ import {
   type HomeCard,
   type PlaceResponse,
 } from "@upatayo/api-client";
+import { cache } from "react";
 import { type Search, toFilters, toQuery } from "./search";
 
 export async function browse(backend: ApiClient, wanted: Search) {
   try {
-    const place = wanted.place ? await findPlace(backend, wanted.place) : null;
+    const place = await placeOf(backend, wanted);
     const search = { ...wanted, place: place?.code ?? null };
     const [list, prices] = await Promise.all([
       loadHomes(backend, search),
@@ -36,14 +37,20 @@ export async function loadHomes(
   return { homes, hasMore: Boolean(page.next) };
 }
 
-async function findPlace(
+export async function placeOf(
   backend: ApiClient,
-  code: string,
+  { place }: Search,
 ): Promise<PlaceResponse | null> {
-  try {
-    return await backend.getPlace(code);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+  return place ? findPlace(backend, place) : null;
 }
+
+const findPlace = cache(
+  async (backend: ApiClient, code: string): Promise<PlaceResponse | null> => {
+    try {
+      return await backend.getPlace(code);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  },
+);

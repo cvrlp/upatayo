@@ -75,6 +75,7 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.getHomePrices({ client, query })),
     getHomesOnMap: (query: HomeMapSearch) =>
       bodyOf(backend.getHomesOnMap({ client, query })),
+    getHomeDirectory: () => bodyOf(backend.getHomeDirectory({ client })),
     getHome: (id: string) => bodyOf(backend.getHome({ client, path: { id } })),
   };
 }

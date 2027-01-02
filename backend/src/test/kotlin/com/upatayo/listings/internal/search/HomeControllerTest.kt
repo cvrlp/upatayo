@@ -281,6 +281,28 @@ class HomeControllerTest : ApiTest() {
     }
 
     @Test
+    fun `the directory has live homes and the cities they are in`() {
+        ListingStatus.entries.filter { it != ListingStatus.PUBLISHED }
+            .forEach {
+                home(it.name) {
+                    status = it.name
+                    barangayCode = LAHUG
+                }
+            }
+        val older = home("Makati") { publishedAt = now.minusDays(1) }
+        val newer = home("Makati too")
+        val manila = home("Malate") {
+            publishedAt = now.minusDays(2)
+            barangayCode = "1380610035"
+        }
+
+        val directory = open("/api/v1/homes/directory")
+
+        assertEquals(listOf(newer, older, manila).map { "$it" }, directory["homes"].values().map { it.asString() })
+        assertEquals(listOf("1380300000", "1380600000"), directory["cities"].values().map { it.asString() })
+    }
+
+    @Test
     fun `a home has everything a renter needs`() {
         val id = home("Corner flat")
 
@@ -339,6 +361,7 @@ class HomeControllerTest : ApiTest() {
         val replies = listOf(
             text("/api/v1/homes"),
             text("/api/v1/homes/prices"),
+            text("/api/v1/homes/directory"),
             text("/api/v1/homes/map", *wholeCountry),
             text("/api/v1/homes/$id"),
         )

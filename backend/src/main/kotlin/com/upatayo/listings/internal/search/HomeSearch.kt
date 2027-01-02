@@ -115,6 +115,21 @@ class HomeSearch(
         return HomeMapResponse(homes, total = db.fetchCount(LISTING, matches))
     }
 
+    fun directory() = HomeDirectoryResponse(
+        homes = db.select(LISTING.ID)
+            .from(LISTING)
+            .where(isLive)
+            .orderBy(newestFirst)
+            .limit(HOMES_IN_DIRECTORY)
+            .fetch { it.value1()!! },
+        cities = db.selectDistinct(PLACE.CITY_CODE)
+            .from(LISTING)
+            .join(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
+            .where(isLive)
+            .orderBy(PLACE.CITY_CODE)
+            .fetch { it.value1()!! },
+    )
+
     fun open(id: UUID): HomeResponse {
         val (home, spot) = db.select(LISTING, PLACE.LABEL)
             .from(LISTING)
@@ -196,6 +211,7 @@ class HomeSearch(
     private companion object {
         const val HOMES_ON_PAGE = 24
         const val HOMES_ON_MAP = 200
+        const val HOMES_IN_DIRECTORY = 45_000
         const val PHOTOS_ON_CARD = 5
         const val TWO_OR_MORE = 2
         const val LOWEST_BUDGET = 500_000L
