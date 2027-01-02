@@ -6,14 +6,21 @@ import logo from "./logo.svg";
 
 interface SiteHeaderProps {
   search?: ReactNode;
+  hiddenOnPhones?: boolean;
   children?: ReactNode;
 }
 
-export function SiteHeader({ search, children }: SiteHeaderProps) {
+export function SiteHeader({
+  search,
+  hiddenOnPhones,
+  children,
+}: SiteHeaderProps) {
+  const position = search ? "-top-16 md:top-0" : "top-0";
+
   return (
     <>
       <header
-        className={`sticky z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-x-5 gap-y-3 bg-white px-edge py-3.5 ${search ? "-top-16 md:top-0" : "top-0"}`}
+        className={`sticky z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-x-5 gap-y-3 bg-white px-edge py-3.5 ${position} ${hiddenOnPhones ? "max-md:hidden" : ""}`}
       >
         <Link
           className="inline-flex items-center gap-2 justify-self-start font-display text-2xl leading-none font-extrabold tracking-[-0.045em]"

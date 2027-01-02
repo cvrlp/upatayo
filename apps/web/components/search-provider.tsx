@@ -33,15 +33,24 @@ export function SearchProvider({ current, children }: SearchProviderProps) {
   const [wanted, setWanted] = useState<Search | null>(null);
   const [loading, startTransition] = useTransition();
   const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const waiting = useRef<() => void>(undefined);
   const search = wanted ?? current;
 
-  useLayoutEffect(
-    () => () => {
-      clearTimeout(pause.current);
+  useLayoutEffect(() => {
+    const showNow = () => waiting.current?.();
+    document.addEventListener("click", showNow, { capture: true });
+
+    return () => {
+      document.removeEventListener("click", showNow, { capture: true });
+      stopWaiting();
       setWanted(null);
-    },
-    [],
-  );
+    };
+  }, []);
+
+  function stopWaiting() {
+    clearTimeout(pause.current);
+    waiting.current = undefined;
+  }
 
   function change(changes: Partial<Search>) {
     const next = want(changes);
@@ -54,16 +63,19 @@ export function SearchProvider({ current, children }: SearchProviderProps) {
 
   function slideTo(budget: number) {
     const next = want({ budget });
-    pause.current = setTimeout(() => {
+    const show = () => {
+      stopWaiting();
       startTransition(() => {
         setWanted(null);
         router.replace(addressOf(next), { scroll: false });
       });
-    }, PAUSE_AFTER_SLIDING);
+    };
+    waiting.current = show;
+    pause.current = setTimeout(show, PAUSE_AFTER_SLIDING);
   }
 
   function want(changes: Partial<Search>): Search {
-    clearTimeout(pause.current);
+    stopWaiting();
     const next = { ...search, pages: 1, ...changes };
     setWanted(next);
     return next;

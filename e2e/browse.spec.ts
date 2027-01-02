@@ -9,6 +9,8 @@ const slider = (page: Page) =>
   page.getByRole("slider", { name: "What you can pay each month" });
 const placeSearch = (page: Page) =>
   page.getByRole("combobox", { name: "Change place" });
+const placeField = (page: Page) =>
+  page.getByRole("combobox", { name: "City or town" });
 const account = (page: Page) => page.getByRole("link", { name: "Account" });
 const homes = (page: Page) =>
   page.getByRole("region", { name: "Homes" }).getByRole("article");
@@ -58,7 +60,7 @@ test("the slider can be moved before the page is ready", async ({ page }) => {
 test("a place narrows the list and survives a reload", async ({ page }) => {
   await page.goto(website);
   await placeSearch(page).click();
-  await page.getByRole("combobox", { name: "City or town" }).fill("maka");
+  await placeField(page).fill("maka");
   await page.getByRole("option", { name: "Makati, Metro Manila" }).click();
 
   await expect(homes(page)).toHaveCount(1);
@@ -77,6 +79,7 @@ test("a place can be chosen with only the keyboard", async ({ page }) => {
   await page.goto(website);
   await placeSearch(page).focus();
   await page.keyboard.press("Enter");
+  await expect(placeField(page)).toBeFocused();
 
   await page.keyboard.type("baguio");
   await expect(page.getByRole("option")).toHaveCount(1);
@@ -90,6 +93,7 @@ test("a place can be chosen with only the keyboard", async ({ page }) => {
   await expect(
     page.getByRole("option", { name: "Baguio", selected: true }),
   ).toBeVisible();
+  await expect(placeField(page)).toBeFocused();
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("Enter");
   await expect(placeSearch(page)).toContainText("Iloilo City");
@@ -102,9 +106,7 @@ test("Enter waits for the places that were searched", async ({ page }) => {
   });
   await page.goto(`${website}/?place=0730600000`);
   await placeSearch(page).click();
-  await expect(
-    page.getByRole("combobox", { name: "City or town" }),
-  ).toBeFocused();
+  await expect(placeField(page)).toBeFocused();
   await page.keyboard.type("baguio");
   await page.keyboard.press("Enter");
 
@@ -120,7 +122,7 @@ test("the place search says when it finds nothing or fails", async ({
 }) => {
   await page.goto(website);
   await placeSearch(page).click();
-  const field = page.getByRole("combobox", { name: "City or town" });
+  const field = placeField(page);
 
   await field.fill("zzzz");
   await expect(

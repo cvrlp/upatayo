@@ -8,3 +8,9 @@ export const homeGrid =
 
 export const photoFrame =
   "aspect-[1/0.92] overflow-hidden rounded-[1.375rem] bg-soft md:aspect-[1/1.02]";
+
+export const photoMosaic =
+  "flex h-[min(96vw,28.75rem)] snap-x snap-mandatory scrollbar-none overflow-x-auto overscroll-x-contain md:grid md:h-[min(62vh,37.5rem)] md:gap-2.5 md:overflow-hidden md:rounded-[1.75rem]";
+
+export const homeColumns =
+  "grid grid-cols-1 gap-x-[clamp(2.25rem,7vw,7rem)] gap-y-7.5 pt-6.5 md:pt-9.5 lg:grid-cols-[minmax(0,1fr)_24.5rem] lg:grid-rows-[auto_1fr]";

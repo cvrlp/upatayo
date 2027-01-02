@@ -2,16 +2,23 @@
 
 import type { PhotoResponse } from "@upatayo/api-client";
 import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { photoFrame } from "./shapes";
 
 interface PhotoPagerProps {
+  address: string;
   title: string;
   photos: PhotoResponse[];
   loadAtOnce: boolean;
 }
 
-export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
+export function PhotoPager({
+  address,
+  title,
+  photos,
+  loadAtOnce,
+}: PhotoPagerProps) {
   const row = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
   const [furthest, setFurthest] = useState(0);
@@ -37,9 +44,12 @@ export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
         onScroll={(event) => see(event.currentTarget)}
       >
         {photos.map((photo, index) => (
-          <div
+          <Link
             key={photo.id}
             className="w-full flex-none snap-center snap-always"
+            href={address}
+            tabIndex={-1}
+            draggable={false}
           >
             {index <= furthest + 1 && (
               <Image
@@ -53,7 +63,7 @@ export function PhotoPager({ title, photos, loadAtOnce }: PhotoPagerProps) {
                 draggable={false}
               />
             )}
-          </div>
+          </Link>
         ))}
       </div>
       <TurnButton
