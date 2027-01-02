@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from "react-native";
-import { colors, fonts } from "@/theme";
+import { Pressable, Text } from "react-native";
+
+const shape = "min-h-12 justify-center self-start rounded-full px-6 py-2";
 
 interface ButtonProps {
   title: string;
@@ -8,42 +9,25 @@ interface ButtonProps {
 }
 
 export function Button({ title, quiet = false, onPress }: ButtonProps) {
-  const look = quiet ? quietLook : accentLook;
-
   return (
     <Pressable
       role="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        pressed ? look.pressed : look.button,
-      ]}
+      className={
+        quiet
+          ? `${shape} bg-soft active:bg-soft-dark`
+          : `${shape} bg-accent active:bg-accent-dark`
+      }
     >
-      <Text style={[styles.title, look.title]}>{title}</Text>
+      <Text
+        className={
+          quiet
+            ? "font-strong text-base text-black"
+            : "font-strong text-base text-white"
+        }
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    alignSelf: "flex-start",
-    justifyContent: "center",
-    minHeight: 48,
-    paddingHorizontal: 24,
-    paddingVertical: 8,
-    borderRadius: 24,
-  },
-  title: { fontFamily: fonts.textStrong, fontSize: 16 },
-});
-
-const accentLook = StyleSheet.create({
-  button: { backgroundColor: colors.accent },
-  pressed: { backgroundColor: colors.accentDark },
-  title: { color: colors.accentText },
-});
-
-const quietLook = StyleSheet.create({
-  button: { backgroundColor: colors.soft },
-  pressed: { backgroundColor: colors.softDark },
-  title: { color: colors.text },
-});

@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@upatayo/shared/colors.css";
+@import "uniwind";
+
+@theme {
+  --font-sans: "WixMadeforText_400Regular";
+  --font-strong: "WixMadeforText_600SemiBold";
+  --font-display: "WixMadeforDisplay_700Bold";
+}

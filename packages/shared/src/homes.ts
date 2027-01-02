@@ -1,10 +1,12 @@
+import { moveInLabel } from "./moving";
+
 export interface HomeFacts {
   bedrooms: number;
   floorAreaSqm: number;
   furnishing: "UNFURNISHED" | "SEMI_FURNISHED" | "FURNISHED";
 }
 
-const furnishingLabels = {
+const furnishingWords = {
   UNFURNISHED: null,
   SEMI_FURNISHED: "semi-furnished",
   FURNISHED: "furnished",
@@ -25,7 +27,35 @@ export function homeSummary(home: HomeFacts): string {
   const facts = [
     bedroomsLabel(home.bedrooms),
     `${home.floorAreaSqm} sqm`,
-    furnishingLabels[home.furnishing],
+    furnishingWords[home.furnishing],
   ];
   return facts.filter((fact) => fact !== null).join(", ");
+}
+
+const furnishingLabels = {
+  UNFURNISHED: "Not furnished",
+  SEMI_FURNISHED: "Partly furnished",
+  FURNISHED: "Furnished",
+};
+
+export function factsOf(
+  home: HomeFacts & {
+    bathrooms: number;
+    petsAllowed: boolean;
+    availableFrom: string;
+  },
+  now: Date,
+) {
+  const { bathrooms } = home;
+  return [
+    { icon: "bed", text: bedroomsLabel(home.bedrooms) },
+    {
+      icon: "bath",
+      text: bathrooms === 1 ? "1 bathroom" : `${bathrooms} bathrooms`,
+    },
+    { icon: "size", text: `${home.floorAreaSqm} square meters` },
+    { icon: "sofa", text: furnishingLabels[home.furnishing] },
+    { icon: "paw", text: home.petsAllowed ? "Pets allowed" : "No pets" },
+    { icon: "calendar", text: moveInLabel(home.availableFrom, now) },
+  ] as const;
 }

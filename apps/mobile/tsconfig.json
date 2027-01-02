@@ -2,8 +2,10 @@
   "extends": ["expo/tsconfig.base", "../../tsconfig.base.json"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "paths": { "@/*": ["./src/*"] },
-    "types": ["jest"]
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["jest", "expo/types", "uniwind/types"]
   },
   "include": ["src"]
 }

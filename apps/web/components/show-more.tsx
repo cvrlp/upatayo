@@ -1,13 +1,9 @@
 "use client";
 
+import { MOST_PAGES } from "@upatayo/shared";
 import { quietButton } from "@upatayo/web-ui";
 import Link, { useLinkStatus } from "next/link";
-import {
-  addressOf,
-  MOST_PAGES,
-  type Search,
-  type SearchPath,
-} from "@/lib/search";
+import { addressOf, type Search, type SearchPath } from "@/lib/search";
 
 interface ShowMoreProps {
   search: Search;

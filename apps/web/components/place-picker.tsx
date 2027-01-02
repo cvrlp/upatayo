@@ -2,7 +2,14 @@
 
 import { Combobox } from "@base-ui/react/combobox";
 import type { PlaceResponse } from "@upatayo/api-client";
-import { BUDGET, budgetLabel } from "@upatayo/shared";
+import {
+  BUDGET,
+  budgetLabel,
+  everywhere,
+  type PlaceChoice,
+  popularPlaces,
+  toPlaceChoice,
+} from "@upatayo/shared";
 import { useEffect, useState } from "react";
 import { field, panel } from "./panel";
 import { useSearch } from "./search-provider";
@@ -10,49 +17,16 @@ import { useSearch } from "./search-provider";
 const PAUSE_AFTER_TYPING = 150;
 const SHORTEST_QUERY = 2;
 
-interface Choice {
-  code: string | null;
-  label: string;
-  hint: string;
-}
-
-const everywhere: Choice = {
-  code: null,
-  label: "All of the Philippines",
-  hint: "Every home we have",
-};
-
-const popularPlaces: Choice[] = [
-  everywhere,
-  {
-    code: "1300000000",
-    label: "Metro Manila",
-    hint: "Makati, Quezon City, Taguig and more",
-  },
-  { code: "0730600000", label: "Cebu City", hint: "Lahug, IT Park, Mabolo" },
-  { code: "1130700000", label: "Davao City", hint: "Matina, Lanang, Buhangin" },
-  { code: "0631000000", label: "Iloilo City", hint: "Mandurriao, Jaro, Molo" },
-  { code: "1430300000", label: "Baguio", hint: "Session Road, Camp 7" },
-];
-
-const levelLabels = {
-  REGION: "Region",
-  PROVINCE: "Province",
-  CITY: "City or town",
-  DISTRICT: "District",
-  BARANGAY: "Barangay",
-};
-
 export function PlacePicker({ place }: { place: PlaceResponse | null }) {
   const { search, change } = useSearch();
   const [query, setQuery] = useState("");
   const { places, failed, upToDate } = useFoundPlaces(query.trim());
 
-  const chosen = place ? toChoice(place) : everywhere;
+  const chosen = place ? toPlaceChoice(place) : everywhere;
 
   return (
     <Combobox.Root
-      items={places?.map(toChoice) ?? popularPlaces}
+      items={places?.map(toPlaceChoice) ?? popularPlaces}
       filter={null}
       autoHighlight
       value={search.area ? null : chosen}
@@ -124,7 +98,7 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
               </p>
             </Combobox.Empty>
             <Combobox.List className="mt-2 min-h-0 overflow-y-auto outline-none empty:mt-0">
-              {(choice: Choice) => (
+              {(choice: PlaceChoice) => (
                 <Combobox.Item
                   key={choice.label}
                   value={choice}
@@ -142,10 +116,6 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
       </Combobox.Portal>
     </Combobox.Root>
   );
-}
-
-function toChoice({ code, label, level }: PlaceResponse): Choice {
-  return { code, label, hint: levelLabels[level] };
 }
 
 interface FoundPlaces {

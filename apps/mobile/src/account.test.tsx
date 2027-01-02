@@ -69,14 +69,16 @@ beforeEach(async () => {
     );
 });
 
-const openApp = () => renderRouter("./src/app");
+const openApp = () => renderRouter("./src/app", { initialUrl: "/account" });
 const press = async (name: string) =>
   fireEvent.press(await screen.findByRole("button", { name }));
 
 it("asks a new person to sign in", async () => {
   await openApp();
 
-  expect(await screen.findByRole("heading", { name: "upatayo" })).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: "Your account" }),
+  ).toBeVisible();
   expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
 });
@@ -171,11 +173,11 @@ it.each([
   expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeVisible();
 });
 
-it("shows the first screen when the login window returns to the app", async () => {
+it("shows the account when the login window returns to the app", async () => {
   await renderRouter("./src/app", {
     initialUrl: "/signed-in?code=one-time-code&state=any",
   });
 
   expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(screen).toHavePathname("/");
+  expect(screen).toHavePathname("/account");
 });

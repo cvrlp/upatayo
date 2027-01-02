@@ -1,11 +1,5 @@
 import type { HomeResponse } from "@upatayo/api-client";
-import { bedroomsLabel, moveInLabel } from "@upatayo/shared";
-
-const furnishingLabels = {
-  UNFURNISHED: "Not furnished",
-  SEMI_FURNISHED: "Partly furnished",
-  FURNISHED: "Furnished",
-};
+import { factsOf } from "@upatayo/shared";
 
 const icons = {
   bed: "M3 23V6M3 19h22v4M25 19v-4a4 4 0 0 0-4-4H11v8M7 11.5h.01",
@@ -18,40 +12,22 @@ const icons = {
 };
 
 export function HomeFacts({ home }: { home: HomeResponse }) {
-  const { bathrooms } = home;
-
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(12.5rem,1fr))] gap-x-7 gap-y-4.5 text-[1.0625rem]/normal">
-      <Fact icon="bed">{bedroomsLabel(home.bedrooms)}</Fact>
-      <Fact icon="bath">
-        {bathrooms === 1 ? "1 bathroom" : `${bathrooms} bathrooms`}
-      </Fact>
-      <Fact icon="size">{home.floorAreaSqm} square meters</Fact>
-      <Fact icon="sofa">{furnishingLabels[home.furnishing]}</Fact>
-      <Fact icon="paw">{home.petsAllowed ? "Pets allowed" : "No pets"}</Fact>
-      <Fact icon="calendar">{moveInLabel(home.availableFrom, new Date())}</Fact>
+      {factsOf(home, new Date()).map(({ icon, text }) => (
+        <li key={icon} className="flex items-center gap-3.5">
+          <svg
+            aria-hidden="true"
+            className="w-6.75 flex-none fill-none stroke-black stroke-[1.9]"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            viewBox="0 0 28 28"
+          >
+            <path d={icons[icon]} />
+          </svg>
+          {text}
+        </li>
+      ))}
     </ul>
-  );
-}
-
-interface FactProps {
-  icon: keyof typeof icons;
-  children: string | (string | number)[];
-}
-
-function Fact({ icon, children }: FactProps) {
-  return (
-    <li className="flex items-center gap-3.5">
-      <svg
-        aria-hidden="true"
-        className="w-6.75 flex-none fill-none stroke-black stroke-[1.9]"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        viewBox="0 0 28 28"
-      >
-        <path d={icons[icon]} />
-      </svg>
-      {children}
-    </li>
   );
 }

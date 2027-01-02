@@ -7,9 +7,27 @@ export {
 } from "./budget";
 export {
   bedroomsLabel,
+  factsOf,
   type HomeFacts,
   homeSummary,
   homesLabel,
 } from "./homes";
 export { peso } from "./money";
-export { moveInLabel } from "./moving";
+export { beforeMovingIn, moveInLabel } from "./moving";
+export {
+  everywhere,
+  type PlaceChoice,
+  popularPlaces,
+  toPlaceChoice,
+} from "./places";
+export {
+  type Advice,
+  adviceFor,
+  FIRST_SEARCH,
+  MOST_PAGES,
+  NO_FILTERS,
+  type Search,
+  sizeChoices,
+  toFilters,
+  toQuery,
+} from "./search";

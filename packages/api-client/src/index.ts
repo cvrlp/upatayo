@@ -68,18 +68,19 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.createLandlordAccount({ client, body })),
     getLandlordAccount: (id: string) =>
       bodyOf(backend.getLandlordAccount({ client, path: { id } })),
-    searchPlaces: (query: string) =>
-      bodyOf(backend.searchPlaces({ client, query: { query } })),
+    searchPlaces: (query: string, signal?: AbortSignal) =>
+      bodyOf(backend.searchPlaces({ client, query: { query }, signal })),
     getPlace: (code: string) =>
       bodyOf(backend.getPlace({ client, path: { code } })),
-    findHomes: (query?: HomeSearch) =>
-      bodyOf(backend.findHomes({ client, query })),
-    getHomePrices: (query?: HomeFilters) =>
-      bodyOf(backend.getHomePrices({ client, query })),
+    findHomes: (query?: HomeSearch, signal?: AbortSignal) =>
+      bodyOf(backend.findHomes({ client, query, signal })),
+    getHomePrices: (query?: HomeFilters, signal?: AbortSignal) =>
+      bodyOf(backend.getHomePrices({ client, query, signal })),
     getHomesOnMap: (query?: HomeMapSearch) =>
       bodyOf(backend.getHomesOnMap({ client, query })),
     getHomeDirectory: () => bodyOf(backend.getHomeDirectory({ client })),
-    getHome: (id: string) => bodyOf(backend.getHome({ client, path: { id } })),
+    getHome: (id: string, signal?: AbortSignal) =>
+      bodyOf(backend.getHome({ client, path: { id }, signal })),
     getSavedHomes: () => bodyOf(backend.getSavedHomes({ client })),
     getSavedHomeIds: () => bodyOf(backend.getSavedHomeIds({ client })),
     saveHome: async (id: string) => {

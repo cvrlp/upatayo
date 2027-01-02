@@ -1,5 +1,5 @@
 import type { HomeResponse } from "@upatayo/api-client";
-import { peso } from "@upatayo/shared";
+import { beforeMovingIn } from "@upatayo/shared";
 import type { ReactNode } from "react";
 import { AreaMap } from "./area-map";
 import { HomeFacts } from "./home-facts";
@@ -70,22 +70,4 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
       </p>
     </section>
   );
-}
-
-function beforeMovingIn({
-  rentCentavos,
-  depositMonths,
-  advanceMonths,
-}: HomeResponse) {
-  const deposit = depositMonths
-    ? `You pay a deposit of ${peso(rentCentavos * depositMonths)}, which is ${months(depositMonths)} of rent. The landlord returns it when you move out, minus any unpaid bills or damage.`
-    : "You pay no deposit.";
-  const advance = advanceMonths
-    ? `You also pay ${months(advanceMonths)} of rent in advance: ${peso(rentCentavos * advanceMonths)}, plus the service fee if you pay online.`
-    : "You pay no rent in advance.";
-  return `${deposit}\n${advance}`;
-}
-
-function months(count: number) {
-  return count === 1 ? "1 month" : `${count} months`;
 }

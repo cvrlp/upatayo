@@ -1,44 +1,22 @@
-import type { HomeFilters, HomeSearch, MapArea } from "@upatayo/api-client";
-import { BUDGET } from "@upatayo/shared";
+import type { MapArea } from "@upatayo/api-client";
+import {
+  BUDGET,
+  FIRST_SEARCH,
+  MOST_PAGES,
+  type Search as Wanted,
+} from "@upatayo/shared";
 
 export type SearchPath = "/" | "/map";
 
-export interface Search {
-  place: string | null;
-  area: MapArea | null;
-  budget: number;
-  bedrooms: number | null;
-  pets: boolean;
-  furnished: boolean;
-  minFloorArea: number | null;
-  availableBy: string | null;
+export interface Search extends Wanted {
   pages: number;
 }
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
-export const START: Search = {
-  place: null,
-  area: null,
-  budget: 25_000,
-  bedrooms: null,
-  pets: false,
-  furnished: false,
-  minFloorArea: null,
-  availableBy: null,
-  pages: 1,
-};
-
-export const NO_FILTERS = {
-  bedrooms: null,
-  pets: false,
-  furnished: false,
-  minFloorArea: null,
-  availableBy: null,
-} satisfies Partial<Search>;
+export const START: Search = { ...FIRST_SEARCH, pages: 1 };
 
 const TWO_OR_MORE = 2;
-export const MOST_PAGES = 20;
 
 export function readSearch(params: SearchParams): Search {
   const text = (name: string) => [params[name]].flat()[0] ?? "";
@@ -80,26 +58,6 @@ export function addressOf(search: Search, path: SearchPath = "/"): string {
 
 export function placeAddress(place: string | null): string {
   return place ? addressOf({ ...START, place, budget: BUDGET.max }) : "/";
-}
-
-export function toFilters(search: Search): HomeFilters {
-  return {
-    ...(search.place && { place: search.place }),
-    ...search.area,
-    ...(search.bedrooms !== null && { bedrooms: search.bedrooms }),
-    ...(search.pets && { pets: true }),
-    ...(search.furnished && { furnished: true }),
-    ...(search.minFloorArea && { minFloorArea: search.minFloorArea }),
-    ...(search.availableBy && { availableBy: search.availableBy }),
-  };
-}
-
-export function toQuery(search: Search): HomeSearch {
-  const anyBudget = search.budget >= BUDGET.max;
-  return {
-    ...toFilters(search),
-    ...(!anyBudget && { maxMonthlyTotalCentavos: search.budget * 100 }),
-  };
 }
 
 function readArea(text: string): MapArea | null {

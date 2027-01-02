@@ -30,6 +30,9 @@
         }
       ],
       "./plugins/short-build-paths"
-    ]
+    ],
+    "experiments": {
+      "reactCompiler": true
+    }
   }
 }

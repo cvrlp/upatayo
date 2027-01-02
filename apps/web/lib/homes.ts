@@ -4,8 +4,9 @@ import {
   type HomeCard,
   type PlaceResponse,
 } from "@upatayo/api-client";
+import { toFilters, toQuery } from "@upatayo/shared";
 import { cache } from "react";
-import { type Search, toFilters, toQuery } from "./search";
+import type { Search } from "./search";
 
 export type Results = NonNullable<Awaited<ReturnType<typeof browse>>>;
 

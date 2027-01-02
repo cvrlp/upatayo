@@ -209,3 +209,11 @@ async function stopServer() {
     server.closeAllConnections();
   });
 }
+
+test("a search can be stopped", async () => {
+  const search = new AbortController();
+  const homes = createApiClient({ baseUrl }).findHomes({}, search.signal);
+  search.abort();
+
+  await expect(homes).rejects.toBeInstanceOf(ApiError);
+});

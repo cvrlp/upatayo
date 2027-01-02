@@ -8,8 +8,8 @@ An apartment rental marketplace for the Philippines, with a website, an Android 
 
 - **Backend:** Kotlin and Spring Boot, in `backend`.
 - **Website and admin site:** Next.js and Tailwind CSS, in `apps/web` and `apps/admin`.
-- **Mobile app:** React Native with Expo, in `apps/mobile`.
-- **Shared code:** the API client, sign-in, the look of the websites, and texts such as prices, in `packages`.
+- **Mobile app:** React Native with Expo and Tailwind CSS, in `apps/mobile`.
+- **Shared code:** the API client, sign-in, colors, the look of the websites, and the rules for prices and searches, in `packages`.
 - **Database:** PostgreSQL with PostGIS, with Flyway migrations and jOOQ queries.
 - **Files:** RustFS on your computer, which works like Amazon S3.
 - **Login:** Keycloak on your computer, with test accounts in `dev/keycloak`.
@@ -82,9 +82,10 @@ With the login service and the backend running:
 cp apps/mobile/.env.example apps/mobile/.env.local
 adb reverse tcp:8080 tcp:8080
 adb reverse tcp:8180 tcp:8180
+adb reverse tcp:9000 tcp:9000
 pnpm --filter mobile android
 ```
 
-The first build downloads at least 860 MB and takes several minutes. Run the two `adb` commands again each time the phone restarts.
+The first build downloads at least 860 MB and takes several minutes. Run the three `adb` commands again each time the phone restarts.
 
 The iPhone app needs a Mac and has not been tried yet.

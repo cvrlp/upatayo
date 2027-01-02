@@ -1,18 +1,11 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { bedroomsLabel } from "@upatayo/shared";
+import { sizeChoices } from "@upatayo/shared";
 import { mainButton, quietButton } from "@upatayo/web-ui";
 import { type FormEvent, useState } from "react";
 import { field, panel } from "./panel";
 import { useSearch } from "./search-provider";
-
-const sizes = [
-  { label: "Any size", bedrooms: null },
-  { label: bedroomsLabel(0), bedrooms: 0 },
-  { label: bedroomsLabel(1), bedrooms: 1 },
-  { label: "2 or more", bedrooms: 2 },
-];
 
 const chip =
   "h-11.5 flex-none cursor-pointer rounded-full px-5 font-semibold transition-colors";
@@ -28,7 +21,7 @@ export function Filters() {
       className="-mx-edge flex scrollbar-none gap-2.5 overflow-x-auto px-edge pt-5.5 pb-6.5"
       aria-label="Filters"
     >
-      {sizes.map(({ label, bedrooms }) => (
+      {sizeChoices.map(({ label, bedrooms }) => (
         <Chip
           key={label}
           label={label}

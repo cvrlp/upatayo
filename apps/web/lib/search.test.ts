@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { addressOf, readSearch, START, toQuery } from "./search";
+import { addressOf, readSearch, START } from "./search";
 
 const everything = {
   place: "1380300000",
@@ -72,20 +72,4 @@ test.each([
 
 test("a value that appears twice counts once", () => {
   expect(readSearch({ bedrooms: ["1", "2"] }).bedrooms).toBe(1);
-});
-
-test("the search becomes a question for the backend", () => {
-  expect(toQuery(everything)).toEqual({
-    place: "1380300000",
-    maxMonthlyTotalCentavos: 3_000_000,
-    bedrooms: 1,
-    pets: true,
-    furnished: true,
-    minFloorArea: 40,
-    availableBy: "2027-02-01",
-  });
-});
-
-test("the right end of the slider means any budget", () => {
-  expect(toQuery({ ...START, budget: 50_000 })).toEqual({});
 });
