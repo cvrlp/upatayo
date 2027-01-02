@@ -37,7 +37,7 @@ function byField(errors: Record<string, string>) {
   );
 }
 
-function messageFor(status: number) {
+export function messageFor(status: number) {
   if (status === 401) {
     return "You are signed out. Sign in again in another tab, then try again.";
   }

@@ -17,6 +17,8 @@ export interface AuthConfig extends OidcConfig, CookieConfig {
   privatePaths?: string[];
 }
 
+type PageCookies = Awaited<ReturnType<typeof pageCookies>>;
+
 const RENEW_BEFORE_MS = 60_000;
 
 export function createAuth(
@@ -77,28 +79,27 @@ export function createAuth(
   }
 
   async function beforePage(request: NextRequest) {
-    const access = await cookies.open("access", request.cookies);
-    const refresh = await cookies.open("refresh", request.cookies);
-    const isFresh = access && access.expiresAt - Date.now() > RENEW_BEFORE_MS;
-    if (isFresh) return NextResponse.next({ request });
-    if (!refresh) {
-      return isPrivate(request) && !access
-        ? askToSignIn(request)
-        : NextResponse.next({ request });
-    }
+    const changed = await renewal(request.cookies);
+    const response = continueWith(request, changed);
+    if (!isPrivate(request)) return response;
+    const isSignedIn = await cookies.open("access", request.cookies);
+    return isSignedIn ? response : askToSignIn(request, changed);
+  }
+
+  async function renewal(jar: NextRequest["cookies"] | PageCookies) {
+    const access = await cookies.open("access", jar);
+    if (access && access.expiresAt - Date.now() > RENEW_BEFORE_MS) return [];
+    const refresh = await cookies.open("refresh", jar);
+    if (!refresh) return [];
 
     try {
       const tokens = await oidc.refresh(refresh.token);
-      if (!tokens && isPrivate(request)) {
-        return askToSignIn(request, signedOut());
-      }
-      const changed = tokens
+      return tokens
         ? await sealTokens(tokens, tokens.refreshToken ?? refresh.token)
         : signedOut();
-      return continueWith(request, changed);
     } catch (error) {
       console.error("Could not renew a sign-in:", error);
-      return NextResponse.next({ request });
+      return [];
     }
   }
 
@@ -112,7 +113,7 @@ export function createAuth(
     );
   }
 
-  function askToSignIn({ nextUrl }: NextRequest, cookies: SealedCookie[] = []) {
+  function askToSignIn({ nextUrl }: NextRequest, cookies: SealedCookie[]) {
     const login = ourPage("/auth/login");
     login.searchParams.set("returnTo", `${nextUrl.pathname}${nextUrl.search}`);
     return redirect(login, cookies);
@@ -121,6 +122,12 @@ export function createAuth(
   async function getAccessToken() {
     const access = await cookies.open("access", await pageCookies());
     return access?.token ?? null;
+  }
+
+  async function getRenewedAccessToken() {
+    const jar = await pageCookies();
+    for (const cookie of await renewal(jar)) jar.set(cookie);
+    return getAccessToken();
   }
 
   function sealTokens(
@@ -154,6 +161,7 @@ export function createAuth(
     logout,
     beforePage,
     getAccessToken,
+    getRenewedAccessToken,
     isFromOurPages,
   };
 }

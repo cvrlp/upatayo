@@ -7,7 +7,11 @@ import type {
 } from "@upatayo/api-client";
 import { furnishingLabels, peso, withServiceFee } from "@upatayo/shared";
 import { useState } from "react";
-import { saveHome } from "@/app/landlord/actions";
+import { deletePhoto, orderPhotos, saveHome } from "@/app/landlord/actions";
+import { needsNewApproval } from "@/lib/home-changes";
+import { createPhotoList, type PhotoItem } from "@/lib/photo-list";
+import type { Problem } from "@/lib/problem";
+import { sendPhoto } from "@/lib/send-photo";
 import {
   type Barangay,
   BarangayField,
@@ -16,6 +20,7 @@ import {
 } from "./address-fields";
 import { AmountField, ChoiceField, CountField, TextField } from "./fields";
 import { LocationPicker } from "./location-picker";
+import { PhotoEditor } from "./photo-editor";
 import { SaveForm } from "./save-form";
 import { Section } from "./section";
 
@@ -34,10 +39,25 @@ const pets = [
 interface HomeFormProps {
   home: LandlordHomeResponse;
   mapStyle: string;
+  mayChange: () => Promise<boolean>;
+  onSend: () => Promise<Problem | null>;
 }
 
-export function HomeForm({ home: current, mapStyle }: HomeFormProps) {
+export function HomeForm({
+  home: current,
+  mapStyle,
+  mayChange,
+  onSend,
+}: HomeFormProps) {
   const [home] = useState(current);
+  const locked = current.status === "IN_REVIEW";
+  const [photos] = useState(() =>
+    createPhotoList(home.photos, {
+      send: (file, onProgress) => sendPhoto(home.id, file, onProgress),
+      order: (ids) => orderPhotos(home.id, ids),
+      remove: (id) => deletePhoto(home.id, id),
+    }),
+  );
   const { details, terms } = home;
   const [city, setCity] = useState<City | null>(home.city ?? null);
   const [barangay, setBarangay] = useState<Barangay | null>(
@@ -46,33 +66,53 @@ export function HomeForm({ home: current, mapStyle }: HomeFormProps) {
   const [position, setPosition] = useState(details.position ?? null);
   const [rentCentavos, setRentCentavos] = useState(terms.rentCentavos ?? null);
 
-  function save(typed: Typed) {
-    return saveHome(
-      home.id,
-      {
-        title: typed.title,
-        description: typed.description,
-        houseRules: typed.houseRules,
-        barangayCode: barangay?.code ?? null,
-        streetAddress: typed.streetAddress,
-        position,
-        bedrooms: typed.bedrooms,
-        bathrooms: typed.bathrooms,
-        floorAreaSqm: typed.floorAreaSqm,
-        furnishing: typed.furnishing,
-      },
-      {
-        rentCentavos,
-        depositMonths: typed.depositMonths,
-        advanceMonths: typed.advanceMonths,
-        availableFrom: typed.availableFrom || null,
-        petsAllowed: typed.petsAllowed,
-      },
-    );
+  const detailsOf = (typed: Typed): HomeDetails => ({
+    title: typed.title,
+    description: typed.description,
+    houseRules: typed.houseRules,
+    barangayCode: barangay?.code ?? null,
+    streetAddress: typed.streetAddress,
+    position,
+    bedrooms: typed.bedrooms,
+    bathrooms: typed.bathrooms,
+    floorAreaSqm: typed.floorAreaSqm,
+    furnishing: typed.furnishing,
+  });
+
+  const termsOf = (typed: Typed): HomeTerms => ({
+    rentCentavos,
+    depositMonths: typed.depositMonths,
+    advanceMonths: typed.advanceMonths,
+    availableFrom: typed.availableFrom || null,
+    petsAllowed: typed.petsAllowed,
+  });
+
+  async function send() {
+    const problem = photoProblem(photos.current().items) ?? (await onSend());
+    const { photos: photosText, barangayCode } = problem?.errors ?? {};
+    if (photosText) photos.report(photosText);
+    if (city || !barangayCode) return problem;
+    return { errors: { ...problem?.errors, city: "Choose a city or town." } };
   }
 
   return (
-    <SaveForm<Typed> label="Save" save={save} buttonStaysInView>
+    <SaveForm<Typed>
+      label="Save"
+      save={(typed) => saveHome(home.id, detailsOf(typed), termsOf(typed))}
+      maySave={async (typed) =>
+        !needsNewApproval(current, detailsOf(typed)) || mayChange()
+      }
+      send={current.status === "DRAFT" ? send : undefined}
+      locked={locked}
+      buttonStaysInView
+    >
+      <Section
+        title="Photos"
+        help="Renters look at these before anything else. Add 3 to 20 photos and drag them into the order you like. They are saved at once."
+      >
+        <PhotoEditor list={photos} locked={locked} mayChange={mayChange} />
+      </Section>
+
       <Section
         title="About the home"
         help="Tell renters what makes this home a good place to live."
@@ -161,6 +201,7 @@ export function HomeForm({ home: current, mapStyle }: HomeFormProps) {
             key={barangay.code}
             around={barangay}
             position={position}
+            locked={locked}
             onPlace={setPosition}
             styleUrl={mapStyle}
           />
@@ -226,4 +267,13 @@ export function HomeForm({ home: current, mapStyle }: HomeFormProps) {
       </Section>
     </SaveForm>
   );
+}
+
+function photoProblem(items: PhotoItem[]): Problem | null {
+  const states = items.map(({ state }) => state);
+  const text = states.includes("failed")
+    ? "Some photos were not added. Try them again or remove them."
+    : (states.includes("waiting") || states.includes("sending")) &&
+      "Wait until all your photos are added.";
+  return text ? { errors: { photos: text } } : null;
 }

@@ -20,6 +20,7 @@ interface Position {
 interface LocationPickerProps {
   around: Position;
   position: Position | null;
+  locked: boolean;
   onPlace: (position: Position) => void;
   styleUrl: string;
 }
@@ -27,6 +28,7 @@ interface LocationPickerProps {
 export function LocationPicker({
   around,
   position,
+  locked,
   onPlace,
   styleUrl,
 }: LocationPickerProps) {
@@ -58,18 +60,20 @@ export function LocationPicker({
   return (
     <Field.Root name="position" className="grid gap-2">
       <p className="font-semibold">Pin on the map</p>
-      <div className="relative isolate h-90 overflow-hidden rounded-[1.375rem] bg-soft">
+      <div
+        className="relative isolate h-90 overflow-hidden rounded-[1.375rem] bg-soft"
+        inert={locked}
+      >
         <div ref={container} className={mapCanvas} />
         {failed ? <MapNotAvailable /> : <Pin />}
       </div>
-      <input
+      <Field.Control
         type="hidden"
-        name="position"
         value={position ? `${position.latitude},${position.longitude}` : ""}
       />
       <p role="status">
         {position
-          ? "The pin is set. Move the map to change it."
+          ? `The pin is set.${locked ? "" : " Move the map to change it."}`
           : "Move the map until the pin is on your home."}
       </p>
       <p className="text-[0.9375rem]/normal text-quiet">

@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BackIcon } from "@/components/icons";
-import { HomeForm } from "@/components/landlord/home-form";
-import { StateLabel } from "@/components/landlord/state-label";
+import { HomeEditor } from "@/components/landlord/home-editor";
 import { PageFrame } from "@/components/page-frame";
 import { openLandlordHome } from "@/lib/landlord";
 import { setting } from "@/lib/settings";
@@ -40,10 +39,11 @@ async function Home({ params }: Props) {
       <h1 className="mt-3 font-display text-[clamp(1.875rem,4.4vw,3.25rem)]/[1.08] font-bold tracking-[-0.04em] text-balance wrap-anywhere [word-spacing:0.08em]">
         {home.details.title ?? "New home"}
       </h1>
-      <div className="mt-4 mb-9">
-        <StateLabel status={home.status} />
-      </div>
-      <HomeForm key={home.id} home={home} mapStyle={setting("MAP_STYLE_URL")} />
+      <HomeEditor
+        key={home.id}
+        home={home}
+        mapStyle={setting("MAP_STYLE_URL")}
+      />
     </div>
   );
 }

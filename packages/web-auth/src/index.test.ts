@@ -183,6 +183,26 @@ test("a login server outage does not sign the person out", async () => {
   expect(await tokenSeenByPage()).toBe("second");
 });
 
+test("a request that skips the page check renews its own sign-in", async () => {
+  oidc.exchange.mockResolvedValue(tokens("first", 59));
+  await signIn();
+  page.cookies = visit("/").cookies;
+
+  expect(await auth.getRenewedAccessToken()).toBe("second");
+  expect(oidc.refresh).toHaveBeenCalledTimes(1);
+  expect(await auth.getRenewedAccessToken()).toBe("second");
+  expect(oidc.refresh).toHaveBeenCalledTimes(1);
+});
+
+test("a request that skips the page check gets no token after a refused renewal", async () => {
+  oidc.exchange.mockResolvedValue(tokens("first", 0));
+  oidc.refresh.mockResolvedValue(null);
+  await signIn();
+  page.cookies = visit("/").cookies;
+
+  expect(await auth.getRenewedAccessToken()).toBeNull();
+});
+
 test("a private page asks a visitor to sign in and come back", async () => {
   const response = await openPage("/account/bills?year=2027");
 

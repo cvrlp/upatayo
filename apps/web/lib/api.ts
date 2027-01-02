@@ -15,6 +15,12 @@ export const api = cache(() =>
   }),
 );
 
+export const uploadApi = () =>
+  createApiClient({
+    baseUrl: setting("BACKEND_URL"),
+    getAccessToken: auth().getRenewedAccessToken,
+  });
+
 export const me = cache(() => api().getMe());
 
 export const currentPerson = cache(async (): Promise<PersonState> => {

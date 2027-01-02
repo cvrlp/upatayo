@@ -1,5 +1,5 @@
 export { Alert } from "./alert";
-export { mainButton, quietButton } from "./buttons";
+export { alertButton, mainButton, quietButton } from "./buttons";
 export { fontVariables } from "./fonts";
 export { default as logo } from "./logo.svg";
 export { NotFound } from "./not-found";

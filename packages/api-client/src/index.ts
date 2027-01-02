@@ -50,11 +50,14 @@ export class ApiError extends Error {
     readonly status: number,
     readonly title: string,
     readonly errors?: Record<string, string>,
+    readonly detail?: string,
     options?: ErrorOptions,
   ) {
     super(title, options);
   }
 }
+
+const unreadBody = { bodySerializer: null, duplex: "half" };
 
 export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
   const client = createClient(
@@ -127,6 +130,17 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
     },
     addHomePhoto: (id: string, file: Blob) =>
       bodyOf(backend.addHomePhoto({ client, path: { id }, body: { file } })),
+    passHomePhotoOn: (id: string, { body, headers, signal }: Request) =>
+      bodyOf(
+        backend.addHomePhoto({
+          client,
+          path: { id },
+          body: body as never,
+          headers: { "Content-Type": headers.get("content-type") },
+          signal,
+          ...unreadBody,
+        }),
+      ),
     reorderHomePhotos: async (id: string, photoIds: string[]) => {
       await bodyOf(
         backend.reorderHomePhotos({ client, path: { id }, body: { photoIds } }),
@@ -161,10 +175,15 @@ async function bodyOf<T>(call: Promise<Reply<T>>): Promise<T> {
   if (data !== undefined) return data;
 
   if (!response || response.ok) {
-    throw new ApiError(0, "Could not reach the server", undefined, {
+    throw new ApiError(0, "Could not reach the server", undefined, undefined, {
       cause: error,
     });
   }
-  const { title, errors } = error as Partial<ApiError>;
-  throw new ApiError(response.status, title ?? "Request failed", errors);
+  const { title, errors, detail } = error as Partial<ApiError>;
+  throw new ApiError(
+    response.status,
+    title ?? "Request failed",
+    errors,
+    detail,
+  );
 }

@@ -3,12 +3,21 @@ import { parseEnv } from "node:util";
 import { defineConfig } from "@playwright/test";
 
 const isCI = Boolean(process.env.CI);
+const liveHomes = "live-home.spec.ts";
 const gradlew = process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew";
 
 export default defineConfig({
   forbidOnly: isCI,
   reporter: isCI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { actionTimeout: 10_000, trace: "retain-on-failure" },
+  projects: [
+    { name: "sample homes", testIgnore: liveHomes },
+    {
+      name: "live homes",
+      testMatch: liveHomes,
+      dependencies: ["sample homes"],
+    },
+  ],
   webServer: [
     {
       name: "backend",

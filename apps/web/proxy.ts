@@ -26,5 +26,5 @@ async function isForGoneHome({ headers, nextUrl }: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!auth/|_next/|.*\\.[^/]+$).*)"],
+  matcher: ["/((?!api/uploads/|auth/|_next/|.*\\.[^/]+$).*)"],
 };

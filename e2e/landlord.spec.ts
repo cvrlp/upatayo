@@ -1,56 +1,27 @@
-import { randomUUID } from "node:crypto";
-import type { Page } from "@playwright/test";
+import {
+  addHome,
+  main,
+  newLandlord,
+  type Role,
+  register,
+  save,
+  saveButton,
+  section,
+  signIn,
+  tabTo,
+  website,
+} from "./landlord";
 import { fillLoginPage, signOut, tenant } from "./login";
 import { expect, test } from "./test";
 
-const website = "http://localhost:3000";
-const landlord = {
-  email: `landlord-${randomUUID()}@upatayo.test`,
-  password: randomUUID(),
-};
-
-const main = (page: Page) => page.getByRole("main");
-const section = (page: Page, name: string) =>
-  page.getByRole("region", { name, exact: true });
-
-async function signIn(page: Page, returnTo = "/landlord") {
-  await page.goto(`${website}/auth/login?returnTo=${returnTo}`);
-  await fillLoginPage(page, landlord);
-  await expect(page).toHaveURL(website + returnTo);
-}
-
-async function addHome(page: Page) {
-  await main(page).getByRole("button", { name: "Add a home" }).click();
-  await expect(page).toHaveURL(/\/landlord\/homes\/[0-9a-f-]{36}$/);
-}
-
-const saveButton = (page: Page) =>
-  main(page).getByRole("button", { name: "Save" });
-
-async function save(page: Page) {
-  await saveButton(page).click();
-  await expect(main(page).getByText(/^Saved at /)).toBeVisible();
-}
+const landlord = newLandlord();
 
 test.describe.configure({ mode: "serial" });
 
 test("a new landlord starts, saves a draft and finds it again", async ({
   page,
 }) => {
-  await page.goto(website);
-  await page.getByRole("link", { name: "List your home" }).click();
-  await page.getByRole("link", { name: "Register" }).click();
-  for (const [name, value] of [
-    [/^Email/, landlord.email],
-    [/^Password/, landlord.password],
-    [/^Confirm password/, landlord.password],
-    [/^First name/, "Liza"],
-    [/^Last name/, "Santos"],
-  ] as const) {
-    await page.getByRole("textbox", { name }).fill(value);
-  }
-  await page.getByRole("button", { name: "Register" }).click();
-  await expect(page).toHaveURL(`${website}/landlord`);
+  await register(page, landlord);
 
   await page.getByRole("button", { name: "Start" }).click();
   await expect(page.getByText("Enter a name.")).toBeVisible();
@@ -99,7 +70,7 @@ test("a new landlord starts, saves a draft and finds it again", async ({
 
   await page.goto(`${website}/account`);
   await signOut(page);
-  await signIn(page);
+  await signIn(page, landlord);
 
   const home = main(page).getByRole("link", { name: "Corner flat" });
   await expect(main(page).getByRole("listitem")).toContainText([
@@ -131,7 +102,7 @@ test("a new landlord starts, saves a draft and finds it again", async ({
 test("mistakes are shown at their fields and nothing typed is lost", async ({
   page,
 }) => {
-  await signIn(page);
+  await signIn(page, landlord);
   await addHome(page);
   const title = page.getByRole("textbox", { name: "Title" });
   const description = page.getByRole("textbox", { name: "Description" });
@@ -172,7 +143,7 @@ test("leaving with unsaved changes asks first", async ({ page }) => {
     questions++;
     return dialog.accept();
   });
-  await signIn(page);
+  await signIn(page, landlord);
   await main(page).getByRole("link", { name: "Corner flat" }).click();
   const title = page.getByRole("textbox", { name: "Title" });
   await title.click();
@@ -192,7 +163,7 @@ test("leaving with unsaved changes asks first", async ({ page }) => {
 });
 
 test("the list shows what was just saved", async ({ page }) => {
-  await signIn(page);
+  await signIn(page, landlord);
   await main(page).getByRole("link", { name: "Corner flat" }).click();
   await page.getByRole("textbox", { name: "Title" }).fill("Corner flat");
   await save(page);
@@ -211,7 +182,7 @@ test("the list shows what was just saved", async ({ page }) => {
 });
 
 test("barangays that did not load can be tried again", async ({ page }) => {
-  await signIn(page);
+  await signIn(page, landlord);
   await addHome(page);
   const requests = "**/api/places/*/barangays";
   await page.route(requests, (route) => route.abort());
@@ -234,7 +205,7 @@ test("nothing typed is lost when the sign-in runs out", async ({
   page,
   context,
 }) => {
-  await signIn(page);
+  await signIn(page, landlord);
   await addHome(page);
   const title = page.getByRole("textbox", { name: "Title" });
   await title.fill("Home with a garden");
@@ -255,16 +226,8 @@ test("nothing typed is lost when the sign-in runs out", async ({
 
 test("every step works on a phone with only a keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 740 });
-  await signIn(page);
-  const moveTo = async (name: string | RegExp, role: string) => {
-    const target = page.locator(":focus");
-    for (let presses = 0; presses < 60; presses++) {
-      await page.keyboard.press("Tab");
-      const wanted = page.getByRole(role as "button", { name });
-      if (await target.and(wanted).count()) return;
-    }
-    throw new Error(`The keyboard does not reach ${name}`);
-  };
+  await signIn(page, landlord);
+  const moveTo = (name: string | RegExp, role: Role) => tabTo(page, name, role);
 
   await moveTo("Add a home", "button");
   await page.keyboard.press("Enter");
@@ -307,7 +270,7 @@ test("every step works on a phone with only a keyboard", async ({ page }) => {
 });
 
 test("other people cannot open the home", async ({ page }) => {
-  await signIn(page);
+  await signIn(page, landlord);
   await main(page).getByRole("link", { name: "Corner flat" }).click();
   await expect(section(page, "Price")).toBeVisible();
   const address = page.url();

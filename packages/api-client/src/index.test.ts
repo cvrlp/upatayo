@@ -82,6 +82,60 @@ test("sends a photo as a file", async () => {
   expect(received.body).toContain("pixels");
 });
 
+test("passes a photo on while it is still arriving", async () => {
+  const api = createApiClient({
+    baseUrl,
+    getAccessToken: async () => "token-1",
+  });
+  let arrives = (_part: string) => {};
+  let ends = () => {};
+  const body = new ReadableStream<Uint8Array>({
+    start(stream) {
+      arrives = (part) => stream.enqueue(new TextEncoder().encode(part));
+      ends = () => stream.close();
+    },
+  });
+  const upload = new Request("http://localhost/photos", {
+    method: "POST",
+    headers: { "content-type": "multipart/form-data; boundary=line" },
+    body,
+    ...{ duplex: "half" },
+  });
+  const connected = new Promise((resolve) => server.once("request", resolve));
+
+  arrives("first half, ");
+  const added = api.passHomePhotoOn("home-1", upload);
+  await connected;
+  arrives("second half");
+  ends();
+  await added;
+
+  expect(received.url).toBe("/api/v1/landlord-homes/home-1/photos");
+  expect(received.headers.authorization).toBe("Bearer token-1");
+  expect(received.headers["content-type"]).toBe(
+    "multipart/form-data; boundary=line",
+  );
+  expect(received.body).toBe("first half, second half");
+});
+
+test("says why the backend refused", async () => {
+  reply = {
+    status: 400,
+    type: "application/problem+json",
+    body: JSON.stringify({
+      title: "Photo not accepted",
+      detail: "Use a JPEG or PNG photo.",
+    }),
+  };
+
+  const error = await createApiClient({ baseUrl })
+    .getMe()
+    .catch((error) => error);
+
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error.detail).toBe("Use a JPEG or PNG photo.");
+});
+
 test("puts photos in order", async () => {
   reply = { status: 204 };
 

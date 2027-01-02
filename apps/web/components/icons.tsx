@@ -54,3 +54,26 @@ export function BackIcon() {
     </svg>
   );
 }
+
+export function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="w-7 fill-none stroke-black stroke-2"
+      strokeLinecap="round"
+      viewBox="0 0 24 24"
+    >
+      <path d="M12 4v16M4 12h16" />
+    </svg>
+  );
+}
+
+export function MoreIcon() {
+  return (
+    <svg aria-hidden="true" className="w-4.5 fill-black" viewBox="0 0 20 20">
+      <circle cx="4" cy="10" r="1.8" />
+      <circle cx="10" cy="10" r="1.8" />
+      <circle cx="16" cy="10" r="1.8" />
+    </svg>
+  );
+}

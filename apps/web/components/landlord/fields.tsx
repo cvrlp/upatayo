@@ -203,7 +203,7 @@ export function ChoiceField<Value extends string | boolean>({
         </Fieldset.Legend>
         {choices.map((choice) => (
           <Field.Item key={choice.label}>
-            <Field.Label className="flex h-13 cursor-pointer items-center gap-2.5 rounded-full pr-5.5 pl-4.5 ring-1 ring-[#8a8a8a] transition-colors hover:bg-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-black has-data-checked:bg-accent-soft has-data-checked:ring-2 has-data-checked:ring-accent">
+            <Field.Label className="flex h-13 cursor-pointer items-center gap-2.5 rounded-full pr-5.5 pl-4.5 ring-1 ring-[#8a8a8a] transition-colors hover:bg-soft has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-black has-data-checked:bg-accent-soft has-data-checked:ring-2 has-data-checked:ring-accent has-data-disabled:cursor-default not-has-data-checked:has-data-disabled:bg-soft">
               <Radio.Root
                 value={choice.value}
                 className="grid size-5 place-items-center rounded-full ring-2 ring-[#8a8a8a] outline-none ring-inset data-checked:bg-accent data-checked:ring-accent"

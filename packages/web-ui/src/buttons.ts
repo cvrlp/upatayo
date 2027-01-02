@@ -3,3 +3,4 @@ const shape =
 
 export const mainButton = `${shape} bg-accent text-white hover:bg-accent-dark`;
 export const quietButton = `${shape} bg-soft hover:bg-soft-dark`;
+export const alertButton = `${shape} bg-alert text-white hover:bg-black`;

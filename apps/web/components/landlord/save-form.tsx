@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@base-ui/react/button";
+import { Fieldset } from "@base-ui/react/fieldset";
 import { Form } from "@base-ui/react/form";
-import { mainButton } from "@upatayo/web-ui";
+import { mainButton, quietButton } from "@upatayo/web-ui";
 import {
   type ReactNode,
   startTransition,
@@ -11,12 +12,21 @@ import {
   useRef,
 } from "react";
 import type { Problem } from "@/lib/problem";
+import { useLeaveWarning } from "./use-leave-warning";
 
 interface SaveFormProps<Values> {
   save: (values: Values) => Promise<Problem | null>;
+  maySave?: (values: Values) => Promise<boolean>;
+  send?: () => Promise<Problem | null>;
   label: string;
+  locked?: boolean;
   buttonStaysInView?: boolean;
   children: ReactNode;
+}
+
+interface Request<Values> {
+  values: Values;
+  isSending: boolean;
 }
 
 interface Result {
@@ -24,6 +34,7 @@ interface Result {
   savedAt: Date | null;
 }
 
+const SEND = "send";
 const noAnswer: Problem = {
   message: "This could not be saved. Check your connection and try again.",
 };
@@ -31,67 +42,119 @@ const time = new Intl.DateTimeFormat("en-PH", { timeStyle: "short" });
 
 export function SaveForm<Values extends Form.Values>({
   save,
+  maySave,
+  send,
   label,
+  locked = false,
   buttonStaysInView,
   children,
 }: SaveFormProps<Values>) {
   const form = useRef<HTMLFormElement>(null);
-  const markSaved = useUnsavedWarning(form);
+  const markSaved = useUnsavedWarning(form, locked);
   const [{ problem, savedAt }, submit, saving] = useActionState(
-    async (_last: Result, values: Values): Promise<Result> => {
+    async (_last: Result, request: Request<Values>): Promise<Result> => {
       const content = contentOf(form.current);
-      const problem = await save(values).catch(() => noAnswer);
+      const problem = await save(request.values).catch(() => noAnswer);
       if (problem) return { problem, savedAt: null };
       markSaved(content);
-      return { problem, savedAt: new Date() };
+      const isSent = request.isSending && send;
+      return {
+        problem: isSent ? await send().catch(() => noAnswer) : null,
+        savedAt: new Date(),
+      };
     },
     { problem: null, savedAt: null },
   );
+  useFocusOnFirstMistake(form, problem);
+
+  async function start(values: Values, event: Event) {
+    const { submitter } = event as SubmitEvent;
+    const isSending = submitter?.getAttribute("value") === SEND;
+    if (maySave && !(await maySave(values))) return;
+    startTransition(() => submit({ values, isSending }));
+  }
 
   return (
     <Form<Values>
       ref={form}
       errors={problem?.errors}
-      onFormSubmit={(values) => startTransition(() => submit(values))}
+      onFormSubmit={(values, { event }) => start(values, event)}
     >
-      {children}
-      <div
-        className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${buttonStaysInView ? "sticky bottom-16 z-5 border-t border-line bg-white py-3.5 md:bottom-0 lg:pl-82" : "mt-7"}`}
-      >
-        <Button
-          type="submit"
-          className={`${mainButton} aria-disabled:opacity-60`}
-          disabled={saving}
-          focusableWhenDisabled
+      <Fieldset.Root className="min-w-0" disabled={locked}>
+        {children}
+      </Fieldset.Root>
+      {!locked && (
+        <div
+          className={`flex flex-wrap items-center gap-x-5 gap-y-2 ${buttonStaysInView ? "sticky bottom-16 z-5 border-t border-line bg-white py-3.5 md:bottom-0 lg:pl-82" : "mt-7"}`}
         >
-          {label}
-        </Button>
-        <p role="status" className="text-quiet">
-          {savedAt && !saving && `Saved at ${time.format(savedAt)}.`}
-        </p>
-        <p role="alert" className="text-alert">
-          {messageOf(problem)}
-        </p>
-      </div>
+          <div className="flex gap-2.5">
+            <Button
+              type="submit"
+              className={`${send ? quietButton : mainButton} aria-disabled:opacity-60`}
+              disabled={saving}
+              focusableWhenDisabled
+            >
+              {label}
+            </Button>
+            {send && (
+              <Button
+                type="submit"
+                value={SEND}
+                className={`${mainButton} aria-disabled:opacity-60`}
+                disabled={saving}
+                focusableWhenDisabled
+              >
+                Send for approval
+              </Button>
+            )}
+          </div>
+          <p role="status" className="text-quiet">
+            {savedAt && !saving && `Saved at ${time.format(savedAt)}.`}
+          </p>
+          <p role="alert" className="text-alert">
+            {problem && messageOf(problem, savedAt !== null)}
+          </p>
+        </div>
+      )}
     </Form>
   );
 }
 
-function messageOf(problem: Problem | null) {
-  return problem?.message ?? (problem && "Check the fields in red, then save.");
+function messageOf({ message }: Problem, isSaved: boolean) {
+  if (message) return message;
+  return isSaved
+    ? "Check the parts in red, then send it again."
+    : "Check the fields in red, then save.";
 }
 
-function useUnsavedWarning(form: React.RefObject<HTMLFormElement | null>) {
+function useFocusOnFirstMistake(
+  form: React.RefObject<HTMLFormElement | null>,
+  problem: Problem | null,
+) {
+  useEffect(() => {
+    if (!problem?.errors) return;
+    const frame = requestAnimationFrame(() => {
+      const first = form.current?.querySelector("[data-invalid]");
+      if (!first || first.contains(document.activeElement)) return;
+      const control =
+        first.querySelector<HTMLElement>("input[type=file]") ??
+        first.querySelector<HTMLElement>("button, input, [tabindex='0']");
+      control?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [form, problem]);
+}
+
+function useUnsavedWarning(
+  form: React.RefObject<HTMLFormElement | null>,
+  locked: boolean,
+) {
   const saved = useRef<string>(null);
+  useLeaveWarning(() => !locked && contentOf(form.current) !== saved.current);
 
   useEffect(() => {
-    saved.current ??= contentOf(form.current);
-    const askFirst = (event: BeforeUnloadEvent) => {
-      if (contentOf(form.current) !== saved.current) event.preventDefault();
-    };
-    window.addEventListener("beforeunload", askFirst);
-    return () => window.removeEventListener("beforeunload", askFirst);
-  }, [form]);
+    if (!locked) saved.current ??= contentOf(form.current);
+  }, [form, locked]);
 
   return (content: string) => {
     saved.current = content;

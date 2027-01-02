@@ -18,6 +18,7 @@ export async function fillLoginPage(
 }
 
 export async function signOut(page: Page) {
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
