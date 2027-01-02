@@ -15,7 +15,7 @@ export function SiteHeader({
   hiddenOnPhones,
   children,
 }: SiteHeaderProps) {
-  const position = search ? "-top-16 md:top-0" : "top-0";
+  const position = search ? "-top-12 md:top-0" : "top-0";
 
   return (
     <>

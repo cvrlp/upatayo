@@ -5,21 +5,27 @@ const cards = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 export function HomesLoading() {
   return (
-    <PageFrame search={<PlacePickerShape />}>
+    <PageFrame search={<PlacePickerShape />} tab="homes">
       <div aria-hidden>
         <div className={`h-[2em] min-[98.25rem]:h-[1em] ${budgetTitle}`} />
         <div className={`mb-29 ${budgetTrack}`}>
           <div className="absolute inset-x-0 top-10 h-1 rounded-xs bg-line" />
         </div>
-        <div className={homeGrid}>
-          {cards.map((card) => (
-            <div key={card} className="pb-22">
-              <div className={photoFrame} />
-            </div>
-          ))}
-        </div>
+        <GridLoading />
       </div>
     </PageFrame>
+  );
+}
+
+export function GridLoading() {
+  return (
+    <div className={homeGrid} aria-hidden>
+      {cards.map((card) => (
+        <div key={card} className="pb-22">
+          <div className={photoFrame} />
+        </div>
+      ))}
+    </div>
   );
 }
 

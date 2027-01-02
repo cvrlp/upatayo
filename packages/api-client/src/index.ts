@@ -18,6 +18,7 @@ export type {
   PlaceResponse,
   PriceStep,
   PriceStepsResponse,
+  SavedHome,
   StatusResponse,
 } from "./generated";
 
@@ -79,6 +80,14 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.getHomesOnMap({ client, query })),
     getHomeDirectory: () => bodyOf(backend.getHomeDirectory({ client })),
     getHome: (id: string) => bodyOf(backend.getHome({ client, path: { id } })),
+    getSavedHomes: () => bodyOf(backend.getSavedHomes({ client })),
+    getSavedHomeIds: () => bodyOf(backend.getSavedHomeIds({ client })),
+    saveHome: async (id: string) => {
+      await bodyOf(backend.saveHome({ client, path: { id } }));
+    },
+    removeSavedHome: async (id: string) => {
+      await bodyOf(backend.removeSavedHome({ client, path: { id } }));
+    },
   };
 }
 

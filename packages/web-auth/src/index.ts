@@ -62,7 +62,7 @@ export function createAuth(
   }
 
   async function logout(request: NextRequest) {
-    if (request.headers.get("origin") !== ourPage("/").origin) {
+    if (!isFromOurPages(request)) {
       return new NextResponse(null, { status: 403 });
     }
     const goodbye = await oidc.logoutUrl().catch((error) => {
@@ -70,6 +70,10 @@ export function createAuth(
       return ourPage("/");
     });
     return redirect(goodbye, signedOut(), 303);
+  }
+
+  function isFromOurPages({ headers }: Request) {
+    return headers.get("origin") === ourPage("/").origin;
   }
 
   async function beforePage(request: NextRequest) {
@@ -140,7 +144,14 @@ export function createAuth(
     return new URL(path, config.appUrl);
   }
 
-  return { login, callback, logout, beforePage, getAccessToken };
+  return {
+    login,
+    callback,
+    logout,
+    beforePage,
+    getAccessToken,
+    isFromOurPages,
+  };
 }
 
 function redirect(url: URL, cookies: SealedCookie[], status = 307) {

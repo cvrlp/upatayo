@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Your account" };
 
 export default function AccountPage() {
   return (
-    <PageFrame>
+    <PageFrame tab="account">
       <PageTitle>Your account</PageTitle>
       <Suspense>
         <Account />

@@ -5,6 +5,7 @@ import { AreaMap } from "./area-map";
 import { HomeFacts } from "./home-facts";
 import { MonthlyCost } from "./monthly-cost";
 import { PhotoGallery } from "./photo-gallery";
+import { SaveButton } from "./save-button";
 import { homeColumns } from "./shapes";
 
 interface HomeDetailsProps {
@@ -14,7 +15,8 @@ interface HomeDetailsProps {
 
 export function HomeDetails({ home, mapStyle }: HomeDetailsProps) {
   return (
-    <article>
+    <article className="relative">
+      <SaveButton id={home.id} />
       <PhotoGallery title={home.title} photos={home.photos} />
       <div className={homeColumns}>
         <div>

@@ -159,7 +159,7 @@ test("a shared link opens with the same filters", async ({ page }) => {
 test("filters add up and Back removes the last one", async ({ page }) => {
   await page.goto(`${website}/?budget=50000`);
 
-  await page.getByRole("button", { name: "Studio" }).click();
+  await page.getByRole("button", { name: "Studio", exact: true }).click();
   await page.getByRole("button", { name: "Pets allowed" }).click();
 
   await expect(page).toHaveURL(`${website}/?budget=50000&bedrooms=0&pets=1`);

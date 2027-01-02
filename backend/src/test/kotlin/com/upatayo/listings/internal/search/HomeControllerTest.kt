@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.search
 
 import com.upatayo.ApiTest
+import com.upatayo.listings.internal.addHome
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import com.upatayo.listings.internal.db.tables.references.LISTING_PHOTO
@@ -492,33 +493,9 @@ class HomeControllerTest : ApiTest() {
         }
     }
 
-    private fun home(title: String, change: ListingRecord.() -> Unit = {}): UUID {
-        val home = db.newRecord(LISTING).apply {
-            id = UUID.randomUUID()
-            landlordAccountId = landlord
-            status = "PUBLISHED"
-            this.title = title
-            description = "A quiet home."
-            barangayCode = "1380300020"
-            streetAddress = "12 secret-street"
-            latitude = 14.554391
-            longitude = 121.023938
-            publicLatitude = 14.556
-            publicLongitude = 121.026
-            rentCentavos = 1_500_000
-            depositMonths = 2
-            advanceMonths = 1
-            bedrooms = 0
-            bathrooms = 1
-            floorAreaSqm = 24
-            furnishing = "FURNISHED"
-            petsAllowed = true
-            availableFrom = LocalDate.of(2027, 2, 1)
-            publishedAt = now
-            change()
-        }
-        home.insert()
-        return home.id!!
+    private fun home(title: String, change: ListingRecord.() -> Unit = {}): UUID = db.addHome(title) {
+        landlordAccountId = landlord
+        change()
     }
 
     private fun photo(id: UUID, home: UUID, position: Int) {

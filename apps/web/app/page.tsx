@@ -51,7 +51,7 @@ async function Homes({ searchParams }: Props) {
 
   if (!results) {
     return (
-      <PageFrame>
+      <PageFrame tab="homes">
         <PageTitle>Homes for rent in the Philippines</PageTitle>
         <Unavailable />
       </PageFrame>
@@ -63,12 +63,12 @@ async function Homes({ searchParams }: Props) {
 
   return (
     <SearchProvider current={results.search} path="/">
-      <PageFrame search={<PlacePicker place={results.place} />}>
+      <PageFrame search={<PlacePicker place={results.place} />} tab="homes">
         {signInFailed && <Alert>Sign-in did not work. Please try again.</Alert>}
         <HomeResults results={results} path="/" />
         <SwitchView
           to="/map"
-          className="fixed bottom-6 left-1/2 z-10 -translate-x-1/2"
+          className="fixed bottom-22 left-1/2 z-10 -translate-x-1/2 md:bottom-6"
         />
       </PageFrame>
     </SearchProvider>

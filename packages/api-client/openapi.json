@@ -480,6 +480,87 @@
         "tags" : [ "me-controller" ]
       }
     },
+    "/api/v1/me/saved-homes" : {
+      "get" : {
+        "operationId" : "getSavedHomes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SavedHome"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "saved-home-controller" ]
+      }
+    },
+    "/api/v1/me/saved-homes/ids" : {
+      "get" : {
+        "operationId" : "getSavedHomeIds",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "format" : "uuid"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "saved-home-controller" ]
+      }
+    },
+    "/api/v1/me/saved-homes/{id}" : {
+      "delete" : {
+        "operationId" : "removeSavedHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "saved-home-controller" ]
+      },
+      "put" : {
+        "operationId" : "saveHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "saved-home-controller" ]
+      }
+    },
     "/api/v1/places" : {
       "get" : {
         "operationId" : "searchPlaces",
@@ -1024,6 +1105,23 @@
           }
         },
         "required" : [ "above", "steps" ]
+      },
+      "SavedHome" : {
+        "type" : "object",
+        "properties" : {
+          "home" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/HomeCard"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
       },
       "StatusResponse" : {
         "type" : "object",

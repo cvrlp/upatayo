@@ -14,6 +14,7 @@ import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.Field
 import org.jooq.Record
+import org.jooq.Record2
 import org.jooq.impl.DSL.and
 import org.jooq.impl.DSL.anyValue
 import org.jooq.impl.DSL.avg
@@ -76,9 +77,7 @@ class HomeSearch(
 
     fun find(filters: HomeFilters, budget: Long?, after: UUID?): HomePageResponse {
         val matches = matching(filters, budget)
-        val found = db.select(LISTING, PLACE.LABEL)
-            .from(LISTING)
-            .join(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
+        val found = selectHomes()
             .where(matches)
             .and(after?.let(::olderThan) ?: noCondition())
             .orderBy(newestFirst)
@@ -86,12 +85,19 @@ class HomeSearch(
             .fetch()
 
         val page = found.take(HOMES_ON_PAGE)
-        val photosOf = photos.of(page.map { it.value1().id!! })
         return HomePageResponse(
-            homes = page.map { (home, spot) -> home.toCard(spot!!, photosOf[home.id].orEmpty()) },
+            homes = toCards(page),
             total = db.fetchCount(LISTING, matches),
             next = if (found.size > HOMES_ON_PAGE) page.last().value1().id else null,
         )
+    }
+
+    fun cardsOf(ids: List<UUID>): Map<UUID, HomeCard> {
+        val found = selectHomes()
+            .where(LISTING.ID.`in`(ids))
+            .and(isLive)
+            .fetch()
+        return toCards(found).associateBy { it.id }
     }
 
     fun pricesOf(filters: HomeFilters): PriceStepsResponse {
@@ -169,9 +175,7 @@ class HomeSearch(
     )
 
     fun open(id: UUID): HomeResponse {
-        val (home, spot) = db.select(LISTING, PLACE.LABEL)
-            .from(LISTING)
-            .join(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
+        val (home, spot) = selectHomes()
             .where(LISTING.ID.eq(id))
             .and(isLive)
             .fetchOne()
@@ -251,6 +255,15 @@ class HomeSearch(
     private fun olderThan(lastHome: UUID): Condition = row(LISTING.PUBLISHED_AT, LISTING.ID).lessThan(
         select(LISTING.PUBLISHED_AT, LISTING.ID).from(LISTING).where(LISTING.ID.eq(lastHome)),
     )
+
+    private fun selectHomes() = db.select(LISTING, PLACE.LABEL)
+        .from(LISTING)
+        .join(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
+
+    private fun toCards(found: List<Record2<ListingRecord, String?>>): List<HomeCard> {
+        val photosOf = photos.of(found.map { it.value1().id!! })
+        return found.map { (home, spot) -> home.toCard(spot!!, photosOf[home.id].orEmpty()) }
+    }
 
     private fun ListingRecord.toCard(spot: String, photos: List<PhotoResponse>) = HomeCard(
         id = id!!,

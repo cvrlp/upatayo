@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+const pagesWithHomes = ["/", "/map", "/saved"];
+
 export function BackToHomes() {
   const router = useRouter();
 
@@ -26,7 +28,7 @@ export function BackToHomes() {
         >
           <path d="M12.5 4 6.5 10l6 6" />
         </svg>
-        <span className="max-md:sr-only">All homes</span>
+        <span className="max-md:sr-only">Back to homes</span>
       </Link>
     </div>
   );
@@ -36,5 +38,5 @@ function cameFromHomes() {
   const { navigation } = window;
   const here = navigation?.currentEntry?.index ?? 0;
   const previous = navigation?.entries()[here - 1]?.url;
-  return previous ? new URL(previous).pathname === "/" : false;
+  return previous ? pagesWithHomes.includes(new URL(previous).pathname) : false;
 }

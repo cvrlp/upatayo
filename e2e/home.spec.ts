@@ -87,12 +87,14 @@ test("a chosen photo is the one in view", async ({ page }) => {
   await expect(page).toHaveURL(loft);
 });
 
-test("All homes leads back to the search it came from", async ({ page }) => {
+test("Back to homes leads back to the search it came from", async ({
+  page,
+}) => {
   await page.goto(`${website}/?budget=40000&furnished=1`);
   await card(page, "Poblacion, Makati").getByRole("link").last().click();
   await expect(cost(page)).toBeVisible();
 
-  await page.getByRole("link", { name: "All homes" }).click();
+  await page.getByRole("link", { name: "Back to homes" }).click();
   await expect(page).toHaveURL(`${website}/?budget=40000&furnished=1`);
 });
 
@@ -111,11 +113,11 @@ test("a home stays open when the slider was just moved", async ({ page }) => {
   await expect(page).toHaveURL(/\/homes\//);
 });
 
-test("All homes leads to the start after opening a shared link", async ({
+test("Back to homes leads to the start after opening a shared link", async ({
   page,
 }) => {
   await page.goto(loft);
-  await page.getByRole("link", { name: "All homes" }).click();
+  await page.getByRole("link", { name: "Back to homes" }).click();
   await expect(page).toHaveURL(`${website}/`);
 });
 
