@@ -1,3 +1,4 @@
+import { securityHeaders } from "@upatayo/web-security";
 import type { NextConfig } from "next";
 
 const photosUrl = process.env.PHOTOS_URL;
@@ -6,6 +7,7 @@ const config: NextConfig = {
   agentRules: false,
   cacheComponents: true,
   experimental: { agentUpgrade: false },
+  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   images: {
     remotePatterns: photosUrl ? [new URL(`${photosUrl}/**`)] : [],
     dangerouslyAllowLocalIP: photosUrl?.startsWith("http://"),

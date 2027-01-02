@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { fillLoginPage, tenant } from "./login";
+import { expect, test } from "./test";
 
 const website = "http://localhost:3000";
 

@@ -12,6 +12,7 @@
   "dependencies": {
     "@upatayo/api-client": "workspace:*",
     "@upatayo/web-auth": "workspace:*",
+    "@upatayo/web-security": "workspace:*",
     "@upatayo/web-ui": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",

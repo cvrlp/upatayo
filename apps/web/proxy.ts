@@ -1,8 +1,14 @@
+import { contentPolicy } from "@upatayo/web-security";
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { setting } from "@/lib/settings";
 
-export function proxy(request: NextRequest) {
-  return auth().beforePage(request);
+export async function proxy(request: NextRequest) {
+  const policy = contentPolicy({ loginServer: setting("LOGIN_ISSUER") });
+
+  const response = await auth().beforePage(request);
+  response.headers.set("Content-Security-Policy", policy);
+  return response;
 }
 
 export const config = {

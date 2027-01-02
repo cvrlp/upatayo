@@ -76,11 +76,11 @@ export function createAuth(
     const access = await cookies.open("access", request.cookies);
     const refresh = await cookies.open("refresh", request.cookies);
     const isFresh = access && access.expiresAt - Date.now() > RENEW_BEFORE_MS;
-    if (isFresh) return NextResponse.next();
+    if (isFresh) return NextResponse.next({ request });
     if (!refresh) {
       return isPrivate(request) && !access
         ? askToSignIn(request)
-        : NextResponse.next();
+        : NextResponse.next({ request });
     }
 
     try {
@@ -94,7 +94,7 @@ export function createAuth(
       return continueWith(request, changed);
     } catch (error) {
       console.error("Could not renew a sign-in:", error);
-      return NextResponse.next();
+      return NextResponse.next({ request });
     }
   }
 

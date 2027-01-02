@@ -1,0 +1,31 @@
+export const securityHeaders = Object.entries({
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+}).map(([key, value]) => ({ key, value }));
+
+interface ContentPolicyOptions {
+  loginServer: string;
+  nonce?: string;
+}
+
+export function contentPolicy({ loginServer, nonce }: ContentPolicyOptions) {
+  const scripts = nonce
+    ? `'nonce-${nonce}' 'strict-dynamic'`
+    : "'self' 'unsafe-inline'";
+  const isDevelopment = process.env.NODE_ENV === "development";
+
+  return [
+    "default-src 'self'",
+    `script-src ${scripts}${isDevelopment ? " 'unsafe-eval'" : ""}`,
+    "script-src-attr 'none'",
+    "style-src 'self' 'unsafe-inline'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    `form-action 'self' ${new URL(loginServer).origin}`,
+    "frame-ancestors 'none'",
+  ].join("; ");
+}

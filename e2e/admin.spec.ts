@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { admin, fillLoginPage, signOut, tenant } from "./login";
+import { expect, test } from "./test";
 
 const website = "http://localhost:3000";
 const adminSite = "http://localhost:3001";
