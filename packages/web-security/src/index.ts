@@ -7,6 +7,14 @@ export const securityHeaders = Object.entries({
   "X-Frame-Options": "DENY",
 }).map(([key, value]) => ({ key, value }));
 
+export function photosFrom(photosUrl: string | undefined) {
+  return {
+    remotePatterns: photosUrl ? [new URL(`${photosUrl}/**`)] : [],
+    dangerouslyAllowLocalIP: photosUrl?.startsWith("http://"),
+    maximumRedirects: 0,
+  };
+}
+
 interface ContentPolicyOptions {
   loginServer: string;
   mapServer?: string;
@@ -32,6 +40,7 @@ export function contentPolicy({
       ? [
           `connect-src 'self' ${new URL(mapServer).origin}`,
           "img-src 'self' blob: data:",
+          "worker-src 'self'",
         ]
       : []),
     "object-src 'none'",

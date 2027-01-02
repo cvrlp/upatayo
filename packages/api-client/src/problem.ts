@@ -1,4 +1,4 @@
-import { ApiError } from "@upatayo/api-client";
+import { ApiError } from "./api-error";
 
 export interface Problem {
   message?: string;

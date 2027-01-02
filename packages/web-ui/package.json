@@ -5,13 +5,17 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./fields": "./src/fields.tsx",
+    "./map": "./src/map/index.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
     "@upatayo/shared": "workspace:*",
+    "maplibre-gl": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {

@@ -2,9 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { sizeChoices } from "@upatayo/shared";
-import { mainButton, quietButton } from "@upatayo/web-ui";
+import { field, mainButton, quietButton } from "@upatayo/web-ui";
 import { type FormEvent, useState } from "react";
-import { field, panel } from "./panel";
+import { panel } from "./panel";
 import { useSearch } from "./search-provider";
 
 const chip =

@@ -1,8 +1,9 @@
 "use client";
 
 import type { CreateLandlordAccountRequest } from "@upatayo/api-client";
+import { TextField } from "@upatayo/web-ui/fields";
 import { startAccount } from "@/app/landlord/actions";
-import { ChoiceField, TextField } from "./fields";
+import { ChoiceField } from "./fields";
 import { SaveForm } from "./save-form";
 
 const kinds: {

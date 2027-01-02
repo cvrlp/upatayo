@@ -1,7 +1,5 @@
-import { securityHeaders } from "@upatayo/web-security";
+import { photosFrom, securityHeaders } from "@upatayo/web-security";
 import type { NextConfig } from "next";
-
-const photosUrl = process.env.PHOTOS_URL;
 
 const config: NextConfig = {
   agentRules: false,
@@ -9,9 +7,7 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
   images: {
-    remotePatterns: photosUrl ? [new URL(`${photosUrl}/**`)] : [],
-    dangerouslyAllowLocalIP: photosUrl?.startsWith("http://"),
-    maximumRedirects: 0,
+    ...photosFrom(process.env.PHOTOS_URL),
     formats: ["image/avif", "image/webp"],
     imageSizes: [384],
     deviceSizes: [640, 828, 1080, 1920],

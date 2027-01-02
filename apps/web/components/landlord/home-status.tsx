@@ -1,10 +1,8 @@
-import type { LandlordHomeResponse } from "@upatayo/api-client";
-import { quietButton } from "@upatayo/web-ui";
+import type { LandlordHomeResponse, Problem } from "@upatayo/api-client";
+import { quietButton, StateLabel } from "@upatayo/web-ui";
 import Link from "next/link";
 import { type Ref, useActionState } from "react";
 import type { HomeChange } from "@/app/landlord/actions";
-import type { Problem } from "@/lib/problem";
-import { StateLabel } from "./state-label";
 
 interface State {
   text: string;

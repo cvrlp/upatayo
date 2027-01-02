@@ -1,8 +1,6 @@
-import { Unavailable } from "@upatayo/web-ui";
+import { BackLink, Unavailable } from "@upatayo/web-ui";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { BackIcon } from "@/components/icons";
 import { HomeEditor } from "@/components/landlord/home-editor";
 import { PageFrame } from "@/components/page-frame";
 import { openLandlordHome } from "@/lib/landlord";
@@ -29,13 +27,7 @@ async function Home({ params }: Props) {
 
   return (
     <div className="max-w-260">
-      <Link
-        className="-ml-3.5 inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 font-semibold hover:bg-soft"
-        href="/landlord"
-      >
-        <BackIcon />
-        Your homes
-      </Link>
+      <BackLink href="/landlord">Your homes</BackLink>
       <h1 className="mt-3 font-display text-[clamp(1.875rem,4.4vw,3.25rem)]/[1.08] font-bold tracking-[-0.04em] text-balance wrap-anywhere [word-spacing:0.08em]">
         {home.details.title ?? "New home"}
       </h1>

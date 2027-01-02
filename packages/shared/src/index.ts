@@ -14,7 +14,7 @@ export {
   homesLabel,
 } from "./homes";
 export { peso, withServiceFee } from "./money";
-export { beforeMovingIn, moveInLabel } from "./moving";
+export { beforeMovingIn, monthsLabel, moveInLabel } from "./moving";
 export {
   everywhere,
   type PlaceChoice,

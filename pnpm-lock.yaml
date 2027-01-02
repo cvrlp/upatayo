@@ -183,6 +183,9 @@ settings:
 
 catalogs:
   default:
+    '@base-ui/react':
+      specifier: 1.10.0
+      version: 1.10.0
     '@tailwindcss/turbopack':
       specifier: 4.3.5
       version: 4.3.5
@@ -195,6 +198,9 @@ catalogs:
     '@types/react-dom':
       specifier: 19.3.0
       version: 19.3.0
+    maplibre-gl:
+      specifier: 6.23.1
+      version: 6.23.1
     next:
       specifier: 16.5.3
       version: 16.5.3
@@ -235,9 +241,15 @@ importers:
 
   apps/admin:
     dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@upatayo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@upatayo/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@upatayo/web-auth':
         specifier: workspace:*
         version: link:../../packages/web-auth
@@ -272,6 +284,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@26.6.12)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4))
 
   apps/mobile:
     dependencies:
@@ -382,7 +397,7 @@ importers:
   apps/web:
     dependencies:
       '@base-ui/react':
-        specifier: 1.10.0
+        specifier: 'catalog:'
         version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@dnd-kit/dom':
         specifier: 0.5.4
@@ -405,9 +420,6 @@ importers:
       '@upatayo/web-ui':
         specifier: workspace:*
         version: link:../../packages/web-ui
-      maplibre-gl:
-        specifier: 6.23.1
-        version: 6.23.1(@types/react@19.3.4)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
       next:
         specifier: 'catalog:'
         version: 16.5.3(@babel/core@7.29.21(supports-color@8.1.1))(@playwright/test@1.65.2)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -524,9 +536,15 @@ importers:
 
   packages/web-ui:
     dependencies:
+      '@base-ui/react':
+        specifier: 'catalog:'
+        version: 1.10.0(@types/react@19.3.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@upatayo/shared':
         specifier: workspace:*
         version: link:../shared
+      maplibre-gl:
+        specifier: 'catalog:'
+        version: 6.23.1(@types/react@19.3.4)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5

@@ -8,6 +8,13 @@ import type {
 } from "@upatayo/api-client";
 import { homesLabel, peso } from "@upatayo/shared";
 import { quietButton } from "@upatayo/web-ui";
+import {
+  MapMarker,
+  MapNotAvailable,
+  mapCanvas,
+  type OpenMap,
+  useMap,
+} from "@upatayo/web-ui/map";
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Results } from "@/lib/homes";
@@ -20,12 +27,9 @@ import {
 } from "@/lib/map";
 import { addressOf } from "@/lib/search";
 import { ChosenHome } from "./chosen-home";
-import { MapMarker } from "./map-marker";
-import { MapNotAvailable } from "./map-not-available";
 import { useSearch } from "./search-provider";
-import { mapCanvas, mapFrame } from "./shapes";
+import { mapFrame } from "./shapes";
 import { SwitchView } from "./switch-view";
-import { type OpenMap, useMap } from "./use-map";
 
 const SPACE_AROUND_HOMES = { top: 72, right: 56, bottom: 116, left: 56 };
 const shortCount = new Intl.NumberFormat("en-PH", { notation: "compact" });

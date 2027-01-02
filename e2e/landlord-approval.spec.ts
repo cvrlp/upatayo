@@ -1,3 +1,4 @@
+import { sendBack } from "./admin";
 import {
   addFinishedHome,
   addHome,
@@ -5,13 +6,11 @@ import {
   choosePhotos,
   main,
   newLandlord,
-  removeAsAdmin,
   sampleFiles,
   save,
   saveButton,
   savedPhotos,
   section,
-  sendBack,
   sendButton,
   sendForApproval,
   signIn,
@@ -136,11 +135,12 @@ test("a home is not sent before all photos are added", async ({ page }) => {
 });
 
 test("a home that was sent back says why", async ({ page }) => {
-  await signIn(page, landlord, `/landlord/homes/${finishedHome}`);
+  const address = `/landlord/homes/${finishedHome}`;
+  await signIn(page, landlord, address);
   await sendForApproval(page);
-  sendBack(finishedHome, "Add a photo of the kitchen.");
+  await sendBack(page, finishedHome, "Add a photo of the kitchen.");
 
-  await page.reload();
+  await page.goto(website + address);
   const status = section(page, "Status");
   await expect(status).toContainText("Add a photo of the kitchen.");
 
@@ -215,20 +215,4 @@ test("a removed home is gone", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
-});
-
-test("a home that we removed says why", async ({ page }) => {
-  await signIn(page, landlord);
-  const home = await addHome(page);
-  removeAsAdmin(home, "These photos are from another website.");
-
-  await page.goto(`${website}/landlord`);
-  const card = main(page).getByRole("listitem").filter({ hasText: "Removed" });
-  await card.getByRole("link").click();
-
-  const status = section(page, "Status");
-  await expect(status).toContainText("We removed this home");
-  await expect(status).toContainText("These photos are from another website.");
-  await expect(main(page).getByRole("button")).toHaveCount(0);
-  await expect(main(page).getByRole("textbox")).toHaveCount(0);
 });

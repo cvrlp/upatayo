@@ -4,13 +4,14 @@ import type {
   HomeDetails,
   HomeTerms,
   LandlordHomeResponse,
+  Problem,
 } from "@upatayo/api-client";
 import { furnishingLabels, peso, withServiceFee } from "@upatayo/shared";
+import { TextField } from "@upatayo/web-ui/fields";
 import { useState } from "react";
 import { deletePhoto, orderPhotos, saveHome } from "@/app/landlord/actions";
 import { needsNewApproval } from "@/lib/home-changes";
 import { createPhotoList, type PhotoItem } from "@/lib/photo-list";
-import type { Problem } from "@/lib/problem";
 import { sendPhoto } from "@/lib/send-photo";
 import {
   type Barangay,
@@ -18,7 +19,7 @@ import {
   type City,
   CityField,
 } from "./address-fields";
-import { AmountField, ChoiceField, CountField, TextField } from "./fields";
+import { AmountField, ChoiceField, CountField } from "./fields";
 import { LocationPicker } from "./location-picker";
 import { PhotoEditor } from "./photo-editor";
 import { SaveForm } from "./save-form";

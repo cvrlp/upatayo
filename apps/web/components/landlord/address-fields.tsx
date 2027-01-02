@@ -1,6 +1,8 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
+import { input } from "@upatayo/web-ui";
+import { FieldFrame } from "@upatayo/web-ui/fields";
 import {
   type ComponentProps,
   type ReactNode,
@@ -9,7 +11,6 @@ import {
 } from "react";
 import { option, panel } from "../panel";
 import { SHORTEST_QUERY, useFoundPlaces } from "../use-found-places";
-import { FieldFrame, input } from "./fields";
 
 export interface City {
   code: string;

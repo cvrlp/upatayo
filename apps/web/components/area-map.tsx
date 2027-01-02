@@ -1,10 +1,8 @@
 "use client";
 
+import { MapNotAvailable, mapCanvas, useMap } from "@upatayo/web-ui/map";
 import { useEffect } from "react";
 import { areaAround, circleAround, toBounds } from "@/lib/map";
-import { MapNotAvailable } from "./map-not-available";
-import { mapCanvas } from "./shapes";
-import { useMap } from "./use-map";
 
 const METERS = 400;
 const METERS_SHOWN = 1_000;

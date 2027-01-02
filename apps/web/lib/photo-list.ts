@@ -1,5 +1,4 @@
-import type { PhotoResponse } from "@upatayo/api-client";
-import type { Problem } from "./problem";
+import type { PhotoResponse, Problem } from "@upatayo/api-client";
 
 interface SavedPhoto {
   key: string;

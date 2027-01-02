@@ -41,20 +41,6 @@ export function PersonIcon({ className }: IconProps) {
   );
 }
 
-export function BackIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="w-5 fill-none stroke-black stroke-[2.2]"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      viewBox="0 0 20 20"
-    >
-      <path d="M12.5 4 6.5 10l6 6" />
-    </svg>
-  );
-}
-
 export function PlusIcon() {
   return (
     <svg

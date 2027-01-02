@@ -1,8 +1,8 @@
 import type { APIRequestContext } from "@playwright/test";
+import { approve } from "./admin";
 import {
   addFinishedHome,
   addPhotos,
-  approve,
   choosePhotos,
   dragTo,
   main,
@@ -17,6 +17,7 @@ import {
   signIn,
   startAccount,
   takeOffline,
+  website,
 } from "./landlord";
 import { expect, test } from "./test";
 
@@ -43,8 +44,8 @@ test("a live home is paused, shown again and marked as rented", async ({
   await startAccount(page, landlord);
   home = await addFinishedHome(page, "House on the hill");
   await sendForApproval(page);
-  approve(home);
-  await page.reload();
+  await approve(page, home);
+  await page.goto(`${website}/landlord/homes/${home}`);
   const status = section(page, "Status");
   await expect(status).toContainText("Live");
   await expect(status.getByRole("link", { name: "See it" })).toHaveAttribute(
@@ -100,8 +101,8 @@ test("new photos of a live home need approval again", async ({
 }) => {
   await signIn(page, landlord, `/landlord/homes/${home}`);
   await sendForApproval(page);
-  approve(home);
-  await page.reload();
+  await approve(page, home);
+  await page.goto(`${website}/landlord/homes/${home}`);
   const status = section(page, "Status");
   const question = page.getByRole("alertdialog");
 

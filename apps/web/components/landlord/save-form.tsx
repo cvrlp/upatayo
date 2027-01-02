@@ -3,6 +3,7 @@
 import { Button } from "@base-ui/react/button";
 import { Fieldset } from "@base-ui/react/fieldset";
 import { Form } from "@base-ui/react/form";
+import type { Problem } from "@upatayo/api-client";
 import { mainButton, quietButton } from "@upatayo/web-ui";
 import {
   type ReactNode,
@@ -11,7 +12,6 @@ import {
   useEffect,
   useRef,
 } from "react";
-import type { Problem } from "@/lib/problem";
 import { useLeaveWarning } from "./use-leave-warning";
 
 interface SaveFormProps<Values> {

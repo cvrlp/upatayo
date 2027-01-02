@@ -10,8 +10,9 @@ import {
   popularPlaces,
   toPlaceChoice,
 } from "@upatayo/shared";
+import { field } from "@upatayo/web-ui";
 import { useState } from "react";
-import { field, option, panel } from "./panel";
+import { option, panel } from "./panel";
 import { useSearch } from "./search-provider";
 import { useFoundPlaces } from "./use-found-places";
 

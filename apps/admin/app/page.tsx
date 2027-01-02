@@ -5,8 +5,12 @@ import {
   SignOutButton,
   Unavailable,
 } from "@upatayo/web-ui";
+import Link from "next/link";
 import { Suspense } from "react";
+import { OpenHome } from "@/components/open-home";
 import { currentPerson } from "@/lib/api";
+import { openReviews } from "@/lib/homes";
+import { waitingLabel } from "@/lib/labels";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
@@ -39,13 +43,30 @@ async function Welcome({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       {person.state === "signed-in" ? (
-        <p className="mb-6 text-lg/normal text-quiet">
-          Signed in as {person.email}
-        </p>
+        <>
+          <p className="mb-6 text-lg/normal text-quiet">
+            Signed in as {person.email}
+          </p>
+          <WaitingLink />
+          <div className="my-11">
+            <OpenHome />
+          </div>
+        </>
       ) : (
         <Unavailable />
       )}
       <SignOutButton />
     </>
+  );
+}
+
+async function WaitingLink() {
+  const reviews = await openReviews();
+  if (!reviews) return <Unavailable />;
+
+  return (
+    <Link className={mainButton} href="/reviews">
+      {waitingLabel(reviews.total)}
+    </Link>
   );
 }

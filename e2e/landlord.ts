@@ -161,24 +161,8 @@ export async function sendForApproval(page: Page) {
   await expect(section(page, "Status")).toContainText("Waiting for approval");
 }
 
-export function approve(homeId: string) {
-  changeHome(homeId, "status = 'PUBLISHED', published_at = now()");
-}
-
-export function sendBack(homeId: string, reason: string) {
-  changeHome(homeId, `status = 'DRAFT', admin_note = '${reason}'`);
-}
-
-export function removeAsAdmin(homeId: string, reason: string) {
-  changeHome(homeId, `status = 'REMOVED', admin_note = '${reason}'`);
-}
-
 export function takeOffline(homeId: string) {
-  changeHome(homeId, "status = 'REMOVED'");
-}
-
-function changeHome(homeId: string, change: string) {
-  const sql = `update listings.listing set ${change} where id = '${homeId}'`;
+  const sql = `update listings.listing set status = 'REMOVED' where id = '${homeId}'`;
   const psql = ["psql", "-U", "upatayo", "-d", "upatayo", "-c", sql];
   const answer = execFileSync(
     "docker",

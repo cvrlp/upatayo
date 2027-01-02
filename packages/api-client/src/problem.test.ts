@@ -1,5 +1,5 @@
-import { ApiError } from "@upatayo/api-client";
 import { expect, test } from "vitest";
+import { ApiError } from "./api-error";
 import { joined, problemOf } from "./problem";
 
 test("mistakes are kept for each field", async () => {

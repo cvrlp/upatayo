@@ -5,77 +5,12 @@ import { Fieldset } from "@base-ui/react/fieldset";
 import { NumberField } from "@base-ui/react/number-field";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import type { ReactNode } from "react";
-import { field } from "../panel";
-
-export const input = `${field} disabled:bg-soft data-invalid:border-alert data-invalid:ring-1 data-invalid:ring-alert`;
+import { input } from "@upatayo/web-ui";
+import { FieldError, FieldFrame } from "@upatayo/web-ui/fields";
 
 const numberInput = `${input} tabular-nums`;
 const stepper =
   "grid size-11 flex-none cursor-pointer place-items-center rounded-full bg-soft hover:bg-soft-dark data-disabled:cursor-default data-disabled:opacity-40 data-disabled:hover:bg-soft";
-
-interface FieldFrameProps {
-  name: string;
-  label: string;
-  help?: string;
-  disabled?: boolean;
-  validate?: (value: unknown) => string | null;
-  children: ReactNode;
-}
-
-export function FieldFrame({
-  label,
-  help,
-  children,
-  ...field
-}: FieldFrameProps) {
-  return (
-    <Field.Root {...field} className="grid content-start gap-2">
-      <Field.Label className="w-fit font-semibold">{label}</Field.Label>
-      {children}
-      {help && (
-        <Field.Description className="text-[0.9375rem]/normal text-quiet">
-          {help}
-        </Field.Description>
-      )}
-      <FieldError />
-    </Field.Root>
-  );
-}
-
-export function FieldError() {
-  return <Field.Error className="text-[0.9375rem]/normal text-alert" />;
-}
-
-interface TextFieldProps {
-  name: string;
-  label: string;
-  help?: string;
-  value: string | null | undefined;
-  rows?: number;
-  type?: "date";
-}
-
-export function TextField({ value, rows, type, ...frame }: TextFieldProps) {
-  return (
-    <FieldFrame {...frame}>
-      {rows ? (
-        <Field.Control
-          className={`${input} field-sizing-content h-auto py-3.5`}
-          style={{ minHeight: `calc(${rows}lh + 1.75rem)` }}
-          render={<textarea rows={rows} />}
-          defaultValue={value ?? ""}
-        />
-      ) : (
-        <Field.Control
-          className={`${input} ${type ? "max-w-56" : ""}`}
-          type={type}
-          defaultValue={value ?? ""}
-        />
-      )}
-    </FieldFrame>
-  );
-}
 
 interface AmountFieldProps {
   name: string;

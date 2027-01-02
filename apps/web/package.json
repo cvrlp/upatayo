@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc"
   },
   "dependencies": {
-    "@base-ui/react": "1.10.0",
+    "@base-ui/react": "catalog:",
     "@dnd-kit/dom": "0.5.4",
     "@dnd-kit/react": "0.5.4",
     "@upatayo/api-client": "workspace:*",
@@ -19,7 +19,6 @@
     "@upatayo/web-auth": "workspace:*",
     "@upatayo/web-security": "workspace:*",
     "@upatayo/web-ui": "workspace:*",
-    "maplibre-gl": "6.23.1",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

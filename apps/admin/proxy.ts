@@ -6,6 +6,7 @@ import { setting } from "@/lib/settings";
 export async function proxy(request: NextRequest) {
   const policy = contentPolicy({
     loginServer: setting("LOGIN_ISSUER"),
+    mapServer: setting("MAP_STYLE_URL"),
     nonce: crypto.randomUUID(),
   });
   request.headers.set("Content-Security-Policy", policy);

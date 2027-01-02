@@ -21,8 +21,5 @@ export const photoMosaic =
 export const mapFrame =
   "relative isolate min-h-0 flex-1 overflow-hidden bg-soft lg:sticky lg:top-28 lg:h-[calc(100dvh-8.5rem)] lg:rounded-[1.75rem]";
 
-export const mapCanvas =
-  "size-full font-sans! [&_.maplibregl-ctrl-attrib]:px-4!";
-
 export const homeColumns =
   "grid grid-cols-1 gap-x-[clamp(2.25rem,7vw,7rem)] gap-y-7.5 pt-6.5 md:pt-9.5 lg:grid-cols-[minmax(0,1fr)_24.5rem] lg:grid-rows-[auto_1fr]";

@@ -1,8 +1,12 @@
+import { ApiError } from "./api-error";
 import * as backend from "./generated";
 import { createClient, createConfig } from "./generated/client";
 
+export { ApiError } from "./api-error";
 export type {
+  AdminHomeResponse,
   AdminMeResponse,
+  ApprovedVersion,
   CreateLandlordAccountRequest,
   HomeCard,
   HomeDetails,
@@ -11,6 +15,8 @@ export type {
   HomePageResponse,
   HomePoint,
   HomeResponse,
+  HomeReviewCard,
+  HomeReviewPageResponse,
   HomeTerms,
   LandlordAccountResponse,
   LandlordHomeCard,
@@ -26,6 +32,7 @@ export type {
   SavedHome,
   StatusResponse,
 } from "./generated";
+export { joined, messageFor, type Problem, problemOf } from "./problem";
 
 export type HomeFilters = NonNullable<backend.GetHomePricesData["query"]>;
 export type HomeSearch = NonNullable<backend.FindHomesData["query"]>;
@@ -43,20 +50,6 @@ export type PersonState =
   | { state: "signed-out" }
   | { state: "unavailable" };
 
-export class ApiError extends Error {
-  override readonly name = "ApiError";
-
-  constructor(
-    readonly status: number,
-    readonly title: string,
-    readonly errors?: Record<string, string>,
-    readonly detail?: string,
-    options?: ErrorOptions,
-  ) {
-    super(title, options);
-  }
-}
-
 const unreadBody = { bodySerializer: null, duplex: "half" };
 
 export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
@@ -72,6 +65,16 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
     getStatus: () => bodyOf(backend.getStatus({ client })),
     getMe: () => bodyOf(backend.getMe({ client })),
     getAdminMe: () => bodyOf(backend.getAdminMe({ client })),
+    getHomeReviews: (after?: string) =>
+      bodyOf(backend.getHomeReviews({ client, query: { after } })),
+    getHomeForAdmin: (id: string) =>
+      bodyOf(backend.getHomeForAdmin({ client, path: { id } })),
+    approveHome: (id: string, body: backend.ApproveHomeRequest) =>
+      bodyOf(backend.approveHome({ client, path: { id }, body })),
+    returnHome: (id: string, body: backend.ReturnHomeRequest) =>
+      bodyOf(backend.returnHome({ client, path: { id }, body })),
+    removeHomeAsAdmin: (id: string, body: backend.RemoveHomeRequest) =>
+      bodyOf(backend.removeHomeAsAdmin({ client, path: { id }, body })),
     createLandlordAccount: (body: backend.CreateLandlordAccountRequest) =>
       bodyOf(backend.createLandlordAccount({ client, body })),
     getLandlordAccount: (id: string) =>

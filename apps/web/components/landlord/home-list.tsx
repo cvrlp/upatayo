@@ -1,9 +1,9 @@
 import type { LandlordHomeCard } from "@upatayo/api-client";
 import { peso } from "@upatayo/shared";
+import { StateLabel } from "@upatayo/web-ui";
 import Image from "next/image";
 import Link from "next/link";
 import { HouseIcon } from "../icons";
-import { StateLabel } from "./state-label";
 
 export function HomeList({ homes }: { homes: LandlordHomeCard[] }) {
   return (

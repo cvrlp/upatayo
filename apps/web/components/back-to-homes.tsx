@@ -1,8 +1,8 @@
 "use client";
 
+import { BackIcon } from "@upatayo/web-ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BackIcon } from "./icons";
 
 const pagesWithHomes = ["/", "/map", "/saved"];
 

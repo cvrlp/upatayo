@@ -1,14 +1,15 @@
 "use server";
 
-import type {
-  CreateLandlordAccountRequest,
-  HomeDetails,
-  HomeTerms,
+import {
+  type CreateLandlordAccountRequest,
+  type HomeDetails,
+  type HomeTerms,
+  joined,
+  problemOf,
 } from "@upatayo/api-client";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, me } from "@/lib/api";
-import { joined, problemOf } from "@/lib/problem";
 
 export async function startAccount(account: CreateLandlordAccountRequest) {
   return saved(async () => {

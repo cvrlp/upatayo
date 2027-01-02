@@ -3,7 +3,7 @@ import { parseEnv } from "node:util";
 import { defineConfig } from "@playwright/test";
 
 const isCI = Boolean(process.env.CI);
-const liveHomes = "live-home.spec.ts";
+const liveHomes = ["live-home.spec.ts", "home-review.spec.ts"];
 const gradlew = process.platform === "win32" ? ".\\gradlew.bat" : "./gradlew";
 
 export default defineConfig({

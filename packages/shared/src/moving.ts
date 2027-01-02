@@ -23,14 +23,14 @@ export function beforeMovingIn({
   advanceMonths: number;
 }) {
   const deposit = depositMonths
-    ? `You pay a deposit of ${peso(rentCentavos * depositMonths)}, which is ${months(depositMonths)} of rent. The landlord returns it when you move out, minus any unpaid bills or damage.`
+    ? `You pay a deposit of ${peso(rentCentavos * depositMonths)}, which is ${monthsLabel(depositMonths)} of rent. The landlord returns it when you move out, minus any unpaid bills or damage.`
     : "You pay no deposit.";
   const advance = advanceMonths
-    ? `You also pay ${months(advanceMonths)} of rent in advance: ${peso(rentCentavos * advanceMonths)}, plus the service fee if you pay online.`
+    ? `You also pay ${monthsLabel(advanceMonths)} of rent in advance: ${peso(rentCentavos * advanceMonths)}, plus the service fee if you pay online.`
     : "You pay no rent in advance.";
   return `${deposit}\n${advance}`;
 }
 
-function months(count: number) {
+export function monthsLabel(count: number) {
   return count === 1 ? "1 month" : `${count} months`;
 }
