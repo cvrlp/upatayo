@@ -41,6 +41,20 @@ function send(
 
 test.describe.configure({ mode: "serial" });
 
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  await signIn(page, "/saved");
+  const noHomes = main(page).getByText("You have no saved homes yet.");
+  await expect(noHomes.or(savedHomes(page).first())).toBeVisible();
+
+  for (const link of await savedHomes(page).getByRole("link").all()) {
+    const address = await link.getAttribute("href");
+    const id = address?.match(/[0-9a-f-]{36}/)?.[0];
+    if (id) await send(page.request, "DELETE", { id });
+  }
+  await page.close();
+});
+
 test.afterEach(async ({ page }) => {
   for (const home of [studio, baguio]) {
     await send(page.request, "DELETE", home);

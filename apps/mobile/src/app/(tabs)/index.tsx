@@ -4,24 +4,21 @@ import {
   FlatList,
   RefreshControl,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { Alert } from "@/components/alert";
 import { BudgetSlider } from "@/components/budget-slider";
 import { Button } from "@/components/button";
 import { CannotConnect } from "@/components/cannot-connect";
+import { useCardGrid } from "@/components/card-grid";
 import { FilterRow } from "@/components/filter-row";
 import { HomeCard } from "@/components/home-card";
+import { LoadingCard } from "@/components/loading-card";
 import { NoHomes } from "@/components/no-homes";
 import { PlaceButton } from "@/components/place-button";
 import { useSearch } from "@/search/search-provider";
 import { useHomes, usePrices } from "@/search/use-homes";
 import { useSettled } from "@/search/use-settled";
-
-const EDGE = 20;
-const GAP = 22;
-const WIDEST_CARD = 440;
 
 export default function HomesScreen() {
   const { search } = useSearch();
@@ -29,10 +26,7 @@ export default function HomesScreen() {
   const homes = useHomes(settled);
   const prices = usePrices(settled);
   const [refreshing, setRefreshing] = useState(false);
-  const { width } = useWindowDimensions();
-
-  const columns = Math.ceil((width - 2 * EDGE) / WIDEST_CARD);
-  const cardWidth = (width - 2 * EDGE - (columns - 1) * GAP) / columns;
+  const { cardWidth, columns, rowStyle } = useCardGrid();
 
   const waitsForInternet =
     homes.fetchStatus === "paused" &&
@@ -76,7 +70,7 @@ export default function HomesScreen() {
           />
         )}
         numColumns={columns}
-        columnWrapperStyle={columns > 1 && { gap: GAP }}
+        columnWrapperStyle={rowStyle}
         contentContainerClassName="gap-8 px-5 pb-10"
         onEndReached={loadMore}
         onEndReachedThreshold={1}
@@ -129,18 +123,5 @@ function End({ pages = [] }: { pages?: { next?: string | null }[] }) {
     <Text className="text-center font-sans text-lg text-quiet">
       Choose a place or a filter to see other homes.
     </Text>
-  );
-}
-
-function LoadingCard({ width }: { width: number }) {
-  return (
-    <View aria-label="Loading homes" accessible role="progressbar">
-      <View
-        className="rounded-[22px] bg-soft"
-        style={{ width, height: width * 0.92 }}
-      />
-      <View className="mt-4 h-4 w-2/5 rounded-full bg-soft" />
-      <View className="mt-3 h-4 w-3/5 rounded-full bg-soft" />
-    </View>
   );
 }

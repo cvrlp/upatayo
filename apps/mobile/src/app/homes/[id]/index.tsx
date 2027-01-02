@@ -12,6 +12,7 @@ import { CannotConnect } from "@/components/cannot-connect";
 import { HomeDetails } from "@/components/home-details";
 import { Icon } from "@/components/icon";
 import { PhotoPager } from "@/components/photo-pager";
+import { SaveButton } from "@/components/save-heart";
 import { ScreenTitle } from "@/components/screen-title";
 import { isRefusal } from "@/query-client";
 import { useHome } from "@/search/use-homes";
@@ -19,12 +20,19 @@ import { useHome } from "@/search/use-homes";
 const TALLEST_PHOTO = 460;
 const HEADER = 100;
 
+const plainButton =
+  "size-11.5 items-center justify-center rounded-full bg-soft active:bg-soft-dark";
+const raisedButton =
+  "size-11.5 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.18)] active:bg-soft";
+
 export default function HomeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: home, error, isPaused, refetch } = useHome(id);
   const { width } = useWindowDimensions();
   const height = Math.min(width * 0.96, TALLEST_PHOTO);
   const [pastPhotos, setPastPhotos] = useState(false);
+
+  const roundButton = pastPhotos ? plainButton : raisedButton;
 
   const showPhotos = (index: number) =>
     router.navigate(`/homes/${id}/photos?first=${index}`);
@@ -89,22 +97,19 @@ export default function HomeScreen() {
         pointerEvents="box-none"
         className={
           pastPhotos
-            ? "pt-safe-offset-2 absolute inset-x-0 top-0 border-b border-line bg-white px-4 pb-2"
-            : "pt-safe-offset-2 absolute inset-x-0 top-0 px-4 pb-2"
+            ? "pt-safe-offset-2 absolute inset-x-0 top-0 flex-row justify-between border-b border-line bg-white px-4 pb-2"
+            : "pt-safe-offset-2 absolute inset-x-0 top-0 flex-row justify-between px-4 pb-2"
         }
       >
         <Pressable
           role="button"
           aria-label="Back"
           onPress={goBack}
-          className={
-            pastPhotos
-              ? "size-11.5 items-center justify-center rounded-full bg-soft active:bg-soft-dark"
-              : "size-11.5 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.18)] active:bg-soft"
-          }
+          className={roundButton}
         >
           <Icon name="back" className="size-5" />
         </Pressable>
+        {home && <SaveButton id={id} className={roundButton} />}
       </View>
     </View>
   );

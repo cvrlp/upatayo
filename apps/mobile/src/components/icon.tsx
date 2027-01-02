@@ -5,6 +5,8 @@ const icons = {
   bath: require("../../assets/icons/bath.svg"),
   bed: require("../../assets/icons/bed.svg"),
   calendar: require("../../assets/icons/calendar.svg"),
+  heart: require("../../assets/icons/heart.svg"),
+  "heart-filled": require("../../assets/icons/heart-filled.svg"),
   paw: require("../../assets/icons/paw.svg"),
   search: require("../../assets/icons/search.svg"),
   size: require("../../assets/icons/size.svg"),

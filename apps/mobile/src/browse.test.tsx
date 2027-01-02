@@ -1,7 +1,15 @@
 import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, waitFor } from "@testing-library/react-native";
-import { renderRouter, screen } from "expo-router/testing-library";
+import { screen } from "expo-router/testing-library";
 import { queryClient } from "@/query-client";
+import { openApp, pause, press } from "@/testing/app";
+import {
+  answers,
+  asked,
+  problem,
+  startBackend,
+  unreachable,
+} from "@/testing/backend";
 import { flat, studio, studioDetails } from "@/testing/homes";
 
 jest.mock("@/settings", () => ({
@@ -22,8 +30,6 @@ jest.mock("expo-secure-store", () => ({
   deleteItemAsync: async () => {},
 }));
 
-type Answer = (url: URL) => object | Response | Promise<object | Response>;
-
 const prices = {
   steps: [
     { monthlyTotalCentavos: 1_857_600, homes: 1 },
@@ -40,33 +46,16 @@ const makati = {
   latitude: 14.55,
   longitude: 121.03,
 };
-const problem = (status: number) =>
-  new Response(JSON.stringify({ title: "Problem" }), { status });
-const unreachable = () => {
-  throw new TypeError("Network request failed");
-};
-
-let asked: URL[];
-let answers: Record<string, Answer>;
 
 beforeEach(() => {
-  asked = [];
-  answers = {
+  startBackend({
     "/api/v1/homes": () => ({ homes: [studio, flat], total: 2, next: null }),
     "/api/v1/homes/prices": () => prices,
     "/api/v1/homes/home-102": () => studioDetails,
     "/api/v1/places": () => [makati],
-  };
+  });
   const { queries } = queryClient.getDefaultOptions();
   queryClient.setDefaultOptions({ queries: { ...queries, retryDelay: 0 } });
-  jest.spyOn(globalThis, "fetch").mockImplementation(async (request) => {
-    const url = new URL((request as Request).url);
-    asked.push(url);
-    const answer = (await answers[url.pathname]?.(url)) ?? problem(401);
-    return answer instanceof Response
-      ? answer
-      : new Response(JSON.stringify(answer));
-  });
 });
 
 afterEach(() => {
@@ -74,26 +63,20 @@ afterEach(() => {
   onlineManager.setOnline(true);
 });
 
-const openApp = (initialUrl = "/") => renderRouter("./src/app", { initialUrl });
-const press = async (
-  role: "button" | "link" | "radio",
-  name: string | RegExp,
-) => fireEvent.press(await screen.findByRole(role, { name }));
 const slideTo = async (pesos: number) =>
   fireEvent(
     await screen.findByLabelText("What you can pay each month"),
     "valueChange",
     pesos,
   );
-const pause = () => act(async () => jest.advanceTimersByTimeAsync(300));
 const lastQuestion = () => {
   const question = asked.findLast(
-    ({ pathname }) => pathname === "/api/v1/homes",
+    ({ url }) => url.pathname === "/api/v1/homes",
   );
-  return Object.fromEntries(question?.searchParams ?? []);
+  return Object.fromEntries(question?.url.searchParams ?? []);
 };
 const questions = () =>
-  asked.filter(({ pathname }) => pathname === "/api/v1/homes").length;
+  asked.filter(({ url }) => url.pathname === "/api/v1/homes").length;
 
 it("shows homes to a visitor", async () => {
   await openApp();
@@ -208,8 +191,8 @@ it("finds homes in a place", async () => {
     maxMonthlyTotalCentavos: "2500000",
     place: "1380300000",
   });
-  const typed = asked.filter(({ pathname }) => pathname === "/api/v1/places");
-  expect(typed.map(({ search }) => search)).toEqual(["?query=mak"]);
+  const typed = asked.filter(({ url }) => url.pathname === "/api/v1/places");
+  expect(typed.map(({ url }) => url.search)).toEqual(["?query=mak"]);
 });
 
 it("says so when no place has this name", async () => {
@@ -313,7 +296,7 @@ it.each([
   ["/", "/api/v1/homes", /^Bright white/],
   ["/homes/home-102", "/api/v1/homes/home-102", "Bright white studio"],
 ])("says so and tries again when %s cannot load", async (page, path, name) => {
-  const working = answers[path] as Answer;
+  const working = answers[path] ?? unreachable;
   answers[path] = unreachable;
   await openApp(page);
 

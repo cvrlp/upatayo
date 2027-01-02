@@ -1,8 +1,9 @@
-import { act, fireEvent } from "@testing-library/react-native";
-import { renderRouter, screen } from "expo-router/testing-library";
+import { act } from "@testing-library/react-native";
+import { screen } from "expo-router/testing-library";
 import * as SecureStore from "expo-secure-store";
 import { login, session } from "@/api";
 import type { TokenSet } from "@/auth/session";
+import { inTab, openApp, press, waitForMessageToGo } from "@/testing/app";
 
 jest.mock("@/settings", () => ({
   settings: { backendUrl: "http://backend.test", loginIssuer: "" },
@@ -69,35 +70,40 @@ beforeEach(async () => {
     );
 });
 
-const openApp = () => renderRouter("./src/app", { initialUrl: "/account" });
-const press = async (name: string) =>
-  fireEvent.press(await screen.findByRole("button", { name }));
+afterEach(waitForMessageToGo);
+
+const openAccount = () => openApp("/account");
+const pressButton = (name: string) => press("button", name, inTab("Account"));
+const button = (name: string) =>
+  inTab("Account").findByRole("button", { name });
+const noButton = (name: string) =>
+  expect(inTab("Account").queryByRole("button", { name })).toBeNull();
 
 it("asks a new person to sign in", async () => {
-  await openApp();
+  await openAccount();
 
   expect(
     await screen.findByRole("heading", { name: "Your account" }),
   ).toBeVisible();
-  expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
+  expect(await button("Sign in")).toBeVisible();
+  noButton("Sign out");
 });
 
 it("shows who is signed in after signing in", async () => {
-  await openApp();
+  await openAccount();
 
-  await press("Sign in");
+  await pressButton("Sign in");
 
   expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeVisible();
-  expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
-  expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+  expect(await button("Sign out")).toBeVisible();
+  noButton("Sign in");
   expect(await SecureStore.getItemAsync(SAVED_KEY)).toBe("saved-sign-in");
 });
 
 it("still knows the person when the app is opened again", async () => {
   await SecureStore.setItemAsync(SAVED_KEY, "saved-sign-in");
 
-  await openApp();
+  await openAccount();
 
   expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeVisible();
   expect(signIn).not.toHaveBeenCalled();
@@ -105,11 +111,11 @@ it("still knows the person when the app is opened again", async () => {
 
 it("signs out", async () => {
   await SecureStore.setItemAsync(SAVED_KEY, "saved-sign-in");
-  await openApp();
+  await openAccount();
 
-  await press("Sign out");
+  await pressButton("Sign out");
 
-  expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(await button("Sign in")).toBeVisible();
   expect(screen.queryByText(`Signed in as ${EMAIL}`)).toBeNull();
   expect(await SecureStore.getItemAsync(SAVED_KEY)).toBeNull();
   expect(revoke).toHaveBeenCalledWith("saved-sign-in");
@@ -117,12 +123,12 @@ it("signs out", async () => {
 
 it("shows no error when the person closes the login window", async () => {
   signIn.mockResolvedValue(null);
-  await openApp();
+  await openAccount();
 
-  await press("Sign in");
+  await pressButton("Sign in");
   await act(async () => {});
 
-  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(await button("Sign in")).toBeVisible();
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
@@ -134,14 +140,14 @@ it.each([
   ],
 ])("says so when %s", async (_, breakSignIn) => {
   breakSignIn();
-  await openApp();
+  await openAccount();
 
-  await press("Sign in");
+  await pressButton("Sign in");
 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Sign-in did not work. Please try again.",
   );
-  expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+  expect(await button("Sign in")).toBeVisible();
 });
 
 it.each([
@@ -160,24 +166,15 @@ it.each([
 ])("says so and tries again when %s", async (_, disconnect) => {
   await SecureStore.setItemAsync(SAVED_KEY, "saved-sign-in");
   disconnect();
-  await openApp();
+  await openAccount();
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(
+  expect(await inTab("Account").findByRole("alert")).toHaveTextContent(
     "Cannot connect to upatayo. Check your internet and try again.",
   );
-  expect(screen.queryByRole("button", { name: "Sign in" })).toBeNull();
+  noButton("Sign in");
 
   backend = working;
-  await press("Try again");
+  await pressButton("Try again");
 
   expect(await screen.findByText(`Signed in as ${EMAIL}`)).toBeVisible();
-});
-
-it("shows the account when the login window returns to the app", async () => {
-  await renderRouter("./src/app", {
-    initialUrl: "/signed-in?code=one-time-code&state=any",
-  });
-
-  expect(await screen.findByRole("button", { name: "Sign in" })).toBeVisible();
-  expect(screen).toHavePathname("/account");
 });

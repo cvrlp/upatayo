@@ -1,12 +1,11 @@
 import { ActivityIndicator, ScrollView, Text } from "react-native";
 import { useAuth } from "@/auth/auth-provider";
-import { Alert } from "@/components/alert";
 import { Button } from "@/components/button";
 import { CannotConnect } from "@/components/cannot-connect";
 import { ScreenTitle } from "@/components/screen-title";
 
 export default function AccountScreen() {
-  const { person, signInFailed, reload, signIn, signOut } = useAuth();
+  const { person, reload, signIn, signOut } = useAuth();
 
   return (
     <ScrollView
@@ -23,12 +22,7 @@ export default function AccountScreen() {
         />
       )}
       {person.state === "signed-out" && (
-        <>
-          {signInFailed && (
-            <Alert message="Sign-in did not work. Please try again." />
-          )}
-          <Button title="Sign in" onPress={signIn} />
-        </>
+        <Button title="Sign in" onPress={signIn} />
       )}
       {person.state === "signed-in" && (
         <>

@@ -9,6 +9,8 @@ import { AppState } from "react-native";
 
 const MINUTE = 60_000;
 
+export const MINE = "mine";
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -32,6 +34,15 @@ AppState.addEventListener("change", (state) => {
   focusManager.setFocused(state === "active");
 });
 
+export function statusOf(error: unknown): number | undefined {
+  return error instanceof ApiError ? error.status : undefined;
+}
+
 export function isRefusal(error: unknown): boolean {
-  return error instanceof ApiError && error.status >= 400 && error.status < 500;
+  const status = statusOf(error) ?? 0;
+  return status >= 400 && status < 500;
+}
+
+export function forgetPerson() {
+  queryClient.removeQueries({ queryKey: [MINE] });
 }

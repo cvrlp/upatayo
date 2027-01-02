@@ -20,6 +20,15 @@ export default function TabsLayout() {
         />
         <NativeTabs.Trigger.Label>Homes</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="saved">
+        <NativeTabs.Trigger.Icon
+          src={{
+            default: require("../../../assets/icons/saved.png"),
+            selected: require("../../../assets/icons/saved-filled.png"),
+          }}
+        />
+        <NativeTabs.Trigger.Label>Saved</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="account">
         <NativeTabs.Trigger.Icon
           src={{

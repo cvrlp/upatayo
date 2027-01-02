@@ -5,15 +5,17 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { api, login, session } from "@/api";
+import { say } from "@/components/messages";
+import { forgetPerson } from "@/query-client";
 
 interface Auth {
   person: PersonState | { state: "loading" };
-  signInFailed: boolean;
   reload(): Promise<PersonState>;
-  signIn(): Promise<void>;
+  signIn(): Promise<boolean>;
   signOut(): Promise<void>;
 }
 
@@ -21,7 +23,7 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [person, setPerson] = useState<Auth["person"]>({ state: "loading" });
-  const [signInFailed, setSignInFailed] = useState(false);
+  const signingIn = useRef<Promise<boolean>>(null);
 
   const reload = useCallback(async () => {
     setPerson({ state: "loading" });
@@ -34,26 +36,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     reload();
   }, [reload]);
 
-  async function signIn() {
-    setSignInFailed(false);
+  function signIn() {
+    signingIn.current ??= openLoginWindow().finally(() => {
+      signingIn.current = null;
+    });
+    return signingIn.current;
+  }
+
+  async function openLoginWindow() {
     try {
       const tokens = await login.signIn();
-      if (!tokens) return;
+      if (!tokens) return false;
       await session.start(tokens);
+      forgetPerson();
       const { state } = await reload();
-      setSignInFailed(state === "signed-out");
-    } catch {
-      setSignInFailed(true);
-    }
+      if (state !== "signed-out") return true;
+    } catch {}
+    say("Sign-in did not work. Please try again.");
+    return false;
   }
 
   async function signOut() {
     setPerson({ state: "signed-out" });
+    forgetPerson();
     await session.end();
   }
 
   return (
-    <AuthContext value={{ person, signInFailed, reload, signIn, signOut }}>
+    <AuthContext value={{ person, reload, signIn, signOut }}>
       {children}
     </AuthContext>
   );

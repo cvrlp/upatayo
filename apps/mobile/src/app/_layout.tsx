@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind } from "uniwind";
 import { AuthProvider } from "@/auth/auth-provider";
+import { Messages } from "@/components/messages";
 import { queryClient } from "@/query-client";
 import { SearchProvider } from "@/search/search-provider";
 
@@ -38,6 +39,7 @@ export default function RootLayout() {
           <SearchProvider>
             <StatusBar style="dark" />
             <Screens />
+            <Messages />
           </SearchProvider>
         </AuthProvider>
       </QueryClientProvider>
