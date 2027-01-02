@@ -1,5 +1,5 @@
 import { BackLink } from "@upatayo/web-ui";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 
 interface ReviewPageProps {
   back: { href: string; label: string };
@@ -37,14 +37,9 @@ interface PartProps {
 }
 
 export function Part({ title, change, children }: PartProps) {
-  const id = useId();
-
   return (
-    <section aria-labelledby={id}>
-      <h2
-        className="font-display text-[1.5625rem]/[1.2] font-bold tracking-[-0.025em]"
-        id={id}
-      >
+    <section aria-label={title}>
+      <h2 className="font-display text-[1.5625rem]/[1.2] font-bold tracking-[-0.025em]">
         {title}
       </h2>
       {change && <p className="mt-2 font-semibold text-accent">{change}</p>}

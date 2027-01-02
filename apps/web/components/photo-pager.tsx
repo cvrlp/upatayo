@@ -13,6 +13,8 @@ interface PhotoPagerProps {
   loadAtOnce: boolean;
 }
 
+const place = "w-full flex-none snap-center snap-always";
+
 export function PhotoPager({
   address,
   title,
@@ -43,15 +45,15 @@ export function PhotoPager({
         tabIndex={-1}
         onScroll={(event) => see(event.currentTarget)}
       >
-        {photos.map((photo, index) => (
-          <Link
-            key={photo.id}
-            className="w-full flex-none snap-center snap-always"
-            href={address}
-            tabIndex={-1}
-            draggable={false}
-          >
-            {index <= furthest + 1 && (
+        {photos.map((photo, index) =>
+          index <= furthest + 1 ? (
+            <Link
+              key={photo.id}
+              className={place}
+              href={address}
+              tabIndex={-1}
+              draggable={false}
+            >
               <Image
                 src={photo.large}
                 width={photo.width}
@@ -62,19 +64,21 @@ export function PhotoPager({
                 sizes="(max-width: 620px) calc(100vw - 2.5rem), 25rem"
                 draggable={false}
               />
-            )}
-          </Link>
-        ))}
+            </Link>
+          ) : (
+            <div key={photo.id} className={place} />
+          ),
+        )}
       </div>
       <TurnButton
-        label="Previous photo"
+        label={`Previous photo of ${title}`}
         side="left-3"
         arrow="M9 2 4 7l5 5"
         disabled={shown === 0}
         onClick={() => turn(-1)}
       />
       <TurnButton
-        label="Next photo"
+        label={`Next photo of ${title}`}
         side="right-3"
         arrow="m5 2 5 5-5 5"
         disabled={shown >= photos.length - 1}
