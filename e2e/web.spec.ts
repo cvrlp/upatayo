@@ -30,3 +30,25 @@ test("the account page sends visitors to sign in and back", async ({
   await expect(page).toHaveURL(`${website}/account`);
   await expect(page.getByText(`Signed in as ${tenant.email}`)).toBeVisible();
 });
+
+test("a click after the sign-in has ended asks to sign in once and comes back", async ({
+  page,
+  context,
+}) => {
+  await page.goto(`${website}/account`);
+  await fillLoginPage(page, tenant);
+  await page.goto(website);
+  const account = page.getByRole("link", { name: "Account" });
+  await expect(account).toBeVisible();
+  await context.clearCookies();
+  const signIns: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/auth/login")) signIns.push(request.url());
+  });
+
+  await account.click();
+  await fillLoginPage(page, tenant);
+
+  await expect(page.getByText(`Signed in as ${tenant.email}`)).toBeVisible();
+  expect(signIns).toHaveLength(1);
+});

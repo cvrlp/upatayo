@@ -212,6 +212,34 @@ test("a private page asks a visitor to sign in and come back", async () => {
   );
 });
 
+test("a private page loading in the background does not start a sign-in", async () => {
+  const response = await loadInBackground("/account");
+
+  expect(response.status).toBe(401);
+  expect(response.headers.get("location")).toBeNull();
+  expect(response.headers.get("cache-control")).toBe("no-store");
+  expect([...browser.keys()]).toEqual([]);
+});
+
+test("a private page loads in the background for a signed-in person", async () => {
+  await signIn();
+
+  const response = await loadInBackground("/account");
+
+  expect(response.status).toBe(200);
+});
+
+test("a refused renewal in the background signs the person out", async () => {
+  oidc.exchange.mockResolvedValue(tokens("first", 30));
+  oidc.refresh.mockResolvedValue(null);
+  await signIn();
+
+  const response = await loadInBackground("/account");
+
+  expect(response.status).toBe(401);
+  expect([...browser.keys()]).toEqual([]);
+});
+
 test("a form sent from a private page is not thrown away", async () => {
   const response = await auth.beforePage(
     new NextRequest("https://upatayo.test/account", { method: "POST" }),
@@ -372,6 +400,12 @@ async function signIn(returnTo?: string, origin?: string) {
 
 async function openPage(path = "/") {
   return keep(await auth.beforePage(visit(path)));
+}
+
+async function loadInBackground(path: string) {
+  const request = visit(path);
+  request.headers.set("sec-fetch-dest", "empty");
+  return keep(await auth.beforePage(request));
 }
 
 async function tokenSeenByPage(response?: NextResponse) {

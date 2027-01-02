@@ -83,7 +83,10 @@ export function createAuth(
     const response = continueWith(request, changed);
     if (!isPrivate(request)) return response;
     const isSignedIn = await cookies.open("access", request.cookies);
-    return isSignedIn ? response : askToSignIn(request, changed);
+    if (isSignedIn) return response;
+    return isInBackground(request)
+      ? refuse(changed)
+      : askToSignIn(request, changed);
   }
 
   async function renewal(jar: NextRequest["cookies"] | PageCookies) {
@@ -111,6 +114,14 @@ export function createAuth(
         `${nextUrl.pathname}/`.startsWith(`${path}/`),
       )
     );
+  }
+
+  function isInBackground({ headers }: NextRequest) {
+    return headers.get("sec-fetch-dest") === "empty";
+  }
+
+  function refuse(cookies: SealedCookie[]) {
+    return uncached(new NextResponse(null, { status: 401 }), cookies);
   }
 
   function askToSignIn({ nextUrl }: NextRequest, cookies: SealedCookie[]) {
@@ -167,10 +178,11 @@ export function createAuth(
 }
 
 function redirect(url: URL, cookies: SealedCookie[], status = 307) {
-  const response = NextResponse.redirect(url, {
-    status,
-    headers: { "cache-control": "no-store" },
-  });
+  return uncached(NextResponse.redirect(url, status), cookies);
+}
+
+function uncached(response: NextResponse, cookies: SealedCookie[]) {
+  response.headers.set("cache-control", "no-store");
   for (const cookie of cookies) response.cookies.set(cookie);
   return response;
 }
