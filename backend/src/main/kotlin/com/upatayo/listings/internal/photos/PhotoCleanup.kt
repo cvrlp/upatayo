@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.photos
 
 import com.upatayo.listings.internal.db.tables.references.DELETED_PHOTO
+import com.upatayo.listings.internal.db.tables.references.KEPT_PHOTO
 import org.jooq.DSLContext
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
@@ -29,7 +30,8 @@ class PhotoCleanup(
             .fetchOne()
             ?: return false
 
-        files.delete(photo.id)
+        val isKept = db.fetchExists(KEPT_PHOTO, KEPT_PHOTO.ID.eq(photo.id))
+        if (isKept) files.deletePublic(photo.id) else files.delete(photo.id)
         photo.delete()
         return true
     }

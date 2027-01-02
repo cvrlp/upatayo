@@ -53,10 +53,10 @@ abstract class LandlordTest : ApiTest() {
         }.also { addPhotos(it, count = 3) }
     }
 
-    protected fun addPhotos(home: UUID, count: Int): List<UUID> = List(count) { position ->
+    protected fun addPhotos(home: UUID, count: Int, from: Int = 0): List<UUID> = List(count) { number ->
         db.insertInto(LISTING_PHOTO)
             .set(LISTING_PHOTO.LISTING_ID, home)
-            .set(LISTING_PHOTO.POSITION, position)
+            .set(LISTING_PHOTO.POSITION, from + number)
             .set(LISTING_PHOTO.WIDTH, 1920)
             .set(LISTING_PHOTO.HEIGHT, 1280)
             .returning(LISTING_PHOTO.ID)

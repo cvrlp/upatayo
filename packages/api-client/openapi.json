@@ -11,6 +11,171 @@
     "accessToken" : [ ]
   } ],
   "paths" : {
+    "/api/v1/admin/home-reviews" : {
+      "get" : {
+        "operationId" : "getHomeReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeReviewPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
+    "/api/v1/admin/homes/{id}" : {
+      "get" : {
+        "operationId" : "getHomeForAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
+    "/api/v1/admin/homes/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveHomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
+    "/api/v1/admin/homes/{id}/remove" : {
+      "post" : {
+        "operationId" : "removeHomeAsAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RemoveHomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
+    "/api/v1/admin/homes/{id}/return" : {
+      "post" : {
+        "operationId" : "returnHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnHomeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
     "/api/v1/admin/me" : {
       "get" : {
         "operationId" : "getAdminMe",
@@ -1087,6 +1252,33 @@
   },
   "components" : {
     "schemas" : {
+      "AdminHomeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "home" : {
+            "$ref" : "#/components/schemas/LandlordHomeResponse"
+          },
+          "landlordName" : {
+            "type" : "string"
+          },
+          "lastApproved" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ApprovedVersion"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "submittedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "home", "landlordName", "revision" ]
+      },
       "AdminMeResponse" : {
         "type" : "object",
         "properties" : {
@@ -1099,6 +1291,39 @@
           }
         },
         "required" : [ "email", "id" ]
+      },
+      "ApproveHomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "revision" ]
+      },
+      "ApprovedVersion" : {
+        "type" : "object",
+        "properties" : {
+          "approvedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "barangay" : {
+            "$ref" : "#/components/schemas/PlaceResponse"
+          },
+          "details" : {
+            "$ref" : "#/components/schemas/HomeDetails"
+          },
+          "photoIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "approvedAt", "barangay", "details", "photoIds" ]
       },
       "CreateLandlordAccountRequest" : {
         "type" : "object",
@@ -1412,6 +1637,56 @@
         },
         "required" : [ "advanceMonths", "approximateLatitude", "approximateLongitude", "availableFrom", "bathrooms", "bedrooms", "depositMonths", "description", "floorAreaSqm", "furnishing", "id", "landlordName", "monthlyTotalCentavos", "petsAllowed", "photos", "rentCentavos", "serviceFeeCentavos", "spot", "title" ]
       },
+      "HomeReviewCard" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "isNew" : {
+            "type" : "boolean"
+          },
+          "photo" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PhotoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "spot" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "isNew", "spot", "submittedAt", "title" ]
+      },
+      "HomeReviewPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "homes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HomeReviewCard"
+            }
+          },
+          "next" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "homes", "total" ]
+      },
       "HomeTerms" : {
         "type" : "object",
         "properties" : {
@@ -1513,6 +1788,9 @@
       "LandlordHomeResponse" : {
         "type" : "object",
         "properties" : {
+          "adminNote" : {
+            "type" : [ "string", "null" ]
+          },
           "barangay" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/PlaceResponse"
@@ -1543,9 +1821,6 @@
             "items" : {
               "$ref" : "#/components/schemas/PhotoResponse"
             }
-          },
-          "returnReason" : {
-            "type" : [ "string", "null" ]
           },
           "serviceFeeBasisPoints" : {
             "type" : "integer",
@@ -1741,6 +2016,34 @@
           }
         },
         "required" : [ "above", "steps" ]
+      },
+      "RemoveHomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 10,
+            "pattern" : "^[^\\x00-\\x08\\x0B-\\x1F\\x7F]*$"
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "ReturnHomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 10,
+            "pattern" : "^[^\\x00-\\x08\\x0B-\\x1F\\x7F]*$"
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "reason", "revision" ]
       },
       "SavedHome" : {
         "type" : "object",

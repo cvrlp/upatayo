@@ -16,12 +16,15 @@ import com.upatayo.listings.internal.places.Places
 import com.upatayo.listings.internal.places.toResponse
 import com.upatayo.platform.InvalidFieldsException
 import jakarta.validation.Validator
+import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL.noCondition
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.util.UUID
+
+val isOnLandlordList: Condition = LISTING.STATUS.ne(ListingStatus.REMOVED.name).or(LISTING.ADMIN_NOTE.isNotNull)
 
 @Service
 class LandlordHomes(
@@ -38,7 +41,7 @@ class LandlordHomes(
             .from(LISTING)
             .leftJoin(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
             .where(LISTING.LANDLORD_ACCOUNT_ID.eq(accountId))
-            .and(LISTING.STATUS.ne(ListingStatus.REMOVED.name))
+            .and(isOnLandlordList)
             .and(after?.let(LISTING.ID::lt) ?: noCondition())
             .orderBy(LISTING.ID.desc())
             .limit(HOMES_ON_PAGE + 1)
@@ -68,7 +71,7 @@ class LandlordHomes(
             id = id,
             landlordAccountId = home.landlordAccountId,
             status = ListingStatus.valueOf(home.status!!),
-            returnReason = home.adminNote,
+            adminNote = home.adminNote,
             city = home.barangayCode?.let(places::cityOf)?.toResponse(),
             barangay = home.barangayCode?.let(places::withCode)?.toResponse(),
             details = home.details(),

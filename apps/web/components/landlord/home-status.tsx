@@ -8,6 +8,7 @@ import { StateLabel } from "./state-label";
 
 interface State {
   text: string;
+  note?: string;
   actions: { change: HomeChange; label: string }[];
 }
 
@@ -15,6 +16,7 @@ const rent = { change: "rent", label: "Mark as rented" } as const;
 const states: Record<LandlordHomeResponse["status"], State> = {
   DRAFT: {
     text: "Only you can see this home. Send it for approval when it is ready.",
+    note: "We sent this home back to you",
     actions: [],
   },
   IN_REVIEW: {
@@ -33,7 +35,11 @@ const states: Record<LandlordHomeResponse["status"], State> = {
     text: "Renters cannot see this home while it is rented.",
     actions: [{ change: "show", label: "List it again" }],
   },
-  REMOVED: { text: "", actions: [] },
+  REMOVED: {
+    text: "Renters can no longer see this home, and it cannot be changed.",
+    note: "We removed this home",
+    actions: [],
+  },
 };
 
 interface HomeStatusProps {
@@ -43,7 +49,7 @@ interface HomeStatusProps {
 }
 
 export function HomeStatus({ ref, home, onChange }: HomeStatusProps) {
-  const { text, actions } = states[home.status];
+  const { text, note, actions } = states[home.status];
   const [problem, change, changing] = useActionState(
     (_last: Problem | null, form: FormData) =>
       onChange(form.get("change") as HomeChange),
@@ -61,11 +67,11 @@ export function HomeStatus({ ref, home, onChange }: HomeStatusProps) {
         <StateLabel status={home.status} />
         <p>{text}</p>
       </div>
-      {home.status === "DRAFT" && home.returnReason && (
+      {note && home.adminNote && (
         <div className="max-w-160 rounded-2xl bg-alert-soft px-5 py-4">
-          <p className="font-semibold">We sent this home back to you</p>
+          <p className="font-semibold">{note}</p>
           <p className="mt-1 wrap-anywhere whitespace-pre-line">
-            {home.returnReason}
+            {home.adminNote}
           </p>
         </div>
       )}

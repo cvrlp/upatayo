@@ -4,6 +4,7 @@ import com.upatayo.listings.internal.homes.Furnishing
 import com.upatayo.listings.internal.homes.Position
 import com.upatayo.platform.ONE_LINE
 import com.upatayo.platform.SEVERAL_LINES
+import com.upatayo.platform.cleaned
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
@@ -53,23 +54,23 @@ class HomeDetails(
     @field:NotNull(message = "Enter a title.", groups = [Finished::class])
     @field:Size(max = 80, message = "Use 80 characters or fewer.")
     @field:Pattern(regexp = ONE_LINE, message = "Remove line breaks and hidden characters.")
-    val title: String? = title.cleaned()
+    val title: String? = title.cleanedOrNull()
 
     @field:NotNull(message = "Describe the home.", groups = [Finished::class])
     @field:Size(max = 4000, message = "Use 4,000 characters or fewer.")
     @field:Pattern(regexp = SEVERAL_LINES, message = "Remove hidden characters.")
-    val description: String? = description.cleaned()
+    val description: String? = description.cleanedOrNull()
 
     @field:Size(max = 2000, message = "Use 2,000 characters or fewer.")
     @field:Pattern(regexp = SEVERAL_LINES, message = "Remove hidden characters.")
-    val houseRules: String? = houseRules.cleaned()
+    val houseRules: String? = houseRules.cleanedOrNull()
 
     @field:NotNull(message = "Enter the street address.", groups = [Finished::class])
     @field:Size(max = 200, message = "Use 200 characters or fewer.")
     @field:Pattern(regexp = ONE_LINE, message = "Remove line breaks and hidden characters.")
-    val streetAddress: String? = streetAddress.cleaned()
+    val streetAddress: String? = streetAddress.cleanedOrNull()
 
-    private fun String?.cleaned() = this?.replace("\r\n", "\n")?.trim()?.ifEmpty { null }
+    private fun String?.cleanedOrNull() = this?.cleaned()?.ifEmpty { null }
 }
 
 data class HomeTerms(

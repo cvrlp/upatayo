@@ -30,8 +30,12 @@ class PhotoFiles(private val storage: FileStorage, private val properties: Photo
     }
 
     fun delete(id: UUID) {
-        PhotoProcessor.SIZES.forEach { storage.delete(PHOTOS, keyOf(id, it)) }
+        deletePublic(id)
         storage.delete(FULL_SIZE_PHOTOS, "$id.jpg")
+    }
+
+    fun deletePublic(id: UUID) {
+        PhotoProcessor.SIZES.forEach { storage.delete(PHOTOS, keyOf(id, it)) }
     }
 
     fun responseOf(id: UUID, width: Int, height: Int) =

@@ -28,12 +28,13 @@ class Listings(private val db: DSLContext) {
         .fetchSingle { it.id!! }
 
     @Transactional
-    fun change(id: UUID, action: ListingAction): ListingStatus {
+    fun change(id: UUID, action: ListingAction, adminNote: String? = null): ListingStatus {
         val listing = lock(id)
         val status = listing.statusAfter(action)
 
         listing.status = status.name
-        if (action == ListingAction.SUBMIT) listing.adminNote = null
+        listing.adminNote = adminNote
+        if (action == ListingAction.SUBMIT) listing.submittedAt = OffsetDateTime.now()
         if (status == ListingStatus.PUBLISHED && listing.publishedAt == null) {
             listing.publishedAt = OffsetDateTime.now()
         }

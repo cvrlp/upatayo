@@ -29,6 +29,7 @@ fun DSLContext.addHome(title: String, change: ListingRecord.() -> Unit = {}): UU
         furnishing = "FURNISHED"
         petsAllowed = true
         availableFrom = LocalDate.of(2027, 2, 1)
+        submittedAt = OffsetDateTime.parse("2026-12-31T08:00:00+08:00")
         publishedAt = OffsetDateTime.parse("2027-01-01T08:00:00+08:00")
         change()
     }

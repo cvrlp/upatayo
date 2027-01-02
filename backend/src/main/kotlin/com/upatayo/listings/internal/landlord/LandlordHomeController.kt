@@ -34,7 +34,7 @@ data class LandlordHomeResponse(
     val id: UUID,
     val landlordAccountId: UUID,
     val status: ListingStatus,
-    val returnReason: String?,
+    val adminNote: String?,
     val city: PlaceResponse?,
     val barangay: PlaceResponse?,
     val details: HomeDetails,

@@ -318,11 +318,11 @@ class LandlordHomeControllerTest : LandlordTest() {
             status = "DRAFT"
             adminNote = "Add a photo of the kitchen."
         }
-        assertEquals("Add a photo of the kitchen.", open(home)["returnReason"].asString())
+        assertEquals("Add a photo of the kitchen.", open(home)["adminNote"].asString())
 
         act(home, "submit")
 
-        assertTrue(open(home)["returnReason"].isNull)
+        assertTrue(open(home)["adminNote"].isNull)
     }
 
     @Test

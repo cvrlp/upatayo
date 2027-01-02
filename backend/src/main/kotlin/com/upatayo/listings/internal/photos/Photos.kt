@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.photos
 
 import com.upatayo.listings.internal.db.tables.records.DeletedPhotoRecord
+import com.upatayo.listings.internal.db.tables.records.KeptPhotoRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING_PHOTO
 import com.upatayo.listings.internal.homes.ListingAction.CHANGE_DETAILS
 import com.upatayo.listings.internal.homes.Listings
@@ -87,6 +88,12 @@ class Photos(
     @Transactional
     fun deleteAll(listingId: UUID) {
         deleteWhere(LISTING_PHOTO.LISTING_ID.eq(listingId))
+    }
+
+    @Transactional
+    fun hideAll(listingId: UUID) {
+        db.batchInsert(idsOf(listingId).map { KeptPhotoRecord(id = it, listingId = listingId) }).execute()
+        deleteAll(listingId)
     }
 
     fun countOf(listingId: UUID): Int = db.fetchCount(LISTING_PHOTO, LISTING_PHOTO.LISTING_ID.eq(listingId))

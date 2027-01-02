@@ -169,6 +169,10 @@ export function sendBack(homeId: string, reason: string) {
   changeHome(homeId, `status = 'DRAFT', admin_note = '${reason}'`);
 }
 
+export function removeAsAdmin(homeId: string, reason: string) {
+  changeHome(homeId, `status = 'REMOVED', admin_note = '${reason}'`);
+}
+
 export function takeOffline(homeId: string) {
   changeHome(homeId, "status = 'REMOVED'");
 }

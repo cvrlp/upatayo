@@ -33,9 +33,14 @@ export function HomeEditor({ home, mapStyle }: HomeEditorProps) {
     return problem;
   }
 
+  const statusOfHome = (
+    <HomeStatus ref={status} home={home} onChange={change} />
+  );
+  if (home.status === "REMOVED") return statusOfHome;
+
   return (
     <>
-      <HomeStatus ref={status} home={home} onChange={change} />
+      {statusOfHome}
       <HomeForm
         home={home}
         mapStyle={mapStyle}
