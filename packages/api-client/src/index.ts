@@ -5,12 +5,17 @@ export type {
   AdminMeResponse,
   CreateLandlordAccountRequest,
   HomeCard,
+  HomeDetails,
   HomeGroup,
   HomeMapResponse,
   HomePageResponse,
   HomePoint,
   HomeResponse,
+  HomeTerms,
   LandlordAccountResponse,
+  LandlordHomeCard,
+  LandlordHomePageResponse,
+  LandlordHomeResponse,
   LandlordMembership,
   MapArea,
   MeResponse,
@@ -88,6 +93,45 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
     },
     removeSavedHome: async (id: string) => {
       await bodyOf(backend.removeSavedHome({ client, path: { id } }));
+    },
+    startHome: (accountId: string) =>
+      bodyOf(backend.startHome({ client, path: { accountId } })),
+    getLandlordHomes: (accountId: string, after?: string) =>
+      bodyOf(
+        backend.getLandlordHomes({
+          client,
+          path: { accountId },
+          query: { after },
+        }),
+      ),
+    getLandlordHome: (id: string) =>
+      bodyOf(backend.getLandlordHome({ client, path: { id } })),
+    changeHomeDetails: (id: string, body: backend.HomeDetails) =>
+      bodyOf(backend.changeHomeDetails({ client, path: { id }, body })),
+    changeHomeTerms: (id: string, body: backend.HomeTerms) =>
+      bodyOf(backend.changeHomeTerms({ client, path: { id }, body })),
+    submitHome: (id: string) =>
+      bodyOf(backend.submitHome({ client, path: { id } })),
+    withdrawHome: (id: string) =>
+      bodyOf(backend.withdrawHome({ client, path: { id } })),
+    pauseHome: (id: string) =>
+      bodyOf(backend.pauseHome({ client, path: { id } })),
+    resumeHome: (id: string) =>
+      bodyOf(backend.resumeHome({ client, path: { id } })),
+    markHomeRented: (id: string) =>
+      bodyOf(backend.markHomeRented({ client, path: { id } })),
+    removeHome: async (id: string) => {
+      await bodyOf(backend.removeHome({ client, path: { id } }));
+    },
+    addHomePhoto: (id: string, file: Blob) =>
+      bodyOf(backend.addHomePhoto({ client, path: { id }, body: { file } })),
+    reorderHomePhotos: async (id: string, photoIds: string[]) => {
+      await bodyOf(
+        backend.reorderHomePhotos({ client, path: { id }, body: { photoIds } }),
+      );
+    },
+    deleteHomePhoto: async (id: string, photoId: string) => {
+      await bodyOf(backend.deleteHomePhoto({ client, path: { id, photoId } }));
     },
   };
 }

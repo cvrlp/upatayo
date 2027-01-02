@@ -1,5 +1,7 @@
 package com.upatayo.listings.internal.homes
 
+import jakarta.validation.constraints.DecimalMax
+import jakarta.validation.constraints.DecimalMin
 import java.security.SecureRandom
 import kotlin.math.PI
 import kotlin.math.asin
@@ -9,7 +11,15 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-data class Position(val latitude: Double, val longitude: Double) {
+data class Position(
+    @field:DecimalMin("4", message = OUTSIDE)
+    @field:DecimalMax("21.5", message = OUTSIDE)
+    val latitude: Double,
+
+    @field:DecimalMin("114", message = OUTSIDE)
+    @field:DecimalMax("127", message = OUTSIDE)
+    val longitude: Double,
+) {
 
     fun distanceTo(other: Position): Double {
         val north = Math.toRadians(other.latitude - latitude)
@@ -39,9 +49,13 @@ data class Position(val latitude: Double, val longitude: Double) {
     }
 
     private companion object {
+        const val OUTSIDE = "Choose a point in the Philippines."
         const val EARTH_RADIUS = 6_371_000.0
         const val NEAREST = 150.0
         const val FARTHEST = 400.0
         val random = SecureRandom()
     }
 }
+
+fun positionOf(latitude: Double?, longitude: Double?): Position? =
+    if (latitude == null || longitude == null) null else Position(latitude, longitude)

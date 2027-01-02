@@ -21,6 +21,8 @@ fun picture(width: Int, height: Int, left: Color, right: Color = left, type: Int
         }
     }
 
+val smallPhoto: ByteArray by lazy { picture(900, 640, Color.RED).toFile("jpg") }
+
 fun BufferedImage.toFile(format: String): ByteArray =
     ByteArrayOutputStream().also { check(ImageIO.write(this, format, it)) }.toByteArray()
 

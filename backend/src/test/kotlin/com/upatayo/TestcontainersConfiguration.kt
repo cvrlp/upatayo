@@ -39,5 +39,6 @@ class TestcontainersConfiguration {
         registry.add("upatayo.storage.local-server.access-key") { "upatayo" }
         registry.add("upatayo.storage.local-server.secret-key") { "local-only" }
         registry.add("upatayo.photos.public-url") { "$url/test-photos" }
+        registry.add("upatayo.photos.delete-files-every") { "1h" }
     }
 }

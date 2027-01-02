@@ -7,6 +7,8 @@ import java.util.UUID
 interface LandlordAccess {
 
     fun roleOf(userId: UUID, landlordAccountId: UUID): LandlordRole
+
+    fun isMember(userId: UUID, landlordAccountId: UUID): Boolean
 }
 
 class LandlordAccountNotFoundException : ErrorResponseException(HttpStatus.NOT_FOUND) {

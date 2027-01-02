@@ -11,7 +11,7 @@ import org.springframework.web.ErrorResponseException
 
 enum class ListingStatus { DRAFT, IN_REVIEW, PUBLISHED, RENTED, PAUSED, REMOVED }
 
-enum class ListingAction(val from: Set<ListingStatus>, val to: ListingStatus) {
+enum class ListingAction(val from: Set<ListingStatus>, val to: ListingStatus? = null) {
     SUBMIT(from = setOf(DRAFT), to = IN_REVIEW),
     WITHDRAW(from = setOf(IN_REVIEW), to = DRAFT),
     RETURN(from = setOf(IN_REVIEW), to = DRAFT),
@@ -20,11 +20,12 @@ enum class ListingAction(val from: Set<ListingStatus>, val to: ListingStatus) {
     MARK_RENTED(from = setOf(PUBLISHED, PAUSED), to = RENTED),
     RESUME(from = setOf(PAUSED, RENTED), to = PUBLISHED),
     CHANGE_DETAILS(from = setOf(DRAFT, PUBLISHED, PAUSED, RENTED), to = DRAFT),
+    CHANGE_TERMS(from = setOf(DRAFT, PUBLISHED, PAUSED, RENTED)),
     REMOVE(from = setOf(DRAFT, IN_REVIEW, PUBLISHED, RENTED, PAUSED), to = REMOVED),
 }
 
 fun ListingStatus.after(action: ListingAction): ListingStatus =
-    if (this in action.from) action.to else throw ListingActionNotAllowedException()
+    if (this in action.from) action.to ?: this else throw ListingActionNotAllowedException()
 
 class ListingActionNotAllowedException : ErrorResponseException(HttpStatus.CONFLICT) {
 

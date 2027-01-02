@@ -64,6 +64,34 @@ test("sends what the person filled in", async () => {
   });
 });
 
+test("sends a photo as a file", async () => {
+  const api = createApiClient({
+    baseUrl,
+    getAccessToken: async () => "token-1",
+  });
+  const photo = new File(["pixels"], "room.jpg", { type: "image/jpeg" });
+
+  await api.addHomePhoto("home-1", photo);
+
+  expect(received.url).toBe("/api/v1/landlord-homes/home-1/photos");
+  expect(received.headers.authorization).toBe("Bearer token-1");
+  expect(received.headers["content-type"]).toMatch(
+    /^multipart\/form-data; boundary=/,
+  );
+  expect(received.body).toContain('name="file"; filename="room.jpg"');
+  expect(received.body).toContain("pixels");
+});
+
+test("puts photos in order", async () => {
+  reply = { status: 204 };
+
+  await createApiClient({ baseUrl }).reorderHomePhotos("home-1", ["b", "a"]);
+
+  expect(received.method).toBe("PUT");
+  expect(received.url).toBe("/api/v1/landlord-homes/home-1/photos/order");
+  expect(JSON.parse(received.body)).toEqual({ photoIds: ["b", "a"] });
+});
+
 test("keeps an id inside its own part of the address", async () => {
   await createApiClient({ baseUrl }).getLandlordAccount("../me?x=1");
 

@@ -30,9 +30,10 @@ class Listings(private val db: DSLContext) {
     @Transactional
     fun change(id: UUID, action: ListingAction): ListingStatus {
         val listing = lock(id)
-        val status = ListingStatus.valueOf(listing.status!!).after(action)
+        val status = listing.statusAfter(action)
 
         listing.status = status.name
+        if (action == ListingAction.SUBMIT) listing.adminNote = null
         if (status == ListingStatus.PUBLISHED && listing.publishedAt == null) {
             listing.publishedAt = OffsetDateTime.now()
         }
@@ -42,24 +43,33 @@ class Listings(private val db: DSLContext) {
 
     @Transactional
     fun moveTo(id: UUID, position: Position) {
-        val listing = lock(id)
-        val publicPosition = position.approximate(previous = listing.publicPosition())
-
-        listing.latitude = position.latitude
-        listing.longitude = position.longitude
-        listing.publicLatitude = publicPosition.latitude
-        listing.publicLongitude = publicPosition.longitude
-        listing.update()
+        lock(id).apply { moveTo(position) }.update()
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    fun lock(id: UUID): ListingRecord = db.selectFrom(LISTING)
+    fun lockFor(action: ListingAction, id: UUID): ListingRecord = lock(id).also { it.statusAfter(action) }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun reopen(listing: ListingRecord) {
+        listing.status = listing.statusAfter(ListingAction.CHANGE_DETAILS).name
+        listing.revision = listing.revision!! + 1
+        listing.update()
+    }
+
+    private fun lock(id: UUID): ListingRecord = db.selectFrom(LISTING)
         .where(LISTING.ID.eq(id))
         .forUpdate()
         .fetchOne()
         ?: throw ListingNotFoundException()
+}
 
-    private fun ListingRecord.publicPosition(): Position? {
-        return Position(publicLatitude ?: return null, publicLongitude ?: return null)
-    }
+fun ListingRecord.statusAfter(action: ListingAction): ListingStatus = ListingStatus.valueOf(status!!).after(action)
+
+fun ListingRecord.moveTo(position: Position?) {
+    val publicPosition = position?.approximate(previous = positionOf(publicLatitude, publicLongitude))
+
+    latitude = position?.latitude
+    longitude = position?.longitude
+    publicLatitude = publicPosition?.latitude
+    publicLongitude = publicPosition?.longitude
 }

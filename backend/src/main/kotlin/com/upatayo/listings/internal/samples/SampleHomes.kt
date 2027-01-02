@@ -11,6 +11,7 @@ import org.springframework.boot.ApplicationRunner
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Profile
+import org.springframework.core.io.FileSystemResource
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.json.JsonMapper
@@ -88,7 +89,7 @@ class SampleHomes(
             .set(LISTING.AVAILABLE_FROM, LocalDate.now().plusDays(home.availableInDays))
             .execute()
 
-        home.photos.forEach { photos.add(home.id, folder.resolve("photos").resolve(it).readBytes()) }
+        home.photos.forEach { photos.add(home.id, FileSystemResource(folder.resolve("photos").resolve(it))) }
         listings.moveTo(home.id, Position(home.latitude, home.longitude))
         listings.change(home.id, ListingAction.SUBMIT)
         listings.change(home.id, ListingAction.APPROVE)

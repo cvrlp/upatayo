@@ -60,6 +60,9 @@ class Places(private val db: DSLContext) {
         .fetchOne { it.toPlace() }
         ?: throw PlaceNotFoundException()
 
+    fun isBarangay(code: String): Boolean =
+        db.fetchExists(PLACE, PLACE.CODE.eq(code), PLACE.LEVEL.eq(PlaceLevel.BARANGAY.name))
+
     fun barangaysOf(cityCode: String): List<Place> = db.selectFrom(PLACE)
         .where(PLACE.LEVEL.eq(PlaceLevel.BARANGAY.name))
         .and(PLACE.CITY_CODE.eq(cityCode).or(PLACE.DISTRICT_CODE.eq(cityCode)))

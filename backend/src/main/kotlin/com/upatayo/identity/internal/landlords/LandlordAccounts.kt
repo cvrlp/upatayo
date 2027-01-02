@@ -51,6 +51,12 @@ class LandlordAccounts(private val db: DSLContext) :
     override fun roleOf(userId: UUID, landlordAccountId: UUID): LandlordRole =
         membershipOf(userId, landlordAccountId).role
 
+    override fun isMember(userId: UUID, landlordAccountId: UUID): Boolean = db.fetchExists(
+        LANDLORD_MEMBER,
+        LANDLORD_MEMBER.USER_ID.eq(userId),
+        LANDLORD_MEMBER.LANDLORD_ACCOUNT_ID.eq(landlordAccountId),
+    )
+
     override fun nameOf(landlordAccountId: UUID): String = db.select(LANDLORD_ACCOUNT.NAME)
         .from(LANDLORD_ACCOUNT)
         .where(LANDLORD_ACCOUNT.ID.eq(landlordAccountId))

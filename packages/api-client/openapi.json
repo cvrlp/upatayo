@@ -435,6 +435,66 @@
         "tags" : [ "landlord-account-controller" ]
       }
     },
+    "/api/v1/landlord-accounts/{accountId}/homes" : {
+      "get" : {
+        "operationId" : "getLandlordHomes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomePageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      },
+      "post" : {
+        "operationId" : "startHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "accountId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
     "/api/v1/landlord-accounts/{id}" : {
       "get" : {
         "operationId" : "getLandlordAccount",
@@ -460,6 +520,361 @@
           }
         },
         "tags" : [ "landlord-account-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}" : {
+      "delete" : {
+        "operationId" : "removeHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      },
+      "get" : {
+        "operationId" : "getLandlordHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/details" : {
+      "put" : {
+        "operationId" : "changeHomeDetails",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HomeDetails"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/mark-rented" : {
+      "post" : {
+        "operationId" : "markHomeRented",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/pause" : {
+      "post" : {
+        "operationId" : "pauseHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/photos" : {
+      "post" : {
+        "operationId" : "addHomePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PhotoResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "landlord-photo-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/photos/order" : {
+      "put" : {
+        "operationId" : "reorderHomePhotos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PhotoOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "landlord-photo-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/photos/{photoId}" : {
+      "delete" : {
+        "operationId" : "deleteHomePhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "photoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "landlord-photo-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/resume" : {
+      "post" : {
+        "operationId" : "resumeHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/submit" : {
+      "post" : {
+        "operationId" : "submitHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/terms" : {
+      "put" : {
+        "operationId" : "changeHomeTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HomeTerms"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-home-controller" ]
       }
     },
     "/api/v1/me" : {
@@ -742,6 +1157,68 @@
         },
         "required" : [ "bedrooms", "floorAreaSqm", "furnishing", "id", "monthlyTotalCentavos", "petsAllowed", "photos", "spot", "title" ]
       },
+      "HomeDetails" : {
+        "type" : "object",
+        "properties" : {
+          "barangayCode" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "[0-9]{10}"
+          },
+          "bathrooms" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 1
+          },
+          "bedrooms" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0
+          },
+          "description" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 4000,
+            "minLength" : 0,
+            "pattern" : "^[^\\x00-\\x08\\x0B-\\x1F\\x7F]*$"
+          },
+          "floorAreaSqm" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 5
+          },
+          "furnishing" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "UNFURNISHED", "SEMI_FURNISHED", "FURNISHED", null ]
+          },
+          "houseRules" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "^[^\\x00-\\x08\\x0B-\\x1F\\x7F]*$"
+          },
+          "position" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Position"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "streetAddress" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "^[^\\x00-\\x1F\\x7F]*$"
+          },
+          "title" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "^[^\\x00-\\x1F\\x7F]*$"
+          }
+        }
+      },
       "HomeDirectoryResponse" : {
         "type" : "object",
         "properties" : {
@@ -935,6 +1412,36 @@
         },
         "required" : [ "advanceMonths", "approximateLatitude", "approximateLongitude", "availableFrom", "bathrooms", "bedrooms", "depositMonths", "description", "floorAreaSqm", "furnishing", "id", "landlordName", "monthlyTotalCentavos", "petsAllowed", "photos", "rentCentavos", "serviceFeeCentavos", "spot", "title" ]
       },
+      "HomeTerms" : {
+        "type" : "object",
+        "properties" : {
+          "advanceMonths" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 0
+          },
+          "availableFrom" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "depositMonths" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 0
+          },
+          "petsAllowed" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "rentCentavos" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64",
+            "maximum" : 100000000,
+            "minimum" : 100000
+          }
+        }
+      },
       "LandlordAccountResponse" : {
         "type" : "object",
         "properties" : {
@@ -955,6 +1462,93 @@
           }
         },
         "required" : [ "id", "kind", "name", "role" ]
+      },
+      "LandlordHomeCard" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "photo" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PhotoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "rentCentavos" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "spot" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RENTED", "PAUSED", "REMOVED" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "status" ]
+      },
+      "LandlordHomePageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "homes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LandlordHomeCard"
+            }
+          },
+          "next" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "homes" ]
+      },
+      "LandlordHomeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "details" : {
+            "$ref" : "#/components/schemas/HomeDetails"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "landlordAccountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "monthlyTotalCentavos" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "photos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhotoResponse"
+            }
+          },
+          "returnReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "spot" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RENTED", "PAUSED", "REMOVED" ]
+          },
+          "terms" : {
+            "$ref" : "#/components/schemas/HomeTerms"
+          }
+        },
+        "required" : [ "details", "id", "landlordAccountId", "photos", "status", "terms" ]
       },
       "LandlordMembership" : {
         "type" : "object",
@@ -1018,6 +1612,19 @@
         },
         "required" : [ "email", "id", "landlordAccounts" ]
       },
+      "PhotoOrderRequest" : {
+        "type" : "object",
+        "properties" : {
+          "photoIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "photoIds" ]
+      },
       "PhotoResponse" : {
         "type" : "object",
         "properties" : {
@@ -1071,6 +1678,24 @@
           }
         },
         "required" : [ "code", "label", "latitude", "level", "longitude", "name" ]
+      },
+      "Position" : {
+        "type" : "object",
+        "properties" : {
+          "latitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 21.5,
+            "minimum" : 4
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 127,
+            "minimum" : 114
+          }
+        },
+        "required" : [ "latitude", "longitude" ]
       },
       "PriceStep" : {
         "type" : "object",

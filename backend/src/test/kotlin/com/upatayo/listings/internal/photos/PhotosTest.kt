@@ -10,6 +10,7 @@ import org.jooq.DSLContext
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.core.io.ByteArrayResource
 import software.amazon.awssdk.services.s3.S3Client
 import java.awt.Color
 import java.net.URI
@@ -35,7 +36,7 @@ class PhotosTest : ApiTest() {
     @Autowired
     private lateinit var storage: FileStorage
 
-    private val file = picture(2400, 1600, Color.RED).toFile("jpg")
+    private val file = ByteArrayResource(picture(2400, 1600, Color.RED).toFile("jpg"))
 
     @Test
     fun `a photo can be opened in every size`() {

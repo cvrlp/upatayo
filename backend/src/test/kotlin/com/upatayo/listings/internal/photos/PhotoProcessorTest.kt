@@ -3,6 +3,7 @@ package com.upatayo.listings.internal.photos
 import net.coobird.thumbnailator.util.exif.Orientation
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.springframework.core.io.ByteArrayResource
 import java.awt.Color
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
@@ -18,7 +19,7 @@ class PhotoProcessorTest {
 
     @Test
     fun `a photo is saved in three sizes`() {
-        val photo = processor.process(picture(2400, 1600, Color.RED, Color.BLUE).toFile("jpg"))
+        val photo = process(picture(2400, 1600, Color.RED, Color.BLUE).toFile("jpg"))
 
         assertEquals(1920 to 1280, photo.width to photo.height)
         assertEquals(listOf(480, 960, 1920), photo.files.keys.toList())
@@ -33,10 +34,10 @@ class PhotoProcessorTest {
     fun `a full size copy keeps every pixel`() {
         val sideways = picture(3000, 2000, left = Color.RED, right = Color.BLUE).toFile("jpg")
 
-        val upright = processor.process(sideways).fullSize.toPicture()
+        val upright = process(sideways).fullSize.toPicture()
         assertEquals(3000 to 2000, upright.width to upright.height)
 
-        val turned = processor.process(sideways.withCameraDetails(orientation = 6)).fullSize.toPicture()
+        val turned = process(sideways.withCameraDetails(orientation = 6)).fullSize.toPicture()
         assertEquals(2000 to 3000, turned.width to turned.height)
         turned.assertColor(Color.RED, x = 1000, y = 750)
         turned.assertColor(Color.BLUE, x = 1000, y = 2250)
@@ -44,7 +45,7 @@ class PhotoProcessorTest {
 
     @Test
     fun `a small photo is never made larger`() {
-        val photo = processor.process(picture(800, 1000, Color.RED).toFile("jpg"))
+        val photo = process(picture(800, 1000, Color.RED).toFile("jpg"))
 
         assertEquals(800 to 1000, photo.width to photo.height)
         assertEquals(listOf(480 to 600, 800 to 1000, 800 to 1000), photo.pictures().map { it.width to it.height })
@@ -55,7 +56,7 @@ class PhotoProcessorTest {
         val original = picture(1200, 800, Color.RED).toFile("jpg").withCameraDetails(orientation = 1)
         listOf("Exif", CAMERA, GPS_DATE).forEach { assertContains(original.asText(), it) }
 
-        val photo = processor.process(original)
+        val photo = process(original)
         val files = photo.files.values + photo.fullSize
 
         assertEquals(4, files.size)
@@ -69,7 +70,7 @@ class PhotoProcessorTest {
         val sideways = picture(3000, 2000, left = Color.RED, right = Color.BLUE).toFile("jpg")
 
         listOf(true, false).forEach { detailsFirst ->
-            val photo = processor.process(sideways.withCameraDetails(orientation = 6, first = detailsFirst))
+            val photo = process(sideways.withCameraDetails(orientation = 6, first = detailsFirst))
 
             assertEquals(1920 to 2880, photo.width to photo.height, "Camera details first: $detailsFirst")
             assertEquals(listOf(480 to 720, 960 to 1440, 1920 to 2880), photo.pictures().map { it.width to it.height })
@@ -103,7 +104,7 @@ class PhotoProcessorTest {
         )
 
         greenAndRed.forEach { (orientation, places) ->
-            val turned = processor.process(photo.withCameraDetails(orientation)).pictures().last()
+            val turned = process(photo.withCameraDetails(orientation)).pictures().last()
             val (green, red) = places
             turned.assertColor(Color.GREEN, green.first, green.second)
             turned.assertColor(Color.RED, red.first, red.second)
@@ -116,7 +117,7 @@ class PhotoProcessorTest {
 
         listOf("Exif", "Exif\u0000\u0000MM", "http://ns.adobe.com/xap/1.0/\u0000<x/>").forEach {
             val damaged = photo.withSegment(marker = 0xE1, it.toByteArray(), at = 2)
-            processor.process(damaged).pictures().last().assertColor(Color.RED, x = 400, y = 400)
+            process(damaged).pictures().last().assertColor(Color.RED, x = 400, y = 400)
 
             val damagedThenGood = photo.withCameraDetails(6).withSegment(marker = 0xE1, it.toByteArray(), at = 2)
             assertEquals(Orientation.RIGHT_TOP, orientationOf(damagedThenGood))
@@ -127,7 +128,7 @@ class PhotoProcessorTest {
     fun `see-through areas become white`() {
         val drawing = picture(1200, 800, Color.RED, Color(0, 0, 0, 0), BufferedImage.TYPE_INT_ARGB)
 
-        val photo = processor.process(drawing.toFile("png"))
+        val photo = process(drawing.toFile("png"))
         (photo.pictures() + photo.fullSize.toPicture()).forEach {
             it.assertColor(Color.RED, x = it.width / 4, y = it.height / 2)
             it.assertColor(Color.WHITE, x = it.width * 3 / 4, y = it.height / 2)
@@ -138,7 +139,7 @@ class PhotoProcessorTest {
     fun `colors of phones with richer screens stay right`() {
         val redOnSuchPhones = picture(800, 800, Color(234, 51, 35)).toFile("jpg").withPhoneColors()
 
-        val photo = processor.process(redOnSuchPhones)
+        val photo = process(redOnSuchPhones)
         (photo.pictures() + photo.fullSize.toPicture()).forEach { it.assertColor(Color.RED, x = 10, y = 10) }
     }
 
@@ -178,12 +179,12 @@ class PhotoProcessorTest {
     fun `a photo that is too large is refused`() {
         val photo = picture(800, 800, Color.RED).toFile("jpg")
 
-        processor.process(photo.copyOf(15 * 1024 * 1024))
+        process(photo.copyOf(15 * 1024 * 1024))
         assertRefused("Use a photo of 15 MB or less.", photo.copyOf(15 * 1024 * 1024 + 1))
     }
 
     private fun assertRefused(reason: String, file: ByteArray) {
-        val error = assertThrows<PhotoNotAcceptedException> { processor.process(file) }
+        val error = assertThrows<PhotoNotAcceptedException> { process(file) }
         assertEquals(400, error.statusCode.value())
         assertEquals(reason, error.body.detail)
     }
@@ -201,4 +202,6 @@ class PhotoProcessorTest {
             abs(expected.blue - actual.blue) <= 6
         assertTrue(near, "Expected $expected but found $actual")
     }
+
+    private fun process(photo: ByteArray) = processor.process(ByteArrayResource(photo))
 }

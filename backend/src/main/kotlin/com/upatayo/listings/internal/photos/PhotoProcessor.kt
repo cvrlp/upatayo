@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.photos
 
 import net.coobird.thumbnailator.Thumbnails
+import org.springframework.core.io.Resource
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import org.springframework.web.ErrorResponseException
@@ -8,6 +9,7 @@ import java.awt.Color
 import java.awt.Rectangle
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.util.concurrent.Semaphore
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
@@ -35,22 +37,23 @@ class PhotoProcessor {
         ImageIO.setUseCache(false)
     }
 
-    fun process(photo: ByteArray): ProcessedPhoto {
-        if (photo.size > MAX_BYTES) throw PhotoNotAcceptedException("Use a photo of 15 MB or less.")
-        val pixels = checkedPixels(photo)
+    fun process(file: Resource): ProcessedPhoto {
+        if (file.contentLength() > MAX_BYTES) throw PhotoNotAcceptedException("Use a photo of 15 MB or less.")
+        val pixels = file.inputStream.use(::checkedPixels)
+        val space = maxOf(pixels, file.contentLength().toInt())
 
-        openPixels.acquire(pixels)
+        openPixels.acquire(space)
         try {
-            val picture = open(photo)
+            val picture = open(file.contentAsByteArray)
             val largest = picture.narrowedTo(SIZES.last())
             val files = SIZES.associateWith { largest.narrowedTo(it).toJpeg(quality = 0.8f) }
             return ProcessedPhoto(largest.width, largest.height, files, picture.toJpeg(quality = 0.95f))
         } finally {
-            openPixels.release(pixels)
+            openPixels.release(space)
         }
     }
 
-    private fun checkedPixels(photo: ByteArray): Int = MemoryCacheImageInputStream(photo.inputStream()).use { input ->
+    private fun checkedPixels(photo: InputStream): Int = MemoryCacheImageInputStream(photo).use { input ->
         val reader = ImageIO.getImageReaders(input)
             .asSequence()
             .firstOrNull { it.formatName.lowercase() in FORMATS }
@@ -113,11 +116,11 @@ class PhotoProcessor {
         throw PhotoNotAcceptedException("This photo could not be opened. Try another one.", e)
     }
 
-    private companion object {
-        const val MAX_BYTES = 15 * 1024 * 1024
-        const val MAX_PIXELS = 40_000_000
-        const val MIN_SIDE = 640
+    companion object {
         val SIZES = listOf(480, 960, 1920)
-        val FORMATS = setOf("jpeg", "png")
+        private const val MAX_BYTES = 15 * 1024 * 1024
+        private const val MAX_PIXELS = 40_000_000
+        private const val MIN_SIDE = 640
+        private val FORMATS = setOf("jpeg", "png")
     }
 }

@@ -9,10 +9,19 @@ spring:
       enabled: true
   flyway:
     out-of-order: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 16MB
 
 server:
   compression:
     enabled: true
+  tomcat:
+    max-swallow-size: 32MB
 
 springdoc:
   api-docs:
@@ -23,5 +32,7 @@ springdoc:
 upatayo:
   billing:
     service-fee-basis-points: 320
+  photos:
+    delete-files-every: 10s
   storage:
     region: ap-southeast-1
