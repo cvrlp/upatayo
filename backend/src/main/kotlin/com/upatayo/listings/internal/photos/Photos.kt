@@ -5,6 +5,8 @@ import com.upatayo.listings.internal.db.tables.records.KeptPhotoRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING_PHOTO
 import com.upatayo.listings.internal.homes.ListingAction.CHANGE_DETAILS
 import com.upatayo.listings.internal.homes.Listings
+import com.upatayo.platform.PhotoProcessor
+import com.upatayo.platform.ProcessedPhoto
 import org.jooq.Condition
 import org.jooq.DSLContext
 import org.jooq.impl.DSL.case_
@@ -50,7 +52,7 @@ class Photos(
 ) {
 
     fun add(listingId: UUID, file: Resource): PhotoResponse {
-        val photo = processor.process(file)
+        val photo = processor.process(file, PhotoFiles.WIDTHS)
         val id = UUID.randomUUID()
         try {
             files.save(id, photo)

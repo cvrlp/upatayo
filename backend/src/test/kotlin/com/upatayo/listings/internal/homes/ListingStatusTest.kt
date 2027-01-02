@@ -2,6 +2,7 @@ package com.upatayo.listings.internal.homes
 
 import com.upatayo.listings.internal.homes.ListingAction.APPROVE
 import com.upatayo.listings.internal.homes.ListingAction.CHANGE_DETAILS
+import com.upatayo.listings.internal.homes.ListingAction.CHANGE_PROOF
 import com.upatayo.listings.internal.homes.ListingAction.CHANGE_TERMS
 import com.upatayo.listings.internal.homes.ListingAction.MARK_RENTED
 import com.upatayo.listings.internal.homes.ListingAction.PAUSE
@@ -24,7 +25,13 @@ import kotlin.test.assertEquals
 class ListingStatusTest {
 
     private val allowed = mapOf(
-        DRAFT to mapOf(SUBMIT to IN_REVIEW, CHANGE_DETAILS to DRAFT, CHANGE_TERMS to DRAFT, REMOVE to REMOVED),
+        DRAFT to mapOf(
+            SUBMIT to IN_REVIEW,
+            CHANGE_DETAILS to DRAFT,
+            CHANGE_TERMS to DRAFT,
+            CHANGE_PROOF to DRAFT,
+            REMOVE to REMOVED,
+        ),
         IN_REVIEW to mapOf(WITHDRAW to DRAFT, RETURN to DRAFT, APPROVE to PUBLISHED, REMOVE to REMOVED),
         PUBLISHED to mapOf(
             PAUSE to PAUSED,

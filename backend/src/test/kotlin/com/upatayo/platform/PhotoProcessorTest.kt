@@ -1,5 +1,6 @@
-package com.upatayo.listings.internal.photos
+package com.upatayo.platform
 
+import com.upatayo.platform.internal.orientationOf
 import net.coobird.thumbnailator.util.exif.Orientation
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -41,6 +42,15 @@ class PhotoProcessorTest {
         assertEquals(2000 to 3000, turned.width to turned.height)
         turned.assertColor(Color.RED, x = 1000, y = 750)
         turned.assertColor(Color.BLUE, x = 1000, y = 2250)
+    }
+
+    @Test
+    fun `a photo can be kept in full size only`() {
+        val photo = processor.process(ByteArrayResource(picture(3000, 2000, Color.RED).toFile("jpg")))
+
+        assertEquals(3000 to 2000, photo.width to photo.height)
+        assertEquals(emptyMap(), photo.files)
+        assertEquals(3000, photo.fullSize.toPicture().width)
     }
 
     @Test
@@ -203,5 +213,5 @@ class PhotoProcessorTest {
         assertTrue(near, "Expected $expected but found $actual")
     }
 
-    private fun process(photo: ByteArray) = processor.process(ByteArrayResource(photo))
+    private fun process(photo: ByteArray) = processor.process(ByteArrayResource(photo), widths = listOf(480, 960, 1920))
 }

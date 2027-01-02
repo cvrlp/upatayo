@@ -6,6 +6,8 @@ import com.upatayo.listings.internal.homes.ListingNotFoundException
 import com.upatayo.listings.internal.homes.Listings
 import com.upatayo.platform.FileStorage
 import com.upatayo.platform.StorageArea.FULL_SIZE_PHOTOS
+import com.upatayo.platform.picture
+import com.upatayo.platform.toFile
 import org.jooq.DSLContext
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows

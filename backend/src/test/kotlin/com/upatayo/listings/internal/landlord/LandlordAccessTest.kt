@@ -1,7 +1,7 @@
 package com.upatayo.listings.internal.landlord
 
 import com.upatayo.listings.internal.db.tables.references.LISTING
-import com.upatayo.listings.internal.photos.smallPhoto
+import com.upatayo.platform.smallPhoto
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
@@ -59,14 +59,17 @@ class LandlordAccessTest : LandlordTest() {
     }
 
     private fun forEachAddress(home: UUID, check: (HttpMethod, String) -> Unit) {
-        assertEquals(14, addresses.size)
+        assertEquals(16, addresses.size)
         val account = read(home).landlordAccountId
         val photo = open(home)["photos"][0].id()
         addresses.forEach { (method, address) ->
-            check(
-                method,
-                address.replace("{accountId}", "$account").replace("{id}", "$home").replace("{photoId}", "$photo"),
+            val known = mapOf(
+                "accountId" to account,
+                "id" to home,
+                "photoId" to photo,
+                "documentId" to UUID.randomUUID(),
             )
+            check(method, known.entries.fold(address) { text, (name, id) -> text.replace("{$name}", "$id") })
         }
     }
 
@@ -75,8 +78,8 @@ class LandlordAccessTest : LandlordTest() {
         address: String,
         person: MockHttpServletRequestDsl.() -> Unit = {},
     ): MockHttpServletResponse {
-        val sendsPhoto = method == HttpMethod.POST && address.endsWith("/photos")
-        val reply = if (sendsPhoto) {
+        val sendsFile = method == HttpMethod.POST && (address.endsWith("/photos") || address.endsWith("/proof"))
+        val reply = if (sendsFile) {
             mockMvc.multipart(address) {
                 file(MockMultipartFile("file", smallPhoto))
                 person()

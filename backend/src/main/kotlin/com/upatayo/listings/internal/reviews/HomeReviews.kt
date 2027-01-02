@@ -2,6 +2,7 @@ package com.upatayo.listings.internal.reviews
 
 import com.upatayo.audit.AuditLog
 import com.upatayo.identity.LandlordDirectory
+import com.upatayo.identity.LandlordVerification
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.APPROVED_VERSION
 import com.upatayo.listings.internal.db.tables.references.LISTING
@@ -46,6 +47,7 @@ class HomeReviews(
     private val photos: Photos,
     private val places: Places,
     private val landlords: LandlordDirectory,
+    private val verification: LandlordVerification,
     private val auditLog: AuditLog,
     private val json: JsonMapper,
 ) {
@@ -88,6 +90,7 @@ class HomeReviews(
             home = homes.open(id),
             revision = home.revision!!,
             landlordName = landlords.nameOf(home.landlordAccountId),
+            landlordVerification = verification.statusOf(home.landlordAccountId),
             submittedAt = home.submittedAt,
             lastApproved = lastApproved(id),
         )

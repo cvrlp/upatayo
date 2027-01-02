@@ -34,5 +34,8 @@ upatayo:
     service-fee-basis-points: 320
   photos:
     delete-files-every: 10s
+  documents:
+    keep-for: 90d
+    delete-files-every: 1m
   storage:
     region: ap-southeast-1

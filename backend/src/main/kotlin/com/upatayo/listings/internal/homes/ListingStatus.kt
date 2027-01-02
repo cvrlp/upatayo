@@ -21,6 +21,7 @@ enum class ListingAction(val from: Set<ListingStatus>, val to: ListingStatus? = 
     RESUME(from = setOf(PAUSED, RENTED), to = PUBLISHED),
     CHANGE_DETAILS(from = setOf(DRAFT, PUBLISHED, PAUSED, RENTED), to = DRAFT),
     CHANGE_TERMS(from = setOf(DRAFT, PUBLISHED, PAUSED, RENTED)),
+    CHANGE_PROOF(from = setOf(DRAFT)),
     REMOVE(from = setOf(DRAFT, IN_REVIEW, PUBLISHED, RENTED, PAUSED), to = REMOVED),
 }
 

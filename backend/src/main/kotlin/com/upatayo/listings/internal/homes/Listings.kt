@@ -1,5 +1,6 @@
 package com.upatayo.listings.internal.homes
 
+import com.upatayo.documents.Documents
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import org.jooq.DSLContext
@@ -20,7 +21,7 @@ class ListingNotFoundException : ErrorResponseException(HttpStatus.NOT_FOUND) {
 }
 
 @Service
-class Listings(private val db: DSLContext) {
+class Listings(private val db: DSLContext, private val documents: Documents) {
 
     fun startDraft(landlordAccountId: UUID): UUID = db.insertInto(LISTING)
         .set(LISTING.LANDLORD_ACCOUNT_ID, landlordAccountId)
@@ -31,6 +32,7 @@ class Listings(private val db: DSLContext) {
     fun change(id: UUID, action: ListingAction, adminNote: String? = null): ListingStatus {
         val listing = lock(id)
         val status = listing.statusAfter(action)
+        val wasWaiting = listing.status == ListingStatus.IN_REVIEW.name
 
         listing.status = status.name
         listing.adminNote = adminNote
@@ -39,6 +41,10 @@ class Listings(private val db: DSLContext) {
             listing.publishedAt = OffsetDateTime.now()
         }
         listing.update()
+        when {
+            status == ListingStatus.IN_REVIEW -> documents.hold(id)
+            wasWaiting -> documents.release(id)
+        }
         return status
     }
 

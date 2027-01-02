@@ -1,5 +1,6 @@
 package com.upatayo.listings.internal.landlord
 
+import com.upatayo.documents.DocumentResponse
 import com.upatayo.identity.CurrentUser
 import com.upatayo.listings.internal.homes.ListingAction
 import com.upatayo.listings.internal.homes.ListingStatus
@@ -41,6 +42,7 @@ data class LandlordHomeResponse(
     val terms: HomeTerms,
     val serviceFeeBasisPoints: Long,
     val photos: List<PhotoResponse>,
+    val proof: List<DocumentResponse>,
 )
 
 @RestController

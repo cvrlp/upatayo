@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.photos
 
 import com.upatayo.platform.FileStorage
+import com.upatayo.platform.ProcessedPhoto
 import com.upatayo.platform.StorageArea.FULL_SIZE_PHOTOS
 import com.upatayo.platform.StorageArea.PHOTOS
 import org.springframework.boot.context.properties.ConfigurationProperties
@@ -35,7 +36,7 @@ class PhotoFiles(private val storage: FileStorage, private val properties: Photo
     }
 
     fun deletePublic(id: UUID) {
-        PhotoProcessor.SIZES.forEach { storage.delete(PHOTOS, keyOf(id, it)) }
+        WIDTHS.forEach { storage.delete(PHOTOS, keyOf(id, it)) }
     }
 
     fun responseOf(id: UUID, width: Int, height: Int) =
@@ -44,4 +45,8 @@ class PhotoFiles(private val storage: FileStorage, private val properties: Photo
     private fun keyOf(id: UUID, size: Int) = "$id/$size.jpg"
 
     private fun urlOf(id: UUID, size: Int) = "${properties.publicUrl}/${keyOf(id, size)}"
+
+    companion object {
+        val WIDTHS = listOf(480, 960, 1920)
+    }
 }

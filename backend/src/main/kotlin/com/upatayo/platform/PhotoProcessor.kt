@@ -1,5 +1,7 @@
-package com.upatayo.listings.internal.photos
+package com.upatayo.platform
 
+import com.upatayo.platform.internal.orientationOf
+import com.upatayo.platform.internal.turnFor
 import net.coobird.thumbnailator.Thumbnails
 import org.springframework.core.io.Resource
 import org.springframework.http.HttpStatus
@@ -19,7 +21,7 @@ import javax.imageio.stream.MemoryCacheImageOutputStream
 
 class ProcessedPhoto(val width: Int, val height: Int, val files: Map<Int, ByteArray>, val fullSize: ByteArray)
 
-class PhotoNotAcceptedException(reason: String, cause: Throwable? = null) :
+open class PhotoNotAcceptedException(reason: String, cause: Throwable? = null) :
     ErrorResponseException(HttpStatus.BAD_REQUEST, cause) {
 
     init {
@@ -27,6 +29,8 @@ class PhotoNotAcceptedException(reason: String, cause: Throwable? = null) :
         setDetail(reason)
     }
 }
+
+class NotAPhotoException : PhotoNotAcceptedException("Use a JPEG or PNG photo.")
 
 @Component
 class PhotoProcessor {
@@ -37,7 +41,7 @@ class PhotoProcessor {
         ImageIO.setUseCache(false)
     }
 
-    fun process(file: Resource): ProcessedPhoto {
+    fun process(file: Resource, widths: List<Int> = emptyList()): ProcessedPhoto {
         if (file.contentLength() > MAX_BYTES) throw PhotoNotAcceptedException("Use a photo of 15 MB or less.")
         val pixels = file.inputStream.use(::checkedPixels)
         val space = maxOf(pixels, file.contentLength().toInt())
@@ -45,8 +49,8 @@ class PhotoProcessor {
         openPixels.acquire(space)
         try {
             val picture = open(file.contentAsByteArray)
-            val largest = picture.narrowedTo(SIZES.last())
-            val files = SIZES.associateWith { largest.narrowedTo(it).toJpeg(quality = 0.8f) }
+            val largest = picture.narrowedTo(widths.maxOrNull() ?: picture.width)
+            val files = widths.associateWith { largest.narrowedTo(it).toJpeg(quality = 0.8f) }
             return ProcessedPhoto(largest.width, largest.height, files, picture.toJpeg(quality = 0.95f))
         } finally {
             openPixels.release(space)
@@ -57,7 +61,7 @@ class PhotoProcessor {
         val reader = ImageIO.getImageReaders(input)
             .asSequence()
             .firstOrNull { it.formatName.lowercase() in FORMATS }
-            ?: throw PhotoNotAcceptedException("Use a JPEG or PNG photo.")
+            ?: throw NotAPhotoException()
         reader.input = input
         val (width, height) = try {
             orBroken { reader.getWidth(0) to reader.getHeight(0) }
@@ -116,11 +120,10 @@ class PhotoProcessor {
         throw PhotoNotAcceptedException("This photo could not be opened. Try another one.", e)
     }
 
-    companion object {
-        val SIZES = listOf(480, 960, 1920)
-        private const val MAX_BYTES = 15 * 1024 * 1024
-        private const val MAX_PIXELS = 40_000_000
-        private const val MIN_SIDE = 640
-        private val FORMATS = setOf("jpeg", "png")
+    private companion object {
+        const val MAX_BYTES = 15 * 1024 * 1024
+        const val MAX_PIXELS = 40_000_000
+        const val MIN_SIDE = 640
+        val FORMATS = setOf("jpeg", "png")
     }
 }

@@ -1,7 +1,7 @@
 package com.upatayo.listings.internal.landlord
 
 import com.upatayo.listings.internal.addHome
-import com.upatayo.listings.internal.photos.smallPhoto
+import com.upatayo.platform.smallPhoto
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET

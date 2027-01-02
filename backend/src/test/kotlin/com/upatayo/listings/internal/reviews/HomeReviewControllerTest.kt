@@ -6,20 +6,15 @@ import com.upatayo.listings.internal.db.tables.references.KEPT_PHOTO
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import com.upatayo.listings.internal.landlord.LandlordTest
 import com.upatayo.listings.internal.photos.PhotoCleanup
-import com.upatayo.listings.internal.photos.smallPhoto
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
+import com.upatayo.platform.smallPhoto
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
-import org.springframework.http.HttpMethod
 import org.springframework.http.HttpMethod.DELETE
 import org.springframework.http.HttpMethod.GET
 import org.springframework.http.HttpMethod.POST
 import org.springframework.http.HttpMethod.PUT
-import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpServletResponse
-import org.springframework.test.web.servlet.request
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
 import software.amazon.awssdk.services.s3.S3Client
 import tools.jackson.databind.JsonNode
@@ -43,16 +38,6 @@ class HomeReviewControllerTest : LandlordTest() {
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     private lateinit var mappings: RequestMappingHandlerMapping
-
-    @BeforeEach
-    fun addAdmins() {
-        listOf(MIA, LEO).forEach { staff.addPerson(it, "$it@upatayo.test") }
-    }
-
-    @AfterEach
-    fun forgetKeptPhotos() {
-        db.deleteFrom(KEPT_PHOTO).execute()
-    }
 
     @Test
     fun `waiting homes are listed from the oldest to the newest`() {
@@ -112,6 +97,7 @@ class HomeReviewControllerTest : LandlordTest() {
         assertEquals(1, opened["revision"].asInt())
         assertEquals("Cruz Rentals", opened["landlordName"].asString())
         assertEquals(read(home).submittedAt!!.toInstant(), opened.sentAt())
+        assertEquals("NOT_SENT", opened["landlordVerification"].asString())
         assertTrue(opened["lastApproved"].isNull)
         assertEquals(404, asAdmin(GET, "$ADMIN_HOMES/${UUID.randomUUID()}").status)
     }
@@ -162,7 +148,7 @@ class HomeReviewControllerTest : LandlordTest() {
         }
 
         assertEquals("IN_REVIEW", statusOf(home))
-        assertEquals(emptyList(), entriesOf(home))
+        assertEquals(emptyList(), entriesOf("HOME", home))
         assertEquals(200, approve(home, revision = 2).status)
     }
 
@@ -195,7 +181,7 @@ class HomeReviewControllerTest : LandlordTest() {
         assertEquals(409, giveBack(home).status)
 
         assertEquals("PUBLISHED", statusOf(home))
-        assertEquals(emptyList(), entriesOf(home))
+        assertEquals(emptyList(), entriesOf("HOME", home))
     }
 
     @Test
@@ -208,7 +194,7 @@ class HomeReviewControllerTest : LandlordTest() {
                 .map { it.join().status }
 
             assertEquals(listOf(200, 409), replies.sorted())
-            assertEquals(1, entriesOf(home).size)
+            assertEquals(1, entriesOf("HOME", home).size)
         }
     }
 
@@ -318,7 +304,7 @@ class HomeReviewControllerTest : LandlordTest() {
                 Triple(idOf(LEO), "HOME_APPROVED", """{"revision": "1"}"""),
                 Triple(idOf(MIA), "HOME_REMOVED", """{"reason": "These photos are copied.", "revision": "1"}"""),
             ),
-            entriesOf(home),
+            entriesOf("HOME", home),
         )
     }
 
@@ -345,9 +331,12 @@ class HomeReviewControllerTest : LandlordTest() {
         val addresses = mappings.handlerMethods.keys.flatMap { mapping ->
             mapping.patternValues
                 .filter { it.startsWith("/api/v1/admin/home") }
-                .map { mapping.methodsCondition.methods.single().asHttpMethod() to it.replace("{id}", "$home") }
+                .map {
+                    mapping.methodsCondition.methods.single().asHttpMethod() to
+                        it.replace("{id}", "$home").replace("{documentId}", "$home")
+                }
         }
-        assertEquals(5, addresses.size)
+        assertEquals(6, addresses.size)
 
         addresses.forEach { (method, address) ->
             val decision = mapOf("revision" to 1, "reason" to REASON)
@@ -381,31 +370,6 @@ class HomeReviewControllerTest : LandlordTest() {
         return send(PUT, "$HOMES/$home/details", details.put("title", title))
     }
 
-    private fun asAdmin(
-        method: HttpMethod,
-        address: String,
-        body: Any? = null,
-        admin: String = MIA,
-    ): MockHttpServletResponse = mockMvc.request(method, address) {
-        signedInAsStaff(admin)
-        body?.let {
-            contentType = MediaType.APPLICATION_JSON
-            content = json.writeValueAsString(it)
-        }
-    }.andReturn().response
-
-    private fun idOf(admin: String) = asAdmin(GET, "/api/v1/admin/me", admin = admin).body().id()
-
-    private fun entriesOf(home: UUID) = db.fetch(
-        """
-        select staff_id, action, details::text
-        from audit.entry
-        where subject_type = 'HOME' and subject_id = ?
-        order by id
-        """,
-        home,
-    ).map { Triple(it[0], it[1], it[2]) }
-
     private fun filesOf(photo: UUID) = listOf("test-photos", "test-full-size-photos").flatMap { bucket ->
         s3.listObjectsV2 { it.bucket(bucket).prefix("$photo") }.contents().map { it.key() }
     }
@@ -416,8 +380,6 @@ class HomeReviewControllerTest : LandlordTest() {
 
     private companion object {
         const val ADMIN_HOMES = "/api/v1/admin/homes"
-        const val MIA = "mia-checks-homes"
-        const val LEO = "leo-checks-homes"
         const val REASON = "Please add a photo of the kitchen."
     }
 }

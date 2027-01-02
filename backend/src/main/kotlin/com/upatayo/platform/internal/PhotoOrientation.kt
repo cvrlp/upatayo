@@ -1,4 +1,4 @@
-package com.upatayo.listings.internal.photos
+package com.upatayo.platform.internal
 
 import net.coobird.thumbnailator.util.exif.ExifUtils
 import net.coobird.thumbnailator.util.exif.Orientation

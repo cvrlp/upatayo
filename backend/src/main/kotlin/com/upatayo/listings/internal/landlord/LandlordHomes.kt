@@ -1,6 +1,7 @@
 package com.upatayo.listings.internal.landlord
 
 import com.upatayo.billing.RentFees
+import com.upatayo.documents.Documents
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import com.upatayo.listings.internal.db.tables.references.PLACE
@@ -32,6 +33,7 @@ class LandlordHomes(
     private val listings: Listings,
     private val places: Places,
     private val photos: Photos,
+    private val documents: Documents,
     private val fees: RentFees,
     private val validator: Validator,
 ) {
@@ -78,6 +80,7 @@ class LandlordHomes(
             terms = home.terms(),
             serviceFeeBasisPoints = fees.serviceFeeBasisPoints,
             photos = photos.of(listOf(id))[id].orEmpty(),
+            proof = documents.of(id),
         )
     }
 
@@ -134,6 +137,7 @@ class LandlordHomes(
     fun remove(id: UUID) {
         listings.change(id, ListingAction.REMOVE)
         photos.deleteAll(id)
+        documents.deleteAll(id)
     }
 
     private fun checkFinished(missing: Map<String, String>) {

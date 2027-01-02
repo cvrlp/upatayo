@@ -1,46 +1,31 @@
 package com.upatayo.listings.internal.landlord
 
-import com.upatayo.ApiTest
+import com.upatayo.JsonApiTest
 import com.upatayo.listings.internal.addHome
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.DELETED_PHOTO
+import com.upatayo.listings.internal.db.tables.references.KEPT_PHOTO
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import com.upatayo.listings.internal.db.tables.references.LISTING_PHOTO
-import org.jooq.DSLContext
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpMethod
-import org.springframework.http.MediaType
-import org.springframework.mock.web.MockHttpServletResponse
-import org.springframework.mock.web.MockMultipartFile
-import org.springframework.test.web.servlet.multipart
-import org.springframework.test.web.servlet.request
 import tools.jackson.databind.JsonNode
-import tools.jackson.databind.json.JsonMapper
 import java.util.UUID
 
-abstract class LandlordTest : ApiTest() {
-
-    @Autowired
-    protected lateinit var db: DSLContext
-
-    @Autowired
-    protected lateinit var json: JsonMapper
+abstract class LandlordTest : JsonApiTest() {
 
     @BeforeEach
     fun startWithoutHomes() {
         db.deleteFrom(DELETED_PHOTO).execute()
         db.deleteFrom(LISTING_PHOTO).execute()
         db.deleteFrom(LISTING).execute()
-        listOf(ANA, BEN).forEach { customers.addPerson(it, "$it@upatayo.test") }
     }
 
-    protected fun newAccount(person: String = ANA): UUID = send(
-        HttpMethod.POST,
-        "/api/v1/landlord-accounts",
-        mapOf("name" to "Cruz Rentals", "kind" to "INDIVIDUAL"),
-        person,
-    ).body().id()
+    @AfterEach
+    fun forgetKeptPhotos() {
+        db.deleteFrom(KEPT_PHOTO).execute()
+    }
 
     protected fun newDraft(): UUID =
         send(HttpMethod.POST, "/api/v1/landlord-accounts/${newAccount()}/homes").body().id()
@@ -63,26 +48,8 @@ abstract class LandlordTest : ApiTest() {
             .fetchSingle { it.id!! }
     }
 
-    protected fun upload(home: UUID, file: ByteArray, person: String? = ANA): MockHttpServletResponse = mockMvc
-        .multipart("$HOMES/$home/photos") {
-            file(MockMultipartFile("file", "photo.jpg", "image/jpeg", file))
-            person?.let { signedInAs(it) }
-        }
-        .andReturn()
-        .response
-
-    protected fun send(
-        method: HttpMethod,
-        address: String,
-        body: Any? = null,
-        person: String? = ANA,
-    ): MockHttpServletResponse = mockMvc.request(method, address) {
-        person?.let { signedInAs(it) }
-        body?.let {
-            contentType = MediaType.APPLICATION_JSON
-            content = json.writeValueAsString(it)
-        }
-    }.andReturn().response
+    protected fun upload(home: UUID, file: ByteArray, person: String? = ANA) =
+        sendFile("$HOMES/$home/photos", file, person)
 
     protected fun act(home: UUID, action: String) = send(HttpMethod.POST, "$HOMES/$home/$action")
 
@@ -94,16 +61,7 @@ abstract class LandlordTest : ApiTest() {
 
     protected fun isPublic(home: UUID) = send(HttpMethod.GET, "/api/v1/homes/$home", person = null).status == 200
 
-    protected fun MockHttpServletResponse.body(): JsonNode = json.readTree(contentAsByteArray)
-
-    protected fun MockHttpServletResponse.errors(): Map<String, String> =
-        body()["errors"].properties().associate { it.key to it.value.asString() }
-
-    protected fun JsonNode.id(): UUID = UUID.fromString(this["id"].asString())
-
     protected companion object {
         const val HOMES = "/api/v1/landlord-homes"
-        const val ANA = "ana-rents-out"
-        const val BEN = "ben-rents-out"
     }
 }

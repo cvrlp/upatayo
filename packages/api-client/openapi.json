@@ -102,6 +102,48 @@
         "tags" : [ "home-review-controller" ]
       }
     },
+    "/api/v1/admin/homes/{id}/proof/{documentId}" : {
+      "get" : {
+        "operationId" : "openHomeProof",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "home-review-controller" ]
+      }
+    },
     "/api/v1/admin/homes/{id}/remove" : {
       "post" : {
         "operationId" : "removeHomeAsAdmin",
@@ -174,6 +216,176 @@
           }
         },
         "tags" : [ "home-review-controller" ]
+      }
+    },
+    "/api/v1/admin/landlord-reviews" : {
+      "get" : {
+        "operationId" : "getLandlordReviews",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "after",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LandlordReviewPageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-review-controller" ]
+      }
+    },
+    "/api/v1/admin/landlords/{id}" : {
+      "get" : {
+        "operationId" : "getLandlordForAdmin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLandlordResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-review-controller" ]
+      }
+    },
+    "/api/v1/admin/landlords/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveLandlord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveLandlordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLandlordResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-review-controller" ]
+      }
+    },
+    "/api/v1/admin/landlords/{id}/documents/{documentId}" : {
+      "get" : {
+        "operationId" : "openIdentityDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              },
+              "image/jpeg" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-review-controller" ]
+      }
+    },
+    "/api/v1/admin/landlords/{id}/return" : {
+      "post" : {
+        "operationId" : "returnLandlord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnLandlordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminLandlordResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "landlord-review-controller" ]
       }
     },
     "/api/v1/admin/me" : {
@@ -687,6 +899,131 @@
         "tags" : [ "landlord-account-controller" ]
       }
     },
+    "/api/v1/landlord-accounts/{id}/verification" : {
+      "get" : {
+        "operationId" : "getVerification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "verification-controller" ]
+      }
+    },
+    "/api/v1/landlord-accounts/{id}/verification/documents" : {
+      "post" : {
+        "operationId" : "addIdentityDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "verification-controller" ]
+      }
+    },
+    "/api/v1/landlord-accounts/{id}/verification/documents/{documentId}" : {
+      "delete" : {
+        "operationId" : "deleteIdentityDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "verification-controller" ]
+      }
+    },
+    "/api/v1/landlord-accounts/{id}/verification/submit" : {
+      "post" : {
+        "operationId" : "submitVerification",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerificationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "verification-controller" ]
+      }
+    },
     "/api/v1/landlord-homes/{id}" : {
       "delete" : {
         "operationId" : "removeHome",
@@ -922,6 +1259,77 @@
           }
         },
         "tags" : [ "landlord-photo-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/proof" : {
+      "post" : {
+        "operationId" : "addHomeProof",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DocumentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "landlord-proof-controller" ]
+      }
+    },
+    "/api/v1/landlord-homes/{id}/proof/{documentId}" : {
+      "delete" : {
+        "operationId" : "deleteHomeProof",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "landlord-proof-controller" ]
       }
     },
     "/api/v1/landlord-homes/{id}/resume" : {
@@ -1261,6 +1669,10 @@
           "landlordName" : {
             "type" : "string"
           },
+          "landlordVerification" : {
+            "type" : "string",
+            "enum" : [ "NOT_SENT", "WAITING", "VERIFIED", "RETURNED" ]
+          },
           "lastApproved" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/ApprovedVersion"
@@ -1277,7 +1689,37 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "home", "landlordName", "revision" ]
+        "required" : [ "home", "landlordName", "landlordVerification", "revision" ]
+      },
+      "AdminLandlordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "INDIVIDUAL", "PROPERTY_MANAGER" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "ownerEmails" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "verification" : {
+            "$ref" : "#/components/schemas/VerificationResponse"
+          }
+        },
+        "required" : [ "createdAt", "id", "kind", "name", "ownerEmails", "verification" ]
       },
       "AdminMeResponse" : {
         "type" : "object",
@@ -1293,6 +1735,16 @@
         "required" : [ "email", "id" ]
       },
       "ApproveHomeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "revision" ]
+      },
+      "ApproveLandlordRequest" : {
         "type" : "object",
         "properties" : {
           "revision" : {
@@ -1340,6 +1792,24 @@
           }
         },
         "required" : [ "kind", "name" ]
+      },
+      "DocumentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "addedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "PHOTO", "PDF" ]
+          }
+        },
+        "required" : [ "addedAt", "id", "type" ]
       },
       "HomeCard" : {
         "type" : "object",
@@ -1822,6 +2292,12 @@
               "$ref" : "#/components/schemas/PhotoResponse"
             }
           },
+          "proof" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentResponse"
+            }
+          },
           "serviceFeeBasisPoints" : {
             "type" : "integer",
             "format" : "int64"
@@ -1834,7 +2310,7 @@
             "$ref" : "#/components/schemas/HomeTerms"
           }
         },
-        "required" : [ "details", "id", "landlordAccountId", "photos", "serviceFeeBasisPoints", "status", "terms" ]
+        "required" : [ "details", "id", "landlordAccountId", "photos", "proof", "serviceFeeBasisPoints", "status", "terms" ]
       },
       "LandlordMembership" : {
         "type" : "object",
@@ -1856,6 +2332,47 @@
           }
         },
         "required" : [ "accountId", "kind", "name", "role" ]
+      },
+      "LandlordReviewCard" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "INDIVIDUAL", "PROPERTY_MANAGER" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "id", "kind", "name", "sentAt" ]
+      },
+      "LandlordReviewPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "landlords" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LandlordReviewCard"
+            }
+          },
+          "next" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "landlords", "total" ]
       },
       "MapArea" : {
         "type" : "object",
@@ -2045,6 +2562,22 @@
         },
         "required" : [ "reason", "revision" ]
       },
+      "ReturnLandlordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 10,
+            "pattern" : "^[^\\x00-\\x08\\x0B-\\x1F\\x7F]*$"
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "reason", "revision" ]
+      },
       "SavedHome" : {
         "type" : "object",
         "properties" : {
@@ -2070,6 +2603,33 @@
           }
         },
         "required" : [ "status" ]
+      },
+      "VerificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "documents" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentResponse"
+            }
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "revision" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sentAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NOT_SENT", "WAITING", "VERIFIED", "RETURNED" ]
+          }
+        },
+        "required" : [ "documents", "revision", "status" ]
       }
     },
     "securitySchemes" : {

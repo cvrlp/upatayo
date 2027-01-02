@@ -1,4 +1,4 @@
-package com.upatayo.listings.internal.photos
+package com.upatayo.platform
 
 import java.awt.Color
 import java.awt.color.ColorSpace

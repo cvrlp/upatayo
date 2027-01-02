@@ -1,15 +1,22 @@
 package com.upatayo.listings.internal.reviews
 
+import com.upatayo.documents.Documents
 import com.upatayo.identity.CurrentUser
+import com.upatayo.identity.VerificationStatus
 import com.upatayo.listings.internal.landlord.HomeDetails
 import com.upatayo.listings.internal.landlord.LandlordHomeResponse
 import com.upatayo.listings.internal.photos.PhotoResponse
 import com.upatayo.listings.internal.places.PlaceResponse
+import com.upatayo.platform.HIDDEN_CHARACTERS
+import com.upatayo.platform.REASON_LENGTH
 import com.upatayo.platform.SEVERAL_LINES
 import com.upatayo.platform.cleaned
 import jakarta.validation.Valid
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
+import org.springframework.core.io.Resource
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -41,6 +48,7 @@ data class AdminHomeResponse(
     val home: LandlordHomeResponse,
     val revision: Int,
     val landlordName: String,
+    val landlordVerification: VerificationStatus,
     val submittedAt: OffsetDateTime?,
     val lastApproved: ApprovedVersion?,
 )
@@ -61,17 +69,24 @@ class RemoveHomeRequest(reason: String) {
     val reason: String = reason.cleaned()
 }
 
-private const val REASON_LENGTH = "Write 10 to 1,000 characters."
-private const val HIDDEN_CHARACTERS = "Remove hidden characters."
-
 @RestController
-class HomeReviewController(private val reviews: HomeReviews) {
+class HomeReviewController(private val reviews: HomeReviews, private val documents: Documents) {
 
     @GetMapping("/api/v1/admin/home-reviews")
     fun getHomeReviews(@RequestParam after: UUID?): HomeReviewPageResponse = reviews.waiting(after)
 
     @GetMapping("/api/v1/admin/homes/{id}")
     fun getHomeForAdmin(@PathVariable id: UUID): AdminHomeResponse = reviews.open(id)
+
+    @GetMapping(
+        "/api/v1/admin/homes/{id}/proof/{documentId}",
+        produces = [MediaType.IMAGE_JPEG_VALUE, MediaType.APPLICATION_PDF_VALUE],
+    )
+    fun openHomeProof(
+        admin: CurrentUser,
+        @PathVariable id: UUID,
+        @PathVariable documentId: UUID,
+    ): ResponseEntity<Resource> = documents.open(documentId, ownerId = id, adminId = admin.id).toReply()
 
     @PostMapping("/api/v1/admin/homes/{id}/approve")
     fun approveHome(

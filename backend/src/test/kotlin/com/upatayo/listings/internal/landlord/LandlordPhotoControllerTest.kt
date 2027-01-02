@@ -5,9 +5,9 @@ import com.upatayo.listings.internal.db.tables.references.LISTING_PHOTO
 import com.upatayo.listings.internal.photos.PhotoCleanup
 import com.upatayo.listings.internal.photos.PhotoFiles
 import com.upatayo.listings.internal.photos.PhotoProperties
-import com.upatayo.listings.internal.photos.smallPhoto
 import com.upatayo.platform.FileStorage
 import com.upatayo.platform.StorageArea
+import com.upatayo.platform.smallPhoto
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired

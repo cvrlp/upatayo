@@ -86,12 +86,13 @@ jooq {
 }
 
 tasks.generateJooqClasses {
-    schemas = listOf("identity", "listings", "audit")
+    schemas = listOf("identity", "listings", "audit", "documents")
     basePackageName = "com.upatayo"
     schemaToPackageMapping = mapOf(
         "identity" to "identity.internal.db",
         "listings" to "listings.internal.db",
         "audit" to "audit.internal.db",
+        "documents" to "documents.internal.db",
     )
     usingJavaConfig {
         name = "org.jooq.codegen.KotlinGenerator"
