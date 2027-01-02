@@ -15,8 +15,10 @@ export const api = cache(() =>
   }),
 );
 
+export const me = cache(() => api().getMe());
+
 export const currentPerson = cache(async (): Promise<PersonState> => {
   await connection();
   const token = await auth().getAccessToken();
-  return token ? loadPerson(api().getMe) : { state: "signed-out" };
+  return token ? loadPerson(me) : { state: "signed-out" };
 });

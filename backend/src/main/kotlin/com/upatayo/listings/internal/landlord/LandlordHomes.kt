@@ -13,6 +13,7 @@ import com.upatayo.listings.internal.homes.moveTo
 import com.upatayo.listings.internal.homes.positionOf
 import com.upatayo.listings.internal.photos.Photos
 import com.upatayo.listings.internal.places.Places
+import com.upatayo.listings.internal.places.toResponse
 import com.upatayo.platform.InvalidFieldsException
 import jakarta.validation.Validator
 import org.jooq.DSLContext
@@ -33,7 +34,9 @@ class LandlordHomes(
 ) {
 
     fun of(accountId: UUID, after: UUID?): LandlordHomePageResponse {
-        val found = selectHomes()
+        val found = db.select(LISTING, PLACE.LABEL)
+            .from(LISTING)
+            .leftJoin(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
             .where(LISTING.LANDLORD_ACCOUNT_ID.eq(accountId))
             .and(LISTING.STATUS.ne(ListingStatus.REMOVED.name))
             .and(after?.let(LISTING.ID::lt) ?: noCondition())
@@ -59,17 +62,18 @@ class LandlordHomes(
     }
 
     fun open(id: UUID): LandlordHomeResponse {
-        val (home, spot) = selectHomes().where(LISTING.ID.eq(id)).fetchOne() ?: throw ListingNotFoundException()
+        val home = db.fetchOne(LISTING, LISTING.ID.eq(id)) ?: throw ListingNotFoundException()
 
         return LandlordHomeResponse(
             id = id,
             landlordAccountId = home.landlordAccountId,
             status = ListingStatus.valueOf(home.status!!),
             returnReason = home.adminNote,
-            spot = spot,
+            city = home.barangayCode?.let(places::cityOf)?.toResponse(),
+            barangay = home.barangayCode?.let(places::withCode)?.toResponse(),
             details = home.details(),
             terms = home.terms(),
-            monthlyTotalCentavos = home.rentCentavos?.let { fees.priceOf(it).monthlyTotalCentavos },
+            serviceFeeBasisPoints = fees.serviceFeeBasisPoints,
             photos = photos.of(listOf(id))[id].orEmpty(),
         )
     }
@@ -135,10 +139,6 @@ class LandlordHomes(
 
     private fun missingIn(part: Any): Map<String, String> = validator.validate(part, Finished::class.java)
         .associate { it.propertyPath.toString() to it.message }
-
-    private fun selectHomes() = db.select(LISTING, PLACE.LABEL)
-        .from(LISTING)
-        .leftJoin(PLACE).on(PLACE.CODE.eq(LISTING.BARANGAY_CODE))
 
     private fun ListingRecord.details() = HomeDetails(
         title = title,

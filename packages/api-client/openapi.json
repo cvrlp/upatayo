@@ -1513,6 +1513,20 @@
       "LandlordHomeResponse" : {
         "type" : "object",
         "properties" : {
+          "barangay" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlaceResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "city" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PlaceResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "details" : {
             "$ref" : "#/components/schemas/HomeDetails"
           },
@@ -1524,10 +1538,6 @@
             "type" : "string",
             "format" : "uuid"
           },
-          "monthlyTotalCentavos" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int64"
-          },
           "photos" : {
             "type" : "array",
             "items" : {
@@ -1537,8 +1547,9 @@
           "returnReason" : {
             "type" : [ "string", "null" ]
           },
-          "spot" : {
-            "type" : [ "string", "null" ]
+          "serviceFeeBasisPoints" : {
+            "type" : "integer",
+            "format" : "int64"
           },
           "status" : {
             "type" : "string",
@@ -1548,7 +1559,7 @@
             "$ref" : "#/components/schemas/HomeTerms"
           }
         },
-        "required" : [ "details", "id", "landlordAccountId", "photos", "status", "terms" ]
+        "required" : [ "details", "id", "landlordAccountId", "photos", "serviceFeeBasisPoints", "status", "terms" ]
       },
       "LandlordMembership" : {
         "type" : "object",

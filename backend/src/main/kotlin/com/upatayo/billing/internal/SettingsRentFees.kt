@@ -18,11 +18,13 @@ data class BillingProperties(val serviceFeeBasisPoints: Long) {
 
 @Service
 @EnableConfigurationProperties(BillingProperties::class)
-class SettingsRentFees(private val properties: BillingProperties) : RentFees {
+class SettingsRentFees(properties: BillingProperties) : RentFees {
+
+    override val serviceFeeBasisPoints = properties.serviceFeeBasisPoints
 
     override fun priceOf(rentCentavos: Long): RentPrice {
         require(rentCentavos >= 0) { "Rent cannot be negative." }
-        val fee = addExact(multiplyExact(rentCentavos, properties.serviceFeeBasisPoints), WHOLE / 2) / WHOLE
+        val fee = addExact(multiplyExact(rentCentavos, serviceFeeBasisPoints), WHOLE / 2) / WHOLE
         return RentPrice(rentCentavos, fee, addExact(rentCentavos, fee))
     }
 
@@ -30,7 +32,7 @@ class SettingsRentFees(private val properties: BillingProperties) : RentFees {
         require(monthlyTotalCentavos >= 0) { "A budget cannot be negative." }
         val roundedDown = WHOLE / 2 - 1
         return addExact(multiplyExact(monthlyTotalCentavos, WHOLE), roundedDown) /
-            (WHOLE + properties.serviceFeeBasisPoints)
+            (WHOLE + serviceFeeBasisPoints)
     }
 }
 

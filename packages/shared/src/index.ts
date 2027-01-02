@@ -8,11 +8,12 @@ export {
 export {
   bedroomsLabel,
   factsOf,
+  furnishingLabels,
   type HomeFacts,
   homeSummary,
   homesLabel,
 } from "./homes";
-export { peso } from "./money";
+export { peso, withServiceFee } from "./money";
 export { beforeMovingIn, moveInLabel } from "./moving";
 export {
   everywhere,

@@ -5,6 +5,7 @@ import com.upatayo.listings.internal.homes.ListingAction
 import com.upatayo.listings.internal.homes.ListingStatus
 import com.upatayo.listings.internal.homes.Listings
 import com.upatayo.listings.internal.photos.PhotoResponse
+import com.upatayo.listings.internal.places.PlaceResponse
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -34,10 +35,11 @@ data class LandlordHomeResponse(
     val landlordAccountId: UUID,
     val status: ListingStatus,
     val returnReason: String?,
-    val spot: String?,
+    val city: PlaceResponse?,
+    val barangay: PlaceResponse?,
     val details: HomeDetails,
     val terms: HomeTerms,
-    val monthlyTotalCentavos: Long?,
+    val serviceFeeBasisPoints: Long,
     val photos: List<PhotoResponse>,
 )
 

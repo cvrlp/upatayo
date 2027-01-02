@@ -4,6 +4,8 @@ data class RentPrice(val rentCentavos: Long, val serviceFeeCentavos: Long, val m
 
 interface RentFees {
 
+    val serviceFeeBasisPoints: Long
+
     fun priceOf(rentCentavos: Long): RentPrice
 
     fun highestRentWithin(monthlyTotalCentavos: Long): Long

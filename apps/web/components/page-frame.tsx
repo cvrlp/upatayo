@@ -32,18 +32,24 @@ export function PageFrame({
   return (
     <div className={frame}>
       <SiteHeader search={search} hiddenOnPhones={layout === "photos"}>
-        <div
-          className={`flex items-center gap-1 ${hasPhoneBar ? "max-md:hidden" : ""}`}
-        >
+        <div className="flex items-center gap-1">
+          <a
+            className={`inline-flex min-h-12 items-center rounded-full px-5 font-semibold whitespace-nowrap hover:bg-soft ${hasPhoneBar ? "max-md:-mr-5 md:max-lg:hidden" : "max-lg:hidden"}`}
+            href="/landlord"
+          >
+            List your home
+          </a>
           <Link
             className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold hover:bg-soft max-md:hidden"
             href="/saved"
           >
             Saved
           </Link>
-          <Suspense fallback={<div className="h-12 w-25" />}>
-            <AccountLink />
-          </Suspense>
+          <div className={hasPhoneBar ? "max-md:hidden" : ""}>
+            <Suspense fallback={<div className="h-12 w-25" />}>
+              <AccountLink />
+            </Suspense>
+          </div>
         </div>
       </SiteHeader>
       <main className={main}>{children}</main>

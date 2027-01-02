@@ -29,6 +29,6 @@ class PlaceController(private val places: Places) {
 
     @GetMapping("/api/v1/places/{code}/barangays")
     fun getBarangays(@PathVariable code: String): List<PlaceResponse> = places.barangaysOf(code).map { it.toResponse() }
-
-    private fun Place.toResponse() = PlaceResponse(code, level, name, label, latitude, longitude)
 }
+
+fun Place.toResponse() = PlaceResponse(code, level, name, label, latitude, longitude)

@@ -192,6 +192,14 @@ test("a private page asks a visitor to sign in and come back", async () => {
   );
 });
 
+test("a form sent from a private page is not thrown away", async () => {
+  const response = await auth.beforePage(
+    new NextRequest("https://upatayo.test/account", { method: "POST" }),
+  );
+
+  expect(response.headers.get("location")).toBeNull();
+});
+
 test("a page with a similar address stays public", async () => {
   const response = await openPage("/accounting");
 

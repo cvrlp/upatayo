@@ -32,7 +32,7 @@ export function homeSummary(home: HomeFacts): string {
   return facts.filter((fact) => fact !== null).join(", ");
 }
 
-const furnishingLabels = {
+export const furnishingLabels = {
   UNFURNISHED: "Not furnished",
   SEMI_FURNISHED: "Partly furnished",
   FURNISHED: "Furnished",

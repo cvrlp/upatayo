@@ -3,3 +3,6 @@ export const panel =
 
 export const field =
   "h-13 w-full flex-none rounded-2xl border border-[#8a8a8a] bg-white px-4.5 font-normal";
+
+export const option =
+  "cursor-pointer rounded-[1.125rem] px-4 py-2.5 outline-none data-highlighted:bg-soft data-selected:bg-accent-soft";

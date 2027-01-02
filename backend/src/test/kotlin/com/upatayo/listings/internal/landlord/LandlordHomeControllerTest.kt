@@ -79,8 +79,23 @@ class LandlordHomeControllerTest : LandlordTest() {
 
         assertEquals(json.valueToTree<JsonNode>(details), reply["details"])
         assertEquals(json.valueToTree<JsonNode>(terms), open(home)["terms"])
-        assertEquals("Poblacion, Makati", reply["spot"].asString())
-        assertEquals(1_548_000, open(home)["monthlyTotalCentavos"].asLong())
+        assertEquals("Poblacion, Makati", reply["barangay"]["label"].asString())
+        assertEquals(320, reply["serviceFeeBasisPoints"].asInt())
+    }
+
+    @Test
+    fun `the city of the chosen barangay is known`() {
+        val home = newDraft()
+        assertTrue(open(home)["city"].isNull)
+
+        mapOf(
+            "1380300020" to ("1380300000" to "Makati, Metro Manila"),
+            "1380606001" to ("1380606000" to "Sampaloc, Manila"),
+        ).forEach { (barangay, city) ->
+            val reply = saveDetails(home, mapOf("barangayCode" to barangay)).body()
+            assertEquals(city, reply["city"]["code"].asString() to reply["city"]["label"].asString())
+            assertEquals(barangay, reply["barangay"]["code"].asString())
+        }
     }
 
     @Test

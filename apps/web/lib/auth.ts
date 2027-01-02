@@ -11,7 +11,7 @@ export function auth() {
     appUrl: setting("APP_URL"),
     cookiePrefix: "up_web",
     cookieSecret: setting("COOKIE_SECRET"),
-    privatePaths: ["/account"],
+    privatePaths: ["/account", "/landlord"],
   });
   return shared;
 }

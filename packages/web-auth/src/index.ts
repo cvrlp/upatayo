@@ -102,9 +102,13 @@ export function createAuth(
     }
   }
 
-  function isPrivate({ nextUrl }: NextRequest) {
-    return config.privatePaths?.some((path) =>
-      `${nextUrl.pathname}/`.startsWith(`${path}/`),
+  function isPrivate({ method, nextUrl }: NextRequest) {
+    const isPage = method === "GET" || method === "HEAD";
+    return (
+      isPage &&
+      config.privatePaths?.some((path) =>
+        `${nextUrl.pathname}/`.startsWith(`${path}/`),
+      )
     );
   }
 

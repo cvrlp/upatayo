@@ -77,6 +77,8 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.searchPlaces({ client, query: { query }, signal })),
     getPlace: (code: string) =>
       bodyOf(backend.getPlace({ client, path: { code } })),
+    getBarangays: (code: string) =>
+      bodyOf(backend.getBarangays({ client, path: { code } })),
     findHomes: (query?: HomeSearch, signal?: AbortSignal) =>
       bodyOf(backend.findHomes({ client, query, signal })),
     getHomePrices: (query?: HomeFilters, signal?: AbortSignal) =>

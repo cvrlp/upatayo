@@ -135,6 +135,9 @@ test("finds places by name and by code", async () => {
 
   await api.getPlace("1380300000");
   expect(received.url).toBe("/api/v1/places/1380300000");
+
+  await api.getBarangays("1380300000");
+  expect(received.url).toBe("/api/v1/places/1380300000/barangays");
 });
 
 test("an old sign-in does not get in the way of browsing", async () => {

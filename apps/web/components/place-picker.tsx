@@ -10,12 +10,10 @@ import {
   popularPlaces,
   toPlaceChoice,
 } from "@upatayo/shared";
-import { useEffect, useState } from "react";
-import { field, panel } from "./panel";
+import { useState } from "react";
+import { field, option, panel } from "./panel";
 import { useSearch } from "./search-provider";
-
-const PAUSE_AFTER_TYPING = 150;
-const SHORTEST_QUERY = 2;
+import { useFoundPlaces } from "./use-found-places";
 
 export function PlacePicker({ place }: { place: PlaceResponse | null }) {
   const { search, change } = useSearch();
@@ -102,7 +100,7 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
                 <Combobox.Item
                   key={choice.label}
                   value={choice}
-                  className="cursor-pointer rounded-[1.125rem] px-4 py-2.5 outline-none data-highlighted:bg-soft data-selected:bg-accent-soft"
+                  className={option}
                 >
                   <b className="block font-semibold">{choice.label}</b>
                   <small className="block text-[0.9375rem]/normal text-quiet">
@@ -116,52 +114,4 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
       </Combobox.Portal>
     </Combobox.Root>
   );
-}
-
-interface FoundPlaces {
-  query: string;
-  places: PlaceResponse[] | null;
-  failed: boolean;
-}
-
-function useFoundPlaces(query: string) {
-  const [found, setFound] = useState<FoundPlaces>({
-    query: "",
-    places: null,
-    failed: false,
-  });
-
-  useEffect(() => {
-    if (query.length < SHORTEST_QUERY) {
-      setFound({ query, places: null, failed: false });
-      return;
-    }
-    const request = new AbortController();
-    const pause = setTimeout(async () => {
-      const places = await findPlaces(query, request.signal);
-      if (!request.signal.aborted) {
-        setFound({ query, places, failed: places === null });
-      }
-    }, PAUSE_AFTER_TYPING);
-
-    return () => {
-      clearTimeout(pause);
-      request.abort();
-    };
-  }, [query]);
-
-  return { ...found, upToDate: found.query === query };
-}
-
-async function findPlaces(
-  query: string,
-  signal: AbortSignal,
-): Promise<PlaceResponse[] | null> {
-  try {
-    const params = new URLSearchParams({ query });
-    const response = await fetch(`/api/places?${params}`, { signal });
-    return response.ok ? await response.json() : null;
-  } catch {
-    return null;
-  }
 }

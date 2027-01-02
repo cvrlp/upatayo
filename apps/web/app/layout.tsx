@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${fontVariables} scroll-pt-24`}>
+    <html lang="en" className={`${fontVariables} scroll-pt-24 scroll-pb-36`}>
       <body>
         {children}
         <StartSaved ids={savedHomeIds()} />

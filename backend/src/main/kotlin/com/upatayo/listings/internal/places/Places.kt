@@ -4,6 +4,7 @@ import com.upatayo.listings.internal.db.routines.references.searchText
 import com.upatayo.listings.internal.db.tables.records.PlaceRecord
 import com.upatayo.listings.internal.db.tables.references.PLACE
 import org.jooq.DSLContext
+import org.jooq.impl.DSL.coalesce
 import org.jooq.impl.DSL.collation
 import org.jooq.impl.DSL.name
 import org.springframework.http.HttpStatus
@@ -62,6 +63,16 @@ class Places(private val db: DSLContext) {
 
     fun isBarangay(code: String): Boolean =
         db.fetchExists(PLACE, PLACE.CODE.eq(code), PLACE.LEVEL.eq(PlaceLevel.BARANGAY.name))
+
+    fun cityOf(barangayCode: String): Place {
+        val barangay = PLACE.`as`("barangay")
+        return db.select(PLACE)
+            .from(barangay)
+            .join(PLACE).on(PLACE.CODE.eq(coalesce(barangay.DISTRICT_CODE, barangay.CITY_CODE)))
+            .where(barangay.CODE.eq(barangayCode))
+            .fetchOne { (city) -> city.toPlace() }
+            ?: throw PlaceNotFoundException()
+    }
 
     fun barangaysOf(cityCode: String): List<Place> = db.selectFrom(PLACE)
         .where(PLACE.LEVEL.eq(PlaceLevel.BARANGAY.name))

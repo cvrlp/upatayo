@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { BackIcon } from "./icons";
 
 const pagesWithHomes = ["/", "/map", "/saved"];
 
@@ -19,15 +20,7 @@ export function BackToHomes() {
           router.back();
         }}
       >
-        <svg
-          aria-hidden="true"
-          className="w-5 fill-none stroke-black stroke-[2.2]"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          viewBox="0 0 20 20"
-        >
-          <path d="M12.5 4 6.5 10l6 6" />
-        </svg>
+        <BackIcon />
         <span className="max-md:sr-only">Back to homes</span>
       </Link>
     </div>
