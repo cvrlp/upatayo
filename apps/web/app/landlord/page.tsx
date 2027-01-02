@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AddHome } from "@/components/landlord/add-home";
 import { HomeList } from "@/components/landlord/home-list";
+import { IdentityNotice } from "@/components/landlord/identity-notice";
 import { StartForm } from "@/components/landlord/start-form";
 import { PageFrame } from "@/components/page-frame";
 import { openLandlord } from "@/lib/landlord";
@@ -39,7 +40,7 @@ async function Landlord({ searchParams }: Pick<Props, "searchParams">) {
     );
   }
 
-  const { account, homes, next } = landlord;
+  const { account, homes, next, identity } = landlord;
   return (
     <>
       <PageTitle>Your homes</PageTitle>
@@ -50,6 +51,7 @@ async function Landlord({ searchParams }: Pick<Props, "searchParams">) {
         </p>
       )}
       <AddHome accountId={account.accountId} />
+      <IdentityNotice status={identity} />
       <div className="mt-9">
         {homes.length > 0 && <HomeList homes={homes} />}
       </div>

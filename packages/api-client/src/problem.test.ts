@@ -22,8 +22,8 @@ test("mistakes are kept for each field", async () => {
 
 test.each([
   [401, "You are signed out. Sign in again in another tab, then try again."],
-  [404, "This home has changed. Reload the page to see it."],
-  [409, "This home has changed. Reload the page to see it."],
+  [404, "This page is out of date. Reload it to see the latest."],
+  [409, "This page is out of date. Reload it to see the latest."],
   [500, "This could not be saved. Please try again."],
   [0, "This could not be saved. Please try again."],
 ])("a %i is explained", async (status, message) => {

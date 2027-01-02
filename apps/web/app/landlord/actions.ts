@@ -68,6 +68,21 @@ export async function deletePhoto(id: string, photoId: string) {
   return saved(() => api().deleteHomePhoto(id, photoId));
 }
 
+export async function deleteProof(id: string, documentId: string) {
+  return saved(() => api().deleteHomeProof(id, documentId));
+}
+
+export async function deleteIdentityDocument(
+  accountId: string,
+  documentId: string,
+) {
+  return saved(() => api().deleteIdentityDocument(accountId, documentId));
+}
+
+export async function sendIdentity(accountId: string) {
+  return saved(() => api().submitVerification(accountId));
+}
+
 async function saved(save: () => Promise<unknown>) {
   const problem = await problemOf(save);
   if (!problem) refresh();

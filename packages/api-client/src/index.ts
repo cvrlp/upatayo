@@ -8,6 +8,7 @@ export type {
   AdminMeResponse,
   ApprovedVersion,
   CreateLandlordAccountRequest,
+  DocumentResponse,
   HomeCard,
   HomeDetails,
   HomeGroup,
@@ -31,6 +32,7 @@ export type {
   PriceStepsResponse,
   SavedHome,
   StatusResponse,
+  VerificationResponse,
 } from "./generated";
 export { joined, messageFor, type Problem, problemOf } from "./problem";
 
@@ -50,7 +52,12 @@ export type PersonState =
   | { state: "signed-out" }
   | { state: "unavailable" };
 
-const unreadBody = { bodySerializer: null, duplex: "half" };
+const passedOn = ({ body, headers, signal }: Request) => ({
+  body: body as never,
+  headers: { "Content-Type": headers.get("content-type") },
+  signal,
+  ...{ bodySerializer: null, duplex: "half" },
+});
 
 export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
   const client = createClient(
@@ -133,16 +140,9 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
     },
     addHomePhoto: (id: string, file: Blob) =>
       bodyOf(backend.addHomePhoto({ client, path: { id }, body: { file } })),
-    passHomePhotoOn: (id: string, { body, headers, signal }: Request) =>
+    passHomePhotoOn: (id: string, upload: Request) =>
       bodyOf(
-        backend.addHomePhoto({
-          client,
-          path: { id },
-          body: body as never,
-          headers: { "Content-Type": headers.get("content-type") },
-          signal,
-          ...unreadBody,
-        }),
+        backend.addHomePhoto({ client, path: { id }, ...passedOn(upload) }),
       ),
     reorderHomePhotos: async (id: string, photoIds: string[]) => {
       await bodyOf(
@@ -152,6 +152,35 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
     deleteHomePhoto: async (id: string, photoId: string) => {
       await bodyOf(backend.deleteHomePhoto({ client, path: { id, photoId } }));
     },
+    passHomeProofOn: (id: string, upload: Request) =>
+      bodyOf(
+        backend.addHomeProof({ client, path: { id }, ...passedOn(upload) }),
+      ),
+    deleteHomeProof: async (id: string, documentId: string) => {
+      await bodyOf(
+        backend.deleteHomeProof({ client, path: { id, documentId } }),
+      );
+    },
+    getVerification: (accountId: string) =>
+      bodyOf(backend.getVerification({ client, path: { id: accountId } })),
+    passIdentityDocumentOn: (accountId: string, upload: Request) =>
+      bodyOf(
+        backend.addIdentityDocument({
+          client,
+          path: { id: accountId },
+          ...passedOn(upload),
+        }),
+      ),
+    deleteIdentityDocument: async (accountId: string, documentId: string) => {
+      await bodyOf(
+        backend.deleteIdentityDocument({
+          client,
+          path: { id: accountId, documentId },
+        }),
+      );
+    },
+    submitVerification: (accountId: string) =>
+      bodyOf(backend.submitVerification({ client, path: { id: accountId } })),
   };
 }
 

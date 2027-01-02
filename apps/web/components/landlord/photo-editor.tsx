@@ -5,29 +5,22 @@ import {
   PointerSensor,
 } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
-import { useId, useRef, useState, useSyncExternalStore } from "react";
-import { MOST_PHOTOS, type PhotoItem, type PhotoList } from "@/lib/photo-list";
-import { PlusIcon } from "../icons";
+import type { PhotoResponse } from "@upatayo/api-client";
+import { useId, useState } from "react";
+import type { UploadItem, UploadList } from "@/lib/upload-list";
 import { PhotoTile, tile } from "./photo-tile";
-import { useLeaveWarning } from "./use-leave-warning";
+import { AddFiles, UploadNews, useUploads } from "./uploads";
 
 interface PhotoEditorProps {
-  list: PhotoList;
+  list: UploadList<PhotoResponse>;
   locked: boolean;
   mayChange: () => Promise<boolean>;
 }
 
 export function PhotoEditor({ list, locked, mayChange }: PhotoEditorProps) {
-  const { items, problem } = useSyncExternalStore(
-    list.subscribe,
-    list.current,
-    list.current,
-  );
-  const grid = useRef<HTMLDivElement>(null);
-  const [news, setNews] = useState("");
+  const { area, items, problem, news, setNews, remove } = useUploads(list);
   const [undoneDrags, setUndoneDrags] = useState(0);
   const id = useId();
-  useLeaveWarning(() => items.some((item) => "file" in item));
 
   async function add(files: File[]) {
     if (files.length > 0 && (await mayChange())) list.add(files);
@@ -40,12 +33,9 @@ export function PhotoEditor({ list, locked, mayChange }: PhotoEditorProps) {
     return true;
   }
 
-  async function remove(item: PhotoItem, place: number) {
+  async function askAndRemove(item: UploadItem<PhotoResponse>, place: number) {
     if (item.state === "saved" && !(await mayChange())) return;
-    if (!(await list.remove(item.key))) return;
-    setNews("The photo is deleted.");
-    const controls = grid.current?.querySelectorAll<HTMLElement>("li button");
-    (controls?.[place] ?? grid.current?.querySelector("input"))?.focus();
+    await remove(item.key, place);
   }
 
   async function drop({ canceled, operation: { source } }: DragEndEvent) {
@@ -57,7 +47,7 @@ export function PhotoEditor({ list, locked, mayChange }: PhotoEditorProps) {
 
   return (
     <div className="grid gap-3" data-invalid={problem ? "" : undefined}>
-      <div ref={grid} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <div ref={area} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <DragDropProvider
           key={undoneDrags}
           sensors={[PointerSensor]}
@@ -76,40 +66,25 @@ export function PhotoEditor({ list, locked, mayChange }: PhotoEditorProps) {
                 locked={locked}
                 onMove={(place) => move(item.key, place)}
                 onRetry={() => list.retry(item.key)}
-                onRemove={() => remove(item, place)}
+                onRemove={() => askAndRemove(item, place)}
               />
             ))}
           </ul>
         </DragDropProvider>
-        {!locked && items.length < MOST_PHOTOS && (
-          <div
-            className={`relative grid place-content-center justify-items-center gap-1.5 bg-soft hover:bg-soft-dark has-focus-visible:outline-3 has-focus-visible:outline-offset-3 ${problem ? "ring-2 ring-alert" : ""} ${items.length > 0 ? tile : "col-span-full h-56 rounded-2xl"}`}
-          >
-            <PlusIcon />
-            <label className="font-semibold" htmlFor={id}>
-              Add photos
-            </label>
-            <input
-              id={id}
-              className="absolute inset-0 cursor-pointer opacity-0 file:cursor-pointer"
-              type="file"
-              accept="image/jpeg,image/png"
-              multiple
-              aria-describedby={`${id}-problem`}
-              onChange={({ currentTarget }) => {
-                add([...(currentTarget.files ?? [])]);
-                currentTarget.value = "";
-              }}
-            />
-          </div>
+        {!locked && items.length < list.most && (
+          <AddFiles
+            id={id}
+            label="Add photos"
+            accept="image/jpeg,image/png"
+            isInvalid={problem !== null}
+            className={
+              items.length > 0 ? tile : "col-span-full h-56 rounded-2xl"
+            }
+            onAdd={add}
+          />
         )}
       </div>
-      <p role="status" className="sr-only">
-        {news}
-      </p>
-      <p id={`${id}-problem`} role="alert" className="text-alert empty:hidden">
-        {problem}
-      </p>
+      <UploadNews id={id} news={news} problem={problem} />
     </div>
   );
 }

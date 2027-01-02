@@ -1,16 +1,17 @@
 import { Menu } from "@base-ui/react/menu";
-import { Progress } from "@base-ui/react/progress";
 import { useSortable } from "@dnd-kit/react/sortable";
+import type { PhotoResponse } from "@upatayo/api-client";
 import Image from "next/image";
 import { type ReactNode, useEffect, useState } from "react";
-import type { PhotoItem } from "@/lib/photo-list";
+import type { UploadItem } from "@/lib/upload-list";
 import { MoreIcon } from "../icons";
 import { option, panel } from "../panel";
+import { UploadProgress } from "./upload-progress";
 
 export const tile = "aspect-square rounded-2xl sm:aspect-4/3";
 
 interface PhotoTileProps {
-  item: PhotoItem;
+  item: UploadItem<PhotoResponse>;
   place: number;
   count: number;
   locked: boolean;
@@ -41,13 +42,13 @@ export function PhotoTile({
       ref={ref}
       className={`relative overflow-hidden bg-soft select-none [-webkit-touch-callout:none] ${tile} ${locked || !isSaved ? "" : "cursor-grab"} ${isDragSource ? "shadow-[0_12px_32px_rgb(0_0_0/0.3)]" : ""}`}
     >
-      {"photo" in item ? (
+      {"saved" in item ? (
         <Image
           className={`size-full object-cover transition-opacity ${isSaved ? "" : "opacity-40"}`}
-          src={item.photo.small}
+          src={item.saved.small}
           alt={name}
-          width={item.photo.width}
-          height={item.photo.height}
+          width={item.saved.width}
+          height={item.saved.height}
           sizes="(min-width: 40rem) 13rem, 45vw"
           draggable={false}
         />
@@ -60,15 +61,12 @@ export function PhotoTile({
         </span>
       )}
       {(item.state === "waiting" || item.state === "sending") && (
-        <Progress.Root
+        <UploadProgress
+          name={name.toLowerCase()}
+          progress={item.progress}
           className="absolute inset-x-3 bottom-3"
-          value={Math.round(item.progress * 100)}
-          aria-label={`Adding ${name.toLowerCase()}`}
-        >
-          <Progress.Track className="h-1.5 overflow-hidden rounded-full bg-white">
-            <Progress.Indicator className="h-full rounded-full bg-accent transition-[width]" />
-          </Progress.Track>
-        </Progress.Root>
+          trackClassName="bg-white"
+        />
       )}
       {item.state === "failed" && (
         <div className="flex size-full flex-col justify-between bg-alert-soft p-3">

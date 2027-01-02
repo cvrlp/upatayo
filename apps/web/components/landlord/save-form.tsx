@@ -12,6 +12,8 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { noAnswer } from "@/lib/no-answer";
+import { useFocusOnMistake } from "./use-focus-on-mistake";
 import { useLeaveWarning } from "./use-leave-warning";
 
 interface SaveFormProps<Values> {
@@ -35,9 +37,6 @@ interface Result {
 }
 
 const SEND = "send";
-const noAnswer: Problem = {
-  message: "This could not be saved. Check your connection and try again.",
-};
 const time = new Intl.DateTimeFormat("en-PH", { timeStyle: "short" });
 
 export function SaveForm<Values extends Form.Values>({
@@ -65,7 +64,7 @@ export function SaveForm<Values extends Form.Values>({
     },
     { problem: null, savedAt: null },
   );
-  useFocusOnFirstMistake(form, problem);
+  useFocusOnMistake(form, problem);
 
   async function start(values: Values, event: Event) {
     const { submitter } = event as SubmitEvent;
@@ -125,24 +124,6 @@ function messageOf({ message }: Problem, isSaved: boolean) {
   return isSaved
     ? "Check the parts in red, then send it again."
     : "Check the fields in red, then save.";
-}
-
-function useFocusOnFirstMistake(
-  form: React.RefObject<HTMLFormElement | null>,
-  problem: Problem | null,
-) {
-  useEffect(() => {
-    if (!problem?.errors) return;
-    const frame = requestAnimationFrame(() => {
-      const first = form.current?.querySelector("[data-invalid]");
-      if (!first || first.contains(document.activeElement)) return;
-      const control =
-        first.querySelector<HTMLElement>("input[type=file]") ??
-        first.querySelector<HTMLElement>("button, input, [tabindex='0']");
-      control?.focus();
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [form, problem]);
 }
 
 function useUnsavedWarning(

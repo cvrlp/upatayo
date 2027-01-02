@@ -1,12 +1,14 @@
-import type { PhotoResponse, Problem } from "@upatayo/api-client";
+import type { Problem } from "@upatayo/api-client";
+import { noAnswer } from "./no-answer";
 
-interface SavedPhoto {
+interface SavedItem<Saved> {
   key: string;
   state: "saved" | "removing";
-  photo: PhotoResponse;
+  saved: Saved;
+  name?: string;
 }
 
-interface NewPhoto {
+interface NewItem {
   key: string;
   state: "waiting" | "sending" | "failed";
   file: File;
@@ -15,25 +17,29 @@ interface NewPhoto {
   canRetry?: boolean;
 }
 
-export type PhotoItem = SavedPhoto | NewPhoto;
+export type UploadItem<Saved> = SavedItem<Saved> | NewItem;
 
-interface Photos {
-  items: PhotoItem[];
+interface Uploads<Saved> {
+  items: UploadItem<Saved>[];
   problem: string | null;
 }
 
-export interface PhotoServer {
-  send: (
-    file: File,
-    onProgress: (share: number) => void,
-  ) => Promise<PhotoResponse>;
-  order: (ids: string[]) => Promise<Problem | null>;
+export interface UploadServer<Saved> {
+  send: (file: File, onProgress: (share: number) => void) => Promise<Saved>;
   remove: (id: string) => Promise<Problem | null>;
+  order?: (ids: string[]) => Promise<Problem | null>;
 }
 
-export type PhotoList = ReturnType<typeof createPhotoList>;
+interface UploadKind {
+  name: "photo" | "file";
+  most: number;
+}
 
-export class PhotoNotAdded extends Error {
+export type UploadList<Saved extends { id: string }> = ReturnType<
+  typeof createUploadList<Saved>
+>;
+
+export class NotAdded extends Error {
   constructor(
     message: string,
     readonly canRetry: boolean,
@@ -42,23 +48,33 @@ export class PhotoNotAdded extends Error {
   }
 }
 
-export const MOST_PHOTOS = 20;
 const MOST_BYTES = 15 * 1024 * 1024;
 const MOST_AT_ONCE = 3;
 
-export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
-  let content: Photos = { items: photos.map(saved), problem: null };
+export function createUploadList<Saved extends { id: string }>(
+  found: Saved[],
+  server: UploadServer<Saved>,
+  { name, most }: UploadKind,
+) {
+  type Item = UploadItem<Saved>;
+  const savedItem = (saved: Saved): SavedItem<Saved> => ({
+    key: saved.id,
+    state: "saved",
+    saved,
+  });
+
+  let content: Uploads<Saved> = { items: found.map(savedItem), problem: null };
   let created = 0;
   let orderChanged = false;
   let savingOrder = false;
   const listeners = new Set<() => void>();
 
-  function show(change: Partial<Photos>) {
+  function show(change: Partial<Uploads<Saved>>) {
     content = { ...content, ...change };
     for (const listener of listeners) listener();
   }
 
-  function replace(key: string, change: (item: PhotoItem) => PhotoItem) {
+  function replace(key: string, change: (item: Item) => Item) {
     show({
       items: content.items.map((item) =>
         item.key === key ? change(item) : item,
@@ -66,11 +82,11 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
     });
   }
 
-  function update(key: string, change: Partial<NewPhoto>) {
-    replace(key, (item) => ({ ...item, ...change }) as PhotoItem);
+  function update(key: string, change: Partial<NewItem>) {
+    replace(key, (item) => ({ ...item, ...change }) as Item);
   }
 
-  const countOf = (state: PhotoItem["state"]) =>
+  const countOf = (state: Item["state"]) =>
     content.items.filter((item) => item.state === state).length;
 
   function proceed() {
@@ -82,19 +98,19 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
     if (orderChanged && countOf("sending") === 0) saveOrder();
   }
 
-  async function send({ key, file }: NewPhoto) {
+  async function send({ key, file }: NewItem) {
     update(key, { state: "sending", progress: 0 });
     try {
-      const photo = await server.send(file, (progress) =>
+      const saved = await server.send(file, (progress) =>
         update(key, { progress }),
       );
       orderChanged = true;
-      replace(key, () => ({ ...saved(photo), key }));
+      replace(key, () => ({ ...savedItem(saved), key, name: file.name }));
     } catch (error) {
-      const isExpected = error instanceof PhotoNotAdded;
+      const isExpected = error instanceof NotAdded;
       update(key, {
         state: "failed",
-        reason: isExpected ? error.message : "This photo could not be added.",
+        reason: isExpected ? error.message : `This ${name} could not be added.`,
         canRetry: isExpected ? error.canRetry : true,
       });
     }
@@ -102,10 +118,11 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
   }
 
   async function saveOrder() {
-    savingOrder = true;
     orderChanged = false;
+    if (!server.order) return;
+    savingOrder = true;
     const ids = content.items.flatMap((item) =>
-      item.state === "saved" ? item.photo.id : [],
+      item.state === "saved" ? item.saved.id : [],
     );
     await succeeds(server.order(ids));
     savingOrder = false;
@@ -119,6 +136,9 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
   }
 
   return {
+    name,
+    most,
+
     current: () => content,
 
     subscribe(listener: () => void) {
@@ -129,27 +149,36 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
     },
 
     add(files: File[]) {
-      const room = MOST_PHOTOS - content.items.length;
+      const room = most - content.items.length;
       const tooMany = files.length - room;
-      const added = files.slice(0, room).map((file): NewPhoto => {
-        const photo = { key: `new-${created++}`, file, progress: 0 };
+      const added = files.slice(0, room).map((file): NewItem => {
+        const item = { key: `new-${created++}`, file, progress: 0 };
         return file.size > MOST_BYTES
           ? {
-              ...photo,
+              ...item,
               state: "failed",
-              reason: "Use a photo of 15 MB or less.",
+              reason: `Use a ${name} of 15 MB or less.`,
               canRetry: false,
             }
-          : { ...photo, state: "waiting" };
+          : { ...item, state: "waiting" };
       });
       show({
         items: [...content.items, ...added],
         problem:
           tooMany > 0
-            ? `A home can have up to ${MOST_PHOTOS} photos. ${tooMany} were not added.`
+            ? `You can add up to ${most} ${name}s. ${tooMany} ${tooMany === 1 ? "was" : "were"} not added.`
             : null,
       });
       proceed();
+    },
+
+    unfinished() {
+      if (countOf("failed") > 0) {
+        return `Some ${name}s were not added. Try them again or remove them.`;
+      }
+      return countOf("waiting") + countOf("sending") > 0
+        ? `Wait until all your ${name}s are added.`
+        : null;
     },
 
     report: (problem: string) => show({ problem }),
@@ -172,10 +201,10 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
 
     async remove(key: string) {
       const item = content.items.find((item) => item.key === key);
-      if (item && "photo" in item) {
+      show({ problem: null });
+      if (item && "saved" in item) {
         replace(key, () => ({ ...item, state: "removing" }));
-        show({ problem: null });
-        if (!(await succeeds(server.remove(item.photo.id)))) {
+        if (!(await succeeds(server.remove(item.saved.id)))) {
           replace(key, () => ({ ...item, state: "saved" }));
           return false;
         }
@@ -184,12 +213,4 @@ export function createPhotoList(photos: PhotoResponse[], server: PhotoServer) {
       return true;
     },
   };
-}
-
-const noAnswer = {
-  message: "This could not be saved. Check your connection and try again.",
-};
-
-function saved(photo: PhotoResponse): SavedPhoto {
-  return { key: photo.id, state: "saved", photo };
 }

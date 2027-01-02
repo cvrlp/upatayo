@@ -8,9 +8,22 @@ export function openLandlord(after?: string) {
     const { landlordAccounts } = await me();
     const [account] = landlordAccounts;
     if (!account) return { account: null };
+    const [page, { status }] = await Promise.all([
+      api().getLandlordHomes(account.accountId, after),
+      api().getVerification(account.accountId),
+    ]);
+    return { account, ...page, identity: status };
+  });
+}
+
+export function openIdentity() {
+  return open("/landlord/verification", async () => {
+    const { landlordAccounts } = await me();
+    const [account] = landlordAccounts;
+    if (!account) redirect("/landlord");
     return {
       account,
-      ...(await api().getLandlordHomes(account.accountId, after)),
+      verification: await api().getVerification(account.accountId),
     };
   });
 }

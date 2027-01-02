@@ -162,7 +162,12 @@ export async function sendForApproval(page: Page) {
 }
 
 export function takeOffline(homeId: string) {
-  const sql = `update listings.listing set status = 'REMOVED' where id = '${homeId}'`;
+  updateOne(
+    `update listings.listing set status = 'REMOVED' where id = '${homeId}'`,
+  );
+}
+
+export function updateOne(sql: string) {
   const psql = ["psql", "-U", "upatayo", "-d", "upatayo", "-c", sql];
   const answer = execFileSync(
     "docker",

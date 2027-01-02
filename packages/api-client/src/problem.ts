@@ -42,7 +42,7 @@ export function messageFor(status: number) {
     return "You are signed out. Sign in again in another tab, then try again.";
   }
   if (status === 404 || status === 409) {
-    return "This home has changed. Reload the page to see it.";
+    return "This page is out of date. Reload it to see the latest.";
   }
   return "This could not be saved. Please try again.";
 }

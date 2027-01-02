@@ -1,11 +1,11 @@
 import type { PhotoResponse } from "@upatayo/api-client";
 import { beforeEach, expect, test } from "vitest";
 import {
-  createPhotoList,
-  type PhotoList,
-  PhotoNotAdded,
-  type PhotoServer,
-} from "./photo-list";
+  createUploadList,
+  NotAdded,
+  type UploadList,
+  type UploadServer,
+} from "./upload-list";
 
 interface Upload {
   name: string;
@@ -29,7 +29,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve));
 let uploads: Upload[];
 let orders: string[][];
 let removed: string[];
-let server: PhotoServer;
+let server: UploadServer<PhotoResponse>;
 
 beforeEach(() => {
   uploads = [];
@@ -42,8 +42,7 @@ beforeEach(() => {
           name,
           progress,
           finish: () => resolve(photo(name)),
-          fail: (reason, canRetry) =>
-            reject(new PhotoNotAdded(reason, canRetry)),
+          fail: (reason, canRetry) => reject(new NotAdded(reason, canRetry)),
         });
       }),
     order: async (ids) => {
@@ -57,15 +56,17 @@ beforeEach(() => {
   };
 });
 
-const shown = (list: PhotoList) =>
+const listOf = (photos: PhotoResponse[]) =>
+  createUploadList(photos, server, { name: "photo", most: 20 });
+const shown = (list: UploadList<PhotoResponse>) =>
   list
     .current()
     .items.map((item) =>
-      "photo" in item
-        ? `${item.state} ${item.photo.id}`
+      "saved" in item
+        ? `${item.state} ${item.saved.id}`
         : `${item.state} ${item.file.name}`,
     );
-const keyAt = (list: PhotoList, place: number) =>
+const keyAt = (list: UploadList<PhotoResponse>, place: number) =>
   list.current().items[place]?.key ?? "";
 const upload = (name: string) => {
   const found = uploads.findLast((upload) => upload.name === name);
@@ -74,7 +75,7 @@ const upload = (name: string) => {
 };
 
 test("only three photos are sent at the same time", async () => {
-  const list = createPhotoList([], server);
+  const list = listOf([]);
 
   list.add(files("a", "b", "c", "d", "e"));
   expect(uploads.map(({ name }) => name)).toEqual(["a", "b", "c"]);
@@ -93,7 +94,7 @@ test("only three photos are sent at the same time", async () => {
 });
 
 test("photos keep the order in which they were chosen", async () => {
-  const list = createPhotoList([photo("old")], server);
+  const list = listOf([photo("old")]);
 
   list.add(files("a", "b", "c"));
   for (const name of ["c", "a", "b"]) {
@@ -106,7 +107,7 @@ test("photos keep the order in which they were chosen", async () => {
 });
 
 test("the progress of a photo is shown", () => {
-  const list = createPhotoList([], server);
+  const list = listOf([]);
   let changes = 0;
   list.subscribe(() => changes++);
 
@@ -118,7 +119,7 @@ test("the progress of a photo is shown", () => {
 });
 
 test("a photo that failed is tried again alone", async () => {
-  const list = createPhotoList([], server);
+  const list = listOf([]);
   list.add(files("a", "b"));
   upload("a").fail("Check your connection.", true);
   upload("b").finish();
@@ -141,7 +142,7 @@ test("a photo that failed is tried again alone", async () => {
 
 test("an unexpected failure can be tried again", async () => {
   server.send = () => Promise.reject(new TypeError("x is not a function"));
-  const list = createPhotoList([], server);
+  const list = listOf([]);
 
   list.add(files("a"));
   await settled();
@@ -154,7 +155,7 @@ test("an unexpected failure can be tried again", async () => {
 });
 
 test("a photo above 15 MB is refused before it is sent", () => {
-  const list = createPhotoList([], server);
+  const list = listOf([]);
   const large = new File([new Uint8Array(15 * 1024 * 1024 + 1)], "large");
 
   list.add([large, file("a")]);
@@ -167,20 +168,68 @@ test("a photo above 15 MB is refused before it is sent", () => {
   });
 });
 
-test("a home never gets more than 20 photos", () => {
+test("a home never gets too many photos", () => {
   const saved = Array.from({ length: 18 }, (_, place) => photo(`${place}`));
-  const list = createPhotoList(saved, server);
+  const list = listOf(saved);
 
   list.add(files("a", "b", "c", "d"));
 
   expect(list.current().items).toHaveLength(20);
   expect(list.current().problem).toBe(
-    "A home can have up to 20 photos. 2 were not added.",
+    "You can add up to 20 photos. 2 were not added.",
+  );
+
+  list.add(files("e"));
+  expect(list.current().problem).toBe(
+    "You can add up to 20 photos. 1 was not added.",
   );
 });
 
+test("files without an order are named as files", async () => {
+  const { send, remove } = server;
+  const list = createUploadList(
+    [],
+    { send, remove },
+    { name: "file", most: 2 },
+  );
+  const large = new File([new Uint8Array(15 * 1024 * 1024 + 1)], "large");
+
+  list.add([file("a"), large, file("b")]);
+  expect(list.current().problem).toBe(
+    "You can add up to 2 files. 1 was not added.",
+  );
+  expect(list.current().items[1]).toMatchObject({
+    reason: "Use a file of 15 MB or less.",
+  });
+
+  upload("a").finish();
+  await settled();
+  expect(list.current().items[0]).toMatchObject({ state: "saved", name: "a" });
+  expect(orders).toEqual([]);
+});
+
+test("a list with an unfinished photo says what to do", async () => {
+  const list = listOf([photo("old")]);
+  expect(list.unfinished()).toBeNull();
+
+  list.add(files("a", "b"));
+  expect(list.unfinished()).toBe("Wait until all your photos are added.");
+
+  upload("a").fail("Check your connection.", true);
+  expect(list.unfinished()).toBe("Wait until all your photos are added.");
+  await settled();
+  expect(list.unfinished()).toBe(
+    "Some photos were not added. Try them again or remove them.",
+  );
+
+  list.remove(keyAt(list, 1));
+  upload("b").finish();
+  await settled();
+  expect(list.unfinished()).toBeNull();
+});
+
 test("a moved photo is saved at once", async () => {
-  const list = createPhotoList([photo("a"), photo("b"), photo("c")], server);
+  const list = listOf([photo("a"), photo("b"), photo("c")]);
 
   list.move("c", 0);
   await settled();
@@ -194,7 +243,7 @@ test("a moved photo is saved at once", async () => {
 });
 
 test("a move during an upload is saved after it", async () => {
-  const list = createPhotoList([photo("a"), photo("b")], server);
+  const list = listOf([photo("a"), photo("b")]);
   list.add(files("c"));
 
   list.move("b", 0);
@@ -212,7 +261,7 @@ test("new photos wait until the order is saved", async () => {
     new Promise((resolve) => {
       finishOrder = () => resolve(null);
     });
-  const list = createPhotoList([photo("a"), photo("b")], server);
+  const list = listOf([photo("a"), photo("b")]);
 
   list.move("b", 0);
   list.add(files("c"));
@@ -226,7 +275,7 @@ test("new photos wait until the order is saved", async () => {
 test("an order that was not saved is reported and can be saved again", async () => {
   const save = server.order;
   server.order = async () => ({ message: "Please try again." });
-  const list = createPhotoList([photo("a"), photo("b")], server);
+  const list = listOf([photo("a"), photo("b")]);
 
   list.move("b", 0);
   await settled();
@@ -240,7 +289,7 @@ test("an order that was not saved is reported and can be saved again", async () 
 });
 
 test("a deleted photo disappears once the server has deleted it", async () => {
-  const list = createPhotoList([photo("a"), photo("b")], server);
+  const list = listOf([photo("a"), photo("b")]);
 
   const isRemoved = list.remove("a");
   expect(shown(list)).toEqual(["removing a", "saved b"]);
@@ -252,7 +301,7 @@ test("a deleted photo disappears once the server has deleted it", async () => {
 
 test("a photo that could not be deleted stays", async () => {
   server.remove = async () => ({ message: "Please try again." });
-  const list = createPhotoList([photo("a")], server);
+  const list = listOf([photo("a")]);
 
   expect(await list.remove("a")).toBe(false);
 
@@ -261,7 +310,7 @@ test("a photo that could not be deleted stays", async () => {
 });
 
 test("a photo that was never added is only taken off the page", async () => {
-  const list = createPhotoList([], server);
+  const list = listOf([]);
   list.add(files("a"));
   upload("a").fail("Use a JPEG or PNG photo.", false);
   await settled();
@@ -273,7 +322,7 @@ test("a photo that was never added is only taken off the page", async () => {
 });
 
 test("what is wrong with the photos is shown until they change", async () => {
-  const list = createPhotoList([photo("a"), photo("b")], server);
+  const list = listOf([photo("a"), photo("b")]);
   list.add(files("c"));
   upload("c").fail("Check your connection.", true);
   await settled();

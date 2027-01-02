@@ -173,7 +173,7 @@ test("an admin cannot approve something they have not seen", async ({
 
   await main(page).getByRole("button", { name: "Approve" }).click();
   await expect(main(page).getByRole("alert")).toContainText(
-    "This home has changed. Reload the page to see it.",
+    "This page is out of date. Reload it to see the latest.",
   );
   await page.reload();
   await expect(section(page, "Photos")).toContainText("2 photos are new.");

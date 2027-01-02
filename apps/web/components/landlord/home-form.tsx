@@ -9,10 +9,15 @@ import type {
 import { furnishingLabels, peso, withServiceFee } from "@upatayo/shared";
 import { TextField } from "@upatayo/web-ui/fields";
 import { useState } from "react";
-import { deletePhoto, orderPhotos, saveHome } from "@/app/landlord/actions";
+import {
+  deletePhoto,
+  deleteProof,
+  orderPhotos,
+  saveHome,
+} from "@/app/landlord/actions";
 import { needsNewApproval } from "@/lib/home-changes";
-import { createPhotoList, type PhotoItem } from "@/lib/photo-list";
-import { sendPhoto } from "@/lib/send-photo";
+import { sendFile } from "@/lib/send-file";
+import { createUploadList } from "@/lib/upload-list";
 import {
   type Barangay,
   BarangayField,
@@ -20,6 +25,7 @@ import {
   CityField,
 } from "./address-fields";
 import { AmountField, ChoiceField, CountField } from "./fields";
+import { FileEditor } from "./file-editor";
 import { LocationPicker } from "./location-picker";
 import { PhotoEditor } from "./photo-editor";
 import { SaveForm } from "./save-form";
@@ -52,12 +58,29 @@ export function HomeForm({
 }: HomeFormProps) {
   const [home] = useState(current);
   const locked = current.status === "IN_REVIEW";
+  const isDraft = current.status === "DRAFT";
   const [photos] = useState(() =>
-    createPhotoList(home.photos, {
-      send: (file, onProgress) => sendPhoto(home.id, file, onProgress),
-      order: (ids) => orderPhotos(home.id, ids),
-      remove: (id) => deletePhoto(home.id, id),
-    }),
+    createUploadList(
+      home.photos,
+      {
+        send: (file, onProgress) =>
+          sendFile(`/api/uploads/homes/${home.id}/photos`, file, onProgress),
+        order: (ids) => orderPhotos(home.id, ids),
+        remove: (id) => deletePhoto(home.id, id),
+      },
+      { name: "photo", most: 20 },
+    ),
+  );
+  const [proof] = useState(() =>
+    createUploadList(
+      home.proof,
+      {
+        send: (file, onProgress) =>
+          sendFile(`/api/uploads/homes/${home.id}/proof`, file, onProgress),
+        remove: (id) => deleteProof(home.id, id),
+      },
+      { name: "file", most: 10 },
+    ),
   );
   const { details, terms } = home;
   const [city, setCity] = useState<City | null>(home.city ?? null);
@@ -89,10 +112,20 @@ export function HomeForm({
   });
 
   async function send() {
-    const problem = photoProblem(photos.current().items) ?? (await onSend());
-    const { photos: photosText, barangayCode } = problem?.errors ?? {};
-    if (photosText) photos.report(photosText);
-    if (city || !barangayCode) return problem;
+    const lists = Object.entries({ photos, proof });
+    const unfinished = lists.flatMap(([part, list]) => {
+      const text = list.unfinished();
+      return text ? [[part, text]] : [];
+    });
+    const problem =
+      unfinished.length > 0
+        ? { errors: Object.fromEntries(unfinished) }
+        : await onSend();
+    for (const [part, list] of lists) {
+      const text = problem?.errors?.[part];
+      if (text) list.report(text);
+    }
+    if (city || !problem?.errors?.barangayCode) return problem;
     return { errors: { ...problem?.errors, city: "Choose a city or town." } };
   }
 
@@ -103,7 +136,7 @@ export function HomeForm({
       maySave={async (typed) =>
         !needsNewApproval(current, detailsOf(typed)) || mayChange()
       }
-      send={current.status === "DRAFT" ? send : undefined}
+      send={isDraft ? send : undefined}
       locked={locked}
       buttonStaysInView
     >
@@ -266,15 +299,15 @@ export function HomeForm({
           choices={pets}
         />
       </Section>
+
+      {(isDraft || current.proof.length > 0) && (
+        <Section
+          title="Proof"
+          help="Show us that you may rent this home out. Add a land title, a tax declaration, or a contract or letter from the owner."
+        >
+          <FileEditor list={proof} locked={!isDraft} />
+        </Section>
+      )}
     </SaveForm>
   );
-}
-
-function photoProblem(items: PhotoItem[]): Problem | null {
-  const states = items.map(({ state }) => state);
-  const text = states.includes("failed")
-    ? "Some photos were not added. Try them again or remove them."
-    : (states.includes("waiting") || states.includes("sending")) &&
-      "Wait until all your photos are added.";
-  return text ? { errors: { photos: text } } : null;
 }

@@ -118,6 +118,22 @@ test("passes a photo on while it is still arriving", async () => {
   expect(received.body).toBe("first half, second half");
 });
 
+test("passes IDs and proof on to their own addresses", async () => {
+  const api = createApiClient({ baseUrl });
+  const upload = () =>
+    new Request("http://localhost/files", { method: "POST", body: "a file" });
+
+  await api.passIdentityDocumentOn("account-1", upload());
+  expect(received.url).toBe(
+    "/api/v1/landlord-accounts/account-1/verification/documents",
+  );
+  expect(received.body).toBe("a file");
+
+  await api.passHomeProofOn("home-1", upload());
+  expect(received.url).toBe("/api/v1/landlord-homes/home-1/proof");
+  expect(received.body).toBe("a file");
+});
+
 test("says why the backend refused", async () => {
   reply = {
     status: 400,

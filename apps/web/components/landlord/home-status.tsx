@@ -3,6 +3,7 @@ import { quietButton, StateLabel } from "@upatayo/web-ui";
 import Link from "next/link";
 import { type Ref, useActionState } from "react";
 import type { HomeChange } from "@/app/landlord/actions";
+import { StatusSection } from "./status-section";
 
 interface State {
   text: string;
@@ -55,24 +56,16 @@ export function HomeStatus({ ref, home, onChange }: HomeStatusProps) {
   );
 
   return (
-    <section
+    <StatusSection
       ref={ref}
-      aria-label="Status"
-      tabIndex={-1}
-      className="mt-4 mb-9 grid justify-items-start gap-4 outline-none"
+      label={<StateLabel status={home.status} />}
+      text={text}
+      note={
+        note && home.adminNote
+          ? { title: note, text: home.adminNote }
+          : undefined
+      }
     >
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
-        <StateLabel status={home.status} />
-        <p>{text}</p>
-      </div>
-      {note && home.adminNote && (
-        <div className="max-w-160 rounded-2xl bg-alert-soft px-5 py-4">
-          <p className="font-semibold">{note}</p>
-          <p className="mt-1 wrap-anywhere whitespace-pre-line">
-            {home.adminNote}
-          </p>
-        </div>
-      )}
       {actions.length > 0 && (
         <form action={change} className="flex flex-wrap gap-2.5">
           {home.status === "PUBLISHED" && (
@@ -97,6 +90,6 @@ export function HomeStatus({ ref, home, onChange }: HomeStatusProps) {
       <p role="alert" className="text-alert empty:hidden">
         {problem?.message}
       </p>
-    </section>
+    </StatusSection>
   );
 }
