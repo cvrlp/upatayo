@@ -56,13 +56,21 @@ function adviceFor(
     };
   }
 
-  const { place: _, ...filters } = toFilters(search);
+  const filters = toFilters({ ...search, place: null, area: null });
   if (Object.keys(filters).length > 0) {
     return {
       title: "No homes with these filters yet",
       text: "Clear the filters to see more homes.",
       button: "Clear filters",
       changes: NO_FILTERS,
+    };
+  }
+  if (search.area) {
+    return {
+      title: "No homes in this area yet",
+      text: "Look at homes in other places.",
+      button: "Show all of the Philippines",
+      changes: { area: null },
     };
   }
   if (place) {

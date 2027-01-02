@@ -5,12 +5,14 @@ export type {
   AdminMeResponse,
   CreateLandlordAccountRequest,
   HomeCard,
+  HomeGroup,
   HomeMapResponse,
   HomePageResponse,
   HomePoint,
   HomeResponse,
   LandlordAccountResponse,
   LandlordMembership,
+  MapArea,
   MeResponse,
   PhotoResponse,
   PlaceResponse,
@@ -21,7 +23,7 @@ export type {
 
 export type HomeFilters = NonNullable<backend.GetHomePricesData["query"]>;
 export type HomeSearch = NonNullable<backend.FindHomesData["query"]>;
-export type HomeMapSearch = backend.GetHomesOnMapData["query"];
+export type HomeMapSearch = NonNullable<backend.GetHomesOnMapData["query"]>;
 
 export interface ApiClientOptions {
   baseUrl: string;
@@ -73,7 +75,7 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.findHomes({ client, query })),
     getHomePrices: (query?: HomeFilters) =>
       bodyOf(backend.getHomePrices({ client, query })),
-    getHomesOnMap: (query: HomeMapSearch) =>
+    getHomesOnMap: (query?: HomeMapSearch) =>
       bodyOf(backend.getHomesOnMap({ client, query })),
     getHomeDirectory: () => bodyOf(backend.getHomeDirectory({ client })),
     getHome: (id: string) => bodyOf(backend.getHome({ client, path: { id } })),

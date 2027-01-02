@@ -1,12 +1,18 @@
 import type { HomeResponse } from "@upatayo/api-client";
 import { peso } from "@upatayo/shared";
 import type { ReactNode } from "react";
+import { AreaMap } from "./area-map";
 import { HomeFacts } from "./home-facts";
 import { MonthlyCost } from "./monthly-cost";
 import { PhotoGallery } from "./photo-gallery";
 import { homeColumns } from "./shapes";
 
-export function HomeDetails({ home }: { home: HomeResponse }) {
+interface HomeDetailsProps {
+  home: HomeResponse;
+  mapStyle: string;
+}
+
+export function HomeDetails({ home, mapStyle }: HomeDetailsProps) {
   return (
     <article>
       <PhotoGallery title={home.title} photos={home.photos} />
@@ -34,10 +40,17 @@ export function HomeDetails({ home }: { home: HomeResponse }) {
             <Part title="House rules">{home.houseRules}</Part>
           )}
           <Part title="Before you move in">{beforeMovingIn(home)}</Part>
-          <Part title="Where it is">
-            This home is in {home.spot}. You get the exact address once the
-            landlord confirms your viewing.
-          </Part>
+          <div>
+            <Part title="Where it is">
+              This home is in {home.spot}, somewhere inside the circle. You get
+              the exact address once the landlord confirms your viewing.
+            </Part>
+            <AreaMap
+              latitude={home.approximateLatitude}
+              longitude={home.approximateLongitude}
+              styleUrl={mapStyle}
+            />
+          </div>
         </div>
       </div>
     </article>

@@ -254,20 +254,112 @@ class HomeControllerTest : ApiTest() {
 
         assertEquals(
             json.readTree(
-                """[{"id": "$inside", "latitude": 14.556, "longitude": 121.026, "monthlyTotalCentavos": 1548000}]""",
+                """
+                {
+                  "area": {"west": 121.0, "south": 14.5, "east": 121.1, "north": 14.6},
+                  "homes": [
+                    {"id": "$inside", "latitude": 14.556, "longitude": 121.026, "monthlyTotalCentavos": 1548000}
+                  ],
+                  "groups": [],
+                  "total": 1
+                }
+                """,
             ),
-            found["homes"],
+            found,
         )
-        assertEquals(1, found["total"].asInt())
     }
 
     @Test
-    fun `the map shows at most two hundred homes`() {
-        repeat(201) { home("Home $it") }
+    fun `homes close together become one group`() {
+        home("Left") { publicLongitude = 121.020 }
+        home("Right") { publicLongitude = 121.022 }
+        home("Alone") { publicLongitude = 121.090 }
 
-        val found = map()
+        val found = map("west" to 121.0, "south" to 14.5, "east" to 121.1, "north" to 14.6)
 
-        assertEquals(200 to 201, found["homes"].size() to found["total"].asInt())
+        assertEquals(listOf(121.090), found["homes"].values().map { it["longitude"].asDouble() })
+        val group = found["groups"].values().single()
+        assertEquals(2, group["homes"].asInt())
+        assertEquals(121.021, group["longitude"].asDouble(), 0.000_001)
+        assertEquals(
+            json.readTree("""{"west": 121.02, "south": 14.556, "east": 121.022, "north": 14.556}"""),
+            group["area"],
+        )
+        assertEquals(3, found["total"].asInt())
+    }
+
+    @Test
+    fun `the map without an area starts around the homes found`() {
+        home("Makati")
+        home("Cebu") {
+            barangayCode = LAHUG
+            publicLatitude = 10.33
+            publicLongitude = 123.9
+        }
+        home("Too expensive") {
+            publicLatitude = 18.0
+            rentCentavos = 9_000_000
+        }
+
+        val found = open("/api/v1/homes/map", "maxMonthlyTotalCentavos" to 2_500_000)
+
+        assertEquals(
+            json.readTree("""{"west": 121.026, "south": 10.33, "east": 123.9, "north": 14.556}"""),
+            found["area"],
+        )
+        assertEquals(2 to 0, found["homes"].size() to found["groups"].size())
+    }
+
+    @Test
+    fun `the map without an area makes larger groups`() {
+        listOf(121.0, 121.045, 121.055, 121.1).forEach { home("Home $it") { publicLongitude = it } }
+
+        val whole = open("/api/v1/homes/map")
+        val sameArea = map("west" to 121.0, "south" to 14.5, "east" to 121.1, "north" to 14.6)
+
+        assertEquals(2 to 1, whole["homes"].size() to whole["groups"].size())
+        assertEquals(4 to 0, sameArea["homes"].size() to sameArea["groups"].size())
+    }
+
+    @Test
+    fun `a map without homes has no area`() {
+        val found = open("/api/v1/homes/map")
+
+        assertTrue(found["area"].isNull)
+        assertEquals(0, found["total"].asInt())
+    }
+
+    @Test
+    fun `homes at the same spot fit on the map`() {
+        repeat(2) { home("Home $it") }
+
+        assertEquals(2, open("/api/v1/homes/map")["groups"].values().single()["homes"].asInt())
+    }
+
+    @Test
+    fun `the map reply stays small with many homes`() {
+        repeat(400) {
+            home("Home $it") {
+                publicLatitude = 14.5 + it % 20 * 0.005
+                publicLongitude = 121.0 + it / 20 * 0.005
+            }
+        }
+
+        val found = map("west" to 121.0, "south" to 14.5, "east" to 121.1, "north" to 14.6)
+
+        assertEquals(400, found["total"].asInt())
+        assertTrue(found["homes"].size() + found["groups"].size() <= 81)
+    }
+
+    @Test
+    fun `an area narrows the list and the prices`() {
+        home("Inside")
+        home("Outside") { publicLongitude = 123.9 }
+        val area = arrayOf("west" to 121.0, "south" to 14.5, "east" to 121.1, "north" to 14.6)
+
+        assertEquals(listOf("Inside"), titles(*area))
+        assertEquals(1, open("/api/v1/homes", *area)["total"].asInt())
+        assertEquals(1, open("/api/v1/homes/prices", *area)["steps"].values().sumOf { it["homes"].asInt() })
     }
 
     @Test
@@ -276,8 +368,12 @@ class HomeControllerTest : ApiTest() {
             arrayOf("west" to 121, "south" to 15, "east" to 122, "north" to 14),
             arrayOf("west" to 122, "south" to 14, "east" to 121, "north" to 15),
             arrayOf("west" to 121, "south" to "NaN", "east" to 122, "north" to 15),
+            arrayOf("west" to 121, "south" to 14, "east" to "Infinity", "north" to 15),
+            arrayOf("west" to 121, "south" to 14, "east" to 181, "north" to 15),
             arrayOf("west" to 121, "south" to 14, "east" to 122),
-        ).forEach { refused("/api/v1/homes/map", *it) }
+        ).forEach { area ->
+            listOf("/api/v1/homes", "/api/v1/homes/prices", "/api/v1/homes/map").forEach { refused(it, *area) }
+        }
     }
 
     @Test

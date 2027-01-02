@@ -3,6 +3,7 @@ import { addressOf, readSearch, START, toQuery } from "./search";
 
 const everything = {
   place: "1380300000",
+  area: null,
   budget: 30_000,
   bedrooms: 1,
   pets: true,
@@ -44,6 +45,29 @@ test.each([
   ["900000", 50_000],
 ])("a budget of %s becomes %i", (budget, pesos) => {
   expect(readSearch({ budget }).budget).toBe(pesos);
+});
+
+test("an area on the map takes the place of a city", () => {
+  const area = { west: 120.9, south: 14.35, east: 121.123456, north: 14.8 };
+  const address = addressOf({ ...START, area }, "/map");
+
+  expect(address).toBe("/map?budget=25000&area=120.9_14.35_121.12346_14.8");
+  expect(
+    readSearch({ place: "1380300000", area: "120.9_14.35_121.2_14.8" }),
+  ).toEqual({ ...START, area: { ...area, east: 121.2 } });
+});
+
+test.each([
+  "",
+  "here",
+  "121_14_122",
+  "121_14_122_15_16",
+  "122_14_121_15",
+  "121_14_121_15",
+  "121_14_181_15",
+  "121_14_x_15",
+])("the area %j is ignored", (area) => {
+  expect(readSearch({ area })).toEqual(START);
 });
 
 test("a value that appears twice counts once", () => {

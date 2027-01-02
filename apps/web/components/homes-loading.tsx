@@ -23,7 +23,7 @@ export function HomesLoading() {
   );
 }
 
-function PlacePickerShape() {
+export function PlacePickerShape() {
   return (
     <div className="h-15 rounded-full shadow-[0_6px_20px_rgb(0_0_0/0.07)] ring-1 ring-line md:min-w-82" />
   );

@@ -7,6 +7,8 @@ import {
 import { cache } from "react";
 import { type Search, toFilters, toQuery } from "./search";
 
+export type Results = NonNullable<Awaited<ReturnType<typeof browse>>>;
+
 export async function browse(backend: ApiClient, wanted: Search) {
   try {
     const place = await placeOf(backend, wanted);
@@ -16,6 +18,21 @@ export async function browse(backend: ApiClient, wanted: Search) {
       backend.getHomePrices(toFilters(search)),
     ]);
     return { search, place, prices, ...list };
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    return null;
+  }
+}
+
+export async function browseMap(backend: ApiClient, wanted: Search) {
+  try {
+    const place = await placeOf(backend, wanted);
+    const search = { ...wanted, place: place?.code ?? null };
+    const [results, found] = await Promise.all([
+      browse(backend, search),
+      backend.getHomesOnMap(toQuery(search)),
+    ]);
+    return results && { ...results, found };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     return null;

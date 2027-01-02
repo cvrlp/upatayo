@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function HomePage({ params }: Props) {
   return (
-    <PageFrame photosFirst>
+    <PageFrame layout="photos">
       <BackToHomes />
       <Suspense fallback={<HomeLoading />}>
         <Home params={params} />
@@ -64,5 +64,5 @@ async function Home({ params }: Props) {
       </div>
     );
   }
-  return <HomeDetails home={result.home} />;
+  return <HomeDetails home={result.home} mapStyle={setting("MAP_STYLE_URL")} />;
 }

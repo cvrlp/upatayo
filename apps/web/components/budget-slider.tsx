@@ -1,14 +1,19 @@
 "use client";
 
 import type { PriceStepsResponse } from "@upatayo/api-client";
-import { BUDGET, budgetLabel, homesWithin } from "@upatayo/shared";
+import { BUDGET, budgetLabel, homesLabel, homesWithin } from "@upatayo/shared";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { useSearch } from "./search-provider";
-import { budgetTitle, budgetTrack } from "./shapes";
+import { budgetTitle, budgetTitleBesideMap, budgetTrack } from "./shapes";
 
 const MOST_LARGE_DOTS = 24;
 
-export function BudgetSlider({ prices }: { prices: PriceStepsResponse }) {
+interface BudgetSliderProps {
+  prices: PriceStepsResponse;
+  besideMap: boolean;
+}
+
+export function BudgetSlider({ prices, besideMap }: BudgetSliderProps) {
   const { search, slideTo } = useSearch();
   const { budget } = search;
   const label = budgetLabel(budget);
@@ -24,7 +29,7 @@ export function BudgetSlider({ prices }: { prices: PriceStepsResponse }) {
 
   return (
     <section>
-      <h1 className={budgetTitle}>
+      <h1 className={besideMap ? budgetTitleBesideMap : budgetTitle}>
         <span className="inline-block whitespace-nowrap">
           {anyBudget ? "Homes at" : "Homes up to"}
         </span>{" "}
@@ -63,9 +68,7 @@ export function BudgetSlider({ prices }: { prices: PriceStepsResponse }) {
         />
       </div>
       <div className="flex justify-between gap-4 text-[0.9375rem]/normal text-quiet">
-        <strong aria-live="polite">
-          {homes === 1 ? "1 home" : `${homes} homes`}
-        </strong>
+        <strong aria-live="polite">{homesLabel(homes)}</strong>
         <span>Service fee included</span>
       </div>
     </section>

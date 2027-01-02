@@ -83,6 +83,38 @@
           }
         }, {
           "in" : "query",
+          "name" : "west",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "south",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "east",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "north",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
           "name" : "maxMonthlyTotalCentavos",
           "required" : false,
           "schema" : {
@@ -140,38 +172,6 @@
         "operationId" : "getHomesOnMap",
         "parameters" : [ {
           "in" : "query",
-          "name" : "west",
-          "required" : true,
-          "schema" : {
-            "type" : "number",
-            "format" : "double"
-          }
-        }, {
-          "in" : "query",
-          "name" : "south",
-          "required" : true,
-          "schema" : {
-            "type" : "number",
-            "format" : "double"
-          }
-        }, {
-          "in" : "query",
-          "name" : "east",
-          "required" : true,
-          "schema" : {
-            "type" : "number",
-            "format" : "double"
-          }
-        }, {
-          "in" : "query",
-          "name" : "north",
-          "required" : true,
-          "schema" : {
-            "type" : "number",
-            "format" : "double"
-          }
-        }, {
-          "in" : "query",
           "name" : "place",
           "required" : false,
           "schema" : {
@@ -218,6 +218,38 @@
           "schema" : {
             "type" : "string",
             "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "west",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "south",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "east",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "north",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
           }
         }, {
           "in" : "query",
@@ -297,6 +329,38 @@
           "schema" : {
             "type" : "string",
             "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "west",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "south",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "east",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }, {
+          "in" : "query",
+          "name" : "north",
+          "required" : false,
+          "schema" : {
+            "type" : "number",
+            "format" : "double"
           }
         } ],
         "responses" : {
@@ -616,9 +680,43 @@
         },
         "required" : [ "cities", "homes" ]
       },
+      "HomeGroup" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "$ref" : "#/components/schemas/MapArea"
+          },
+          "homes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "latitude" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "longitude" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "area", "homes", "latitude", "longitude" ]
+      },
       "HomeMapResponse" : {
         "type" : "object",
         "properties" : {
+          "area" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MapArea"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/HomeGroup"
+            }
+          },
           "homes" : {
             "type" : "array",
             "items" : {
@@ -630,7 +728,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "homes", "total" ]
+        "required" : [ "groups", "homes", "total" ]
       },
       "HomePageResponse" : {
         "type" : "object",
@@ -797,6 +895,28 @@
           }
         },
         "required" : [ "accountId", "kind", "name", "role" ]
+      },
+      "MapArea" : {
+        "type" : "object",
+        "properties" : {
+          "east" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "north" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "south" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "west" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        },
+        "required" : [ "east", "north", "south", "west" ]
       },
       "MeResponse" : {
         "type" : "object",

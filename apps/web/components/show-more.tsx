@@ -2,9 +2,19 @@
 
 import { quietButton } from "@upatayo/web-ui";
 import Link, { useLinkStatus } from "next/link";
-import { addressOf, MOST_PAGES, type Search } from "@/lib/search";
+import {
+  addressOf,
+  MOST_PAGES,
+  type Search,
+  type SearchPath,
+} from "@/lib/search";
 
-export function ShowMore({ search }: { search: Search }) {
+interface ShowMoreProps {
+  search: Search;
+  path: SearchPath;
+}
+
+export function ShowMore({ search, path }: ShowMoreProps) {
   if (search.pages >= MOST_PAGES) {
     return (
       <p className="mt-12 text-center text-lg/normal text-quiet">
@@ -16,7 +26,7 @@ export function ShowMore({ search }: { search: Search }) {
     <div className="mt-12 text-center">
       <Link
         className={quietButton}
-        href={addressOf({ ...search, pages: search.pages + 1 })}
+        href={addressOf({ ...search, pages: search.pages + 1 }, path)}
         replace
         scroll={false}
         prefetch={false}

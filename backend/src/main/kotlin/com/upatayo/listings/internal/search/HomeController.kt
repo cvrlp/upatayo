@@ -34,6 +34,14 @@ data class HomeFilters(
 
     @field:DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     val availableBy: LocalDate? = null,
+
+    val west: Double? = null,
+
+    val south: Double? = null,
+
+    val east: Double? = null,
+
+    val north: Double? = null,
 )
 
 data class HomeCard(
@@ -56,7 +64,9 @@ data class PriceStepsResponse(val steps: List<PriceStep>, val above: Int, val ch
 
 data class HomePoint(val id: UUID, val latitude: Double, val longitude: Double, val monthlyTotalCentavos: Long)
 
-data class HomeMapResponse(val homes: List<HomePoint>, val total: Int)
+data class HomeGroup(val latitude: Double, val longitude: Double, val homes: Int, val area: MapArea)
+
+data class HomeMapResponse(val area: MapArea?, val homes: List<HomePoint>, val groups: List<HomeGroup>, val total: Int)
 
 data class HomeDirectoryResponse(val homes: List<UUID>, val cities: List<String>)
 
@@ -99,13 +109,9 @@ class HomeController(private val search: HomeSearch) {
 
     @GetMapping("/api/v1/homes/map")
     fun getHomesOnMap(
-        @RequestParam west: Double,
-        @RequestParam south: Double,
-        @RequestParam east: Double,
-        @RequestParam north: Double,
         @Valid @ParameterObject filters: HomeFilters,
         @RequestParam @PositiveOrZero @Max(HIGHEST_BUDGET) maxMonthlyTotalCentavos: Long?,
-    ): HomeMapResponse = search.onMap(MapArea(west, south, east, north), filters, maxMonthlyTotalCentavos)
+    ): HomeMapResponse = search.onMap(filters, maxMonthlyTotalCentavos)
 
     @GetMapping("/api/v1/homes/directory")
     fun getHomeDirectory(): HomeDirectoryResponse = search.directory()

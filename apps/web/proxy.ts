@@ -5,7 +5,10 @@ import { openHome } from "@/lib/home";
 import { setting } from "@/lib/settings";
 
 export async function proxy(request: NextRequest) {
-  const policy = contentPolicy({ loginServer: setting("LOGIN_ISSUER") });
+  const policy = contentPolicy({
+    loginServer: setting("LOGIN_ISSUER"),
+    mapServer: setting("MAP_STYLE_URL"),
+  });
 
   const response = (await isForGoneHome(request))
     ? NextResponse.rewrite(new URL("/homes/gone", request.url), { request })

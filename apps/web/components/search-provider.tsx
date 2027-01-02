@@ -10,7 +10,7 @@ import {
   useState,
   useTransition,
 } from "react";
-import { addressOf, type Search } from "@/lib/search";
+import { addressOf, type Search, type SearchPath } from "@/lib/search";
 
 const PAUSE_AFTER_SLIDING = 150;
 
@@ -25,10 +25,15 @@ const SearchContext = createContext<SearchControls | null>(null);
 
 interface SearchProviderProps {
   current: Search;
+  path: SearchPath;
   children: ReactNode;
 }
 
-export function SearchProvider({ current, children }: SearchProviderProps) {
+export function SearchProvider({
+  current,
+  path,
+  children,
+}: SearchProviderProps) {
   const router = useRouter();
   const [wanted, setWanted] = useState<Search | null>(null);
   const [loading, startTransition] = useTransition();
@@ -54,10 +59,10 @@ export function SearchProvider({ current, children }: SearchProviderProps) {
 
   function change(changes: Partial<Search>) {
     const next = want(changes);
-    const scroll = next.place !== search.place;
+    const scroll = next.place !== search.place || next.area !== search.area;
     startTransition(() => {
       setWanted(null);
-      router.push(addressOf(next), { scroll });
+      router.push(addressOf(next, path), { scroll });
     });
   }
 
@@ -67,7 +72,7 @@ export function SearchProvider({ current, children }: SearchProviderProps) {
       stopWaiting();
       startTransition(() => {
         setWanted(null);
-        router.replace(addressOf(next), { scroll: false });
+        router.replace(addressOf(next, path), { scroll: false });
       });
     };
     waiting.current = show;

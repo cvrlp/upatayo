@@ -12,10 +12,16 @@ import com.upatayo.listings.internal.photos.Photos
 import com.upatayo.listings.internal.places.PlaceLevel
 import org.jooq.Condition
 import org.jooq.DSLContext
+import org.jooq.Field
+import org.jooq.Record
 import org.jooq.impl.DSL.and
+import org.jooq.impl.DSL.anyValue
+import org.jooq.impl.DSL.avg
 import org.jooq.impl.DSL.count
 import org.jooq.impl.DSL.field
+import org.jooq.impl.DSL.floor
 import org.jooq.impl.DSL.inline
+import org.jooq.impl.DSL.max
 import org.jooq.impl.DSL.min
 import org.jooq.impl.DSL.noCondition
 import org.jooq.impl.DSL.row
@@ -30,7 +36,8 @@ import java.util.UUID
 data class MapArea(val west: Double, val south: Double, val east: Double, val north: Double) {
 
     init {
-        if (!(west <= east && south <= north)) throw MapAreaNotPossibleException()
+        val fitsOnEarth = west >= -180 && east <= 180 && south >= -90 && north <= 90
+        if (!(fitsOnEarth && west <= east && south <= north)) throw MapAreaNotPossibleException()
     }
 }
 
@@ -38,7 +45,7 @@ class MapAreaNotPossibleException : ErrorResponseException(HttpStatus.BAD_REQUES
 
     init {
         setTitle("Map area not possible")
-        setDetail("West must come before east, and south before north.")
+        setDetail("Give all four sides, with west before east and south before north.")
     }
 }
 
@@ -60,6 +67,12 @@ class HomeSearch(
 
     private val isLive = LISTING.STATUS.eq(inline(ListingStatus.PUBLISHED.name))
     private val newestFirst = listOf(LISTING.PUBLISHED_AT.desc(), LISTING.ID.desc())
+
+    private val west = min(LISTING.PUBLIC_LONGITUDE)
+    private val south = min(LISTING.PUBLIC_LATITUDE)
+    private val east = max(LISTING.PUBLIC_LONGITUDE)
+    private val north = max(LISTING.PUBLIC_LATITUDE)
+    private val areaOfHomes = listOf(west, south, east, north)
 
     fun find(filters: HomeFilters, budget: Long?, after: UUID?): HomePageResponse {
         val matches = matching(filters, budget)
@@ -102,18 +115,43 @@ class HomeSearch(
         )
     }
 
-    fun onMap(area: MapArea, filters: HomeFilters, budget: Long?): HomeMapResponse {
+    fun onMap(filters: HomeFilters, budget: Long?): HomeMapResponse {
         val matches = matching(filters, budget)
-            .and(LISTING.PUBLIC_LATITUDE.between(area.south, area.north))
-            .and(LISTING.PUBLIC_LONGITUDE.between(area.west, area.east))
+        val visibleArea = filters.area()
+        val area = visibleArea
+            ?: areaAround(matches)
+            ?: return HomeMapResponse(area = null, homes = emptyList(), groups = emptyList(), total = 0)
 
-        val homes = db.selectFrom(LISTING)
+        val cells = if (visibleArea == null) CELLS_ACROSS_HOMES else CELLS_ACROSS_MAP
+        val cell = maxOf(area.east - area.west, area.north - area.south, SMALLEST_AREA) / cells
+        val row = cellOf(LISTING.PUBLIC_LATITUDE, from = area.south, cell)
+        val column = cellOf(LISTING.PUBLIC_LONGITUDE, from = area.west, cell)
+        val homes = count()
+        val latitude = avg(LISTING.PUBLIC_LATITUDE)
+        val longitude = avg(LISTING.PUBLIC_LONGITUDE)
+        val id = anyValue(LISTING.ID)
+        val rent = min(LISTING.RENT_CENTAVOS)
+
+        val (single, several) = db.select(areaOfHomes + listOf(homes, latitude, longitude, id, rent))
+            .from(LISTING)
             .where(matches)
-            .orderBy(newestFirst)
-            .limit(HOMES_ON_MAP)
-            .fetch { HomePoint(it.id!!, it.publicLatitude!!, it.publicLongitude!!, totalOf(it.rentCentavos!!)) }
-        return HomeMapResponse(homes, total = db.fetchCount(LISTING, matches))
+            .groupBy(row, column)
+            .orderBy(row.desc(), column)
+            .fetch()
+            .partition { it[homes] == 1 }
+
+        return HomeMapResponse(
+            area = area,
+            homes = single.map { HomePoint(it[id]!!, it[south]!!, it[west]!!, totalOf(it[rent]!!)) },
+            groups = several.map {
+                HomeGroup(it[latitude].toDouble(), it[longitude].toDouble(), it[homes], it.toArea())
+            },
+            total = single.size + several.sumOf { it[homes] },
+        )
     }
+
+    private fun cellOf(position: Field<Double?>, from: Double, size: Double) =
+        floor(position.minus(inline(from)).div(inline(size)))
 
     fun directory() = HomeDirectoryResponse(
         homes = db.select(LISTING.ID)
@@ -174,8 +212,28 @@ class HomeSearch(
             filters.minFloorArea?.let { LISTING.FLOOR_AREA_SQM.ge(it) },
             filters.availableBy?.let { LISTING.AVAILABLE_FROM.le(it.coerceIn(possibleDates)) },
             budget?.let { LISTING.RENT_CENTAVOS.le(fees.highestRentWithin(it)) },
+            filters.area()?.let(::within),
         ),
     )
+
+    private fun HomeFilters.area(): MapArea? {
+        val sides = listOfNotNull(west, south, east, north)
+        if (sides.isEmpty()) return null
+        if (sides.size < SIDES) throw MapAreaNotPossibleException()
+        return MapArea(sides[0], sides[1], sides[2], sides[3])
+    }
+
+    private fun within(area: MapArea): Condition = LISTING.PUBLIC_LATITUDE.between(area.south, area.north)
+        .and(LISTING.PUBLIC_LONGITUDE.between(area.west, area.east))
+
+    private fun areaAround(matches: Condition): MapArea? = db.select(areaOfHomes)
+        .from(LISTING)
+        .where(matches)
+        .fetchSingle()
+        .takeIf { it[west] != null }
+        ?.toArea()
+
+    private fun Record.toArea() = MapArea(this[west]!!, this[south]!!, this[east]!!, this[north]!!)
 
     private fun inside(place: String): Condition = LISTING.BARANGAY_CODE.`in`(
         select(PLACE.CODE)
@@ -210,7 +268,10 @@ class HomeSearch(
 
     private companion object {
         const val HOMES_ON_PAGE = 24
-        const val HOMES_ON_MAP = 200
+        const val CELLS_ACROSS_MAP = 8
+        const val CELLS_ACROSS_HOMES = 5
+        const val SMALLEST_AREA = 0.001
+        const val SIDES = 4
         const val HOMES_IN_DIRECTORY = 45_000
         const val PHOTOS_ON_CARD = 5
         const val TWO_OR_MORE = 2

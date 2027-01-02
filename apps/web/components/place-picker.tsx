@@ -48,15 +48,17 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
   const [query, setQuery] = useState("");
   const { places, failed, upToDate } = useFoundPlaces(query.trim());
 
+  const chosen = place ? toChoice(place) : everywhere;
+
   return (
     <Combobox.Root
       items={places?.map(toChoice) ?? popularPlaces}
       filter={null}
       autoHighlight
-      value={place ? toChoice(place) : everywhere}
+      value={search.area ? null : chosen}
       isItemEqualToValue={(item, value) => item.code === value.code}
       onValueChange={(choice) => {
-        if (choice) change({ place: choice.code });
+        if (choice) change({ place: choice.code, area: null });
       }}
       inputValue={query}
       onInputValueChange={setQuery}
@@ -67,7 +69,7 @@ export function PlacePicker({ place }: { place: PlaceResponse | null }) {
       >
         <span className="min-w-0 flex-1">
           <b className="block truncate leading-[1.3] font-semibold">
-            {place?.label ?? everywhere.label}
+            {search.area ? "Map area" : chosen.label}
           </b>
           <small className="block truncate text-sm/[1.35] text-quiet">
             {search.budget >= BUDGET.max

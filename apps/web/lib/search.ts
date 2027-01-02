@@ -1,8 +1,11 @@
-import type { HomeFilters, HomeSearch } from "@upatayo/api-client";
+import type { HomeFilters, HomeSearch, MapArea } from "@upatayo/api-client";
 import { BUDGET } from "@upatayo/shared";
+
+export type SearchPath = "/" | "/map";
 
 export interface Search {
   place: string | null;
+  area: MapArea | null;
   budget: number;
   bedrooms: number | null;
   pets: boolean;
@@ -16,6 +19,7 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 export const START: Search = {
   place: null,
+  area: null,
   budget: 25_000,
   bedrooms: null,
   pets: false,
@@ -41,13 +45,15 @@ export function readSearch(params: SearchParams): Search {
   const number = (name: string) =>
     /^\d{1,9}$/.test(text(name)) ? Number(text(name)) : null;
 
+  const area = readArea(text("area"));
   const place = text("place");
   const budget = number("budget");
   const bedrooms = number("bedrooms");
   const availableBy = text("moveIn");
 
   return {
-    place: /^\d{10}$/.test(place) ? place : null,
+    place: !area && /^\d{10}$/.test(place) ? place : null,
+    area,
     budget: budget === null ? START.budget : onSlider(budget),
     bedrooms: bedrooms === null ? null : Math.min(bedrooms, TWO_OR_MORE),
     pets: text("pets") === "1",
@@ -58,7 +64,7 @@ export function readSearch(params: SearchParams): Search {
   };
 }
 
-export function addressOf(search: Search): string {
+export function addressOf(search: Search, path: SearchPath = "/"): string {
   const params = new URLSearchParams();
   if (search.place) params.set("place", search.place);
   params.set("budget", `${search.budget}`);
@@ -67,8 +73,9 @@ export function addressOf(search: Search): string {
   if (search.furnished) params.set("furnished", "1");
   if (search.minFloorArea) params.set("size", `${search.minFloorArea}`);
   if (search.availableBy) params.set("moveIn", search.availableBy);
+  if (search.area) params.set("area", writeArea(search.area));
   if (search.pages > 1) params.set("pages", `${search.pages}`);
-  return `/?${params}`;
+  return `${path}?${params}`;
 }
 
 export function placeAddress(place: string | null): string {
@@ -78,6 +85,7 @@ export function placeAddress(place: string | null): string {
 export function toFilters(search: Search): HomeFilters {
   return {
     ...(search.place && { place: search.place }),
+    ...search.area,
     ...(search.bedrooms !== null && { bedrooms: search.bedrooms }),
     ...(search.pets && { pets: true }),
     ...(search.furnished && { furnished: true }),
@@ -92,6 +100,23 @@ export function toQuery(search: Search): HomeSearch {
     ...toFilters(search),
     ...(!anyBudget && { maxMonthlyTotalCentavos: search.budget * 100 }),
   };
+}
+
+function readArea(text: string): MapArea | null {
+  const [west, south, east, north, ...others] = text.split("_").map(Number);
+  if (others.length > 0 || west === undefined || south === undefined)
+    return null;
+  if (east === undefined || north === undefined) return null;
+
+  const fitsOnEarth =
+    west >= -180 && east <= 180 && south >= -90 && north <= 90;
+  return fitsOnEarth && west < east && south < north
+    ? { west, south, east, north }
+    : null;
+}
+
+function writeArea({ west, south, east, north }: MapArea): string {
+  return [west, south, east, north].map((side) => +side.toFixed(5)).join("_");
 }
 
 function onSlider(pesos: number): number {

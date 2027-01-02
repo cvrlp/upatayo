@@ -9,10 +9,15 @@ export const securityHeaders = Object.entries({
 
 interface ContentPolicyOptions {
   loginServer: string;
+  mapServer?: string;
   nonce?: string;
 }
 
-export function contentPolicy({ loginServer, nonce }: ContentPolicyOptions) {
+export function contentPolicy({
+  loginServer,
+  mapServer,
+  nonce,
+}: ContentPolicyOptions) {
   const scripts = nonce
     ? `'nonce-${nonce}' 'strict-dynamic'`
     : "'self' 'unsafe-inline'";
@@ -23,6 +28,12 @@ export function contentPolicy({ loginServer, nonce }: ContentPolicyOptions) {
     `script-src ${scripts}${isDevelopment ? " 'unsafe-eval'" : ""}`,
     "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
+    ...(mapServer
+      ? [
+          `connect-src 'self' ${new URL(mapServer).origin}`,
+          "img-src 'self' blob: data:",
+        ]
+      : []),
     "object-src 'none'",
     "base-uri 'none'",
     `form-action 'self' ${new URL(loginServer).origin}`,

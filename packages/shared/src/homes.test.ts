@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bedroomsLabel, homeSummary } from "./index";
+import { bedroomsLabel, homeSummary, homesLabel } from "./index";
 
 test.each([
   [0, "Studio"],
@@ -17,4 +17,13 @@ test.each([
   const home = { bedrooms: 1, floorAreaSqm: 52, furnishing };
 
   expect(homeSummary(home)).toBe(summary);
+});
+
+test.each([
+  [0, "0 homes"],
+  [1, "1 home"],
+  [12, "12 homes"],
+  [300_013, "300,013 homes"],
+])("a count of %i is %s", (homes, label) => {
+  expect(homesLabel(homes)).toBe(label);
 });
