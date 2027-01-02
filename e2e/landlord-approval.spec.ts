@@ -13,6 +13,7 @@ import {
   section,
   sendButton,
   sendForApproval,
+  sendId,
   signIn,
   startAccount,
   tabTo,
@@ -48,7 +49,8 @@ test("everything that is missing is shown when a home is sent", async ({
   }
   await expect(main(page).getByRole("alert")).toHaveText([
     "Add at least 3 photos.",
-    "Check the parts in red, then send it again.",
+    "Add proof that you may rent this home out.",
+    "Check the parts in red, then send it again. We need your ID first. Send your ID",
   ]);
   await expect(section(page, "Status")).toContainText("Draft");
 
@@ -58,9 +60,21 @@ test("everything that is missing is shown when a home is sent", async ({
   await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
 });
 
-test("a pin that is missing leads to the map", async ({ page }) => {
+test("a finished home waits for the ID of its landlord", async ({ page }) => {
   await signIn(page, landlord);
   finishedHome = await addFinishedHome(page, "Flat by the sea");
+
+  await sendButton(page).click();
+  const alert = main(page).getByRole("alert").last();
+  await expect(alert).toHaveText("We need your ID first. Send your ID");
+  await alert.getByRole("link", { name: "Send your ID" }).click();
+  await expect(page).toHaveURL(`${website}/landlord/verification`);
+
+  await sendId(page);
+});
+
+test("a pin that is missing leads to the map", async ({ page }) => {
+  await signIn(page, landlord, `/landlord/homes/${finishedHome}`);
   const address = section(page, "Address");
   await address.getByRole("combobox", { name: "Barangay" }).click();
   await page.getByRole("option").nth(1).click();

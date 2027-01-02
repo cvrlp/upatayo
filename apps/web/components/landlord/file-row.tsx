@@ -1,7 +1,7 @@
 import type { DocumentResponse } from "@upatayo/api-client";
+import { PdfIcon, PictureIcon } from "@upatayo/web-ui";
 import type { ReactNode } from "react";
 import type { UploadItem } from "@/lib/upload-list";
-import { PdfIcon, PictureIcon } from "../icons";
 import { UploadProgress } from "./upload-progress";
 
 const day = new Intl.DateTimeFormat("en-PH", {

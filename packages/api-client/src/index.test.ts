@@ -134,6 +134,31 @@ test("passes IDs and proof on to their own addresses", async () => {
   expect(received.body).toBe("a file");
 });
 
+test("opens a file as it is, or says why not", async () => {
+  const api = createApiClient({
+    baseUrl,
+    getAccessToken: async () => "token-1",
+  });
+  reply = { status: 200, type: "application/pdf", body: "%PDF-1.7" };
+
+  const proof = await api.openHomeProof("home-1", "file-1");
+  expect(received.url).toBe("/api/v1/admin/homes/home-1/proof/file-1");
+  expect(received.headers.authorization).toBe("Bearer token-1");
+  expect(proof.headers.get("content-type")).toBe("application/pdf");
+  expect(await proof.text()).toBe("%PDF-1.7");
+
+  await api.openIdentityDocument("account-1", "file-1");
+  expect(received.url).toBe(
+    "/api/v1/admin/landlords/account-1/documents/file-1",
+  );
+
+  reply = { status: 404, body: JSON.stringify({ title: "File not found" }) };
+  await expect(api.openHomeProof("home-1", "file-1")).rejects.toMatchObject({
+    status: 404,
+    message: "File not found",
+  });
+});
+
 test("says why the backend refused", async () => {
   reply = {
     status: 400,

@@ -1,7 +1,7 @@
-import { PageTitle, quietButton, Unavailable } from "@upatayo/web-ui";
+import { PageTitle, Unavailable } from "@upatayo/web-ui";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
+import { MoreWaiting } from "@/components/more-waiting";
 import { WaitingList } from "@/components/waiting-list";
 import { openReviews } from "@/lib/homes";
 import { waitingLabel } from "@/lib/labels";
@@ -26,20 +26,14 @@ async function Reviews({ searchParams }: Props) {
   const { homes, total, next } = reviews;
   return (
     <>
-      <PageTitle>{waitingLabel(total)}</PageTitle>
+      <PageTitle>{waitingLabel(total, "home")}</PageTitle>
       {homes.length > 0 && <WaitingList homes={homes} />}
-      <nav className="mt-9 flex gap-3" aria-label="More waiting homes">
-        {after && (
-          <Link className={quietButton} href="/reviews">
-            Oldest homes
-          </Link>
-        )}
-        {next && (
-          <Link className={quietButton} href={`/reviews?after=${next}`}>
-            Newer homes
-          </Link>
-        )}
-      </nav>
+      <MoreWaiting
+        path="/reviews"
+        things="homes"
+        isFirstPage={!after}
+        next={next}
+      />
     </>
   );
 }

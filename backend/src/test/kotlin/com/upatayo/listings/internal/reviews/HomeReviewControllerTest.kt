@@ -97,7 +97,7 @@ class HomeReviewControllerTest : LandlordTest() {
         assertEquals(1, opened["revision"].asInt())
         assertEquals("Cruz Rentals", opened["landlordName"].asString())
         assertEquals(read(home).submittedAt!!.toInstant(), opened.sentAt())
-        assertEquals("NOT_SENT", opened["landlordVerification"].asString())
+        assertEquals("VERIFIED", opened["landlordVerification"].asString())
         assertTrue(opened["lastApproved"].isNull)
         assertEquals(404, asAdmin(GET, "$ADMIN_HOMES/${UUID.randomUUID()}").status)
     }
@@ -116,6 +116,24 @@ class HomeReviewControllerTest : LandlordTest() {
         val found = send(GET, "/api/v1/homes", person = null).body()
         assertEquals(listOf(home), found.cards().map { it.id() })
         assertEquals(0, waiting()["total"].asInt())
+    }
+
+    @Test
+    fun `a home is approved only after the ID of its landlord`() {
+        val home = waitingHome()
+        val account = read(home).landlordAccountId
+
+        listOf("NOT_SENT", "WAITING", "RETURNED").forEach { state ->
+            setIdentity(account, state)
+            val reply = approve(home)
+            assertEquals(409, reply.status, state)
+            assertEquals("Approve the ID of this landlord first.", reply.body()["detail"].asString())
+        }
+        assertEquals("IN_REVIEW", statusOf(home))
+        assertEquals(emptyList(), entriesOf("HOME", home))
+
+        setIdentity(account, "VERIFIED")
+        assertEquals(200, approve(home).status)
     }
 
     @Test
@@ -349,7 +367,7 @@ class HomeReviewControllerTest : LandlordTest() {
     private fun waitingHome(change: ListingRecord.() -> Unit = {}) = liveHome {
         status = "IN_REVIEW"
         change()
-    }
+    }.also(::addProof)
 
     private fun waiting(after: String? = null) =
         asAdmin(GET, "/api/v1/admin/home-reviews" + after?.let { "?after=$it" }.orEmpty()).body()

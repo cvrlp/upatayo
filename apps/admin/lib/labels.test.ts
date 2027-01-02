@@ -8,11 +8,14 @@ import {
 } from "./labels";
 
 test.each([
-  [0, "No homes are waiting"],
-  [1, "1 home is waiting"],
-  [1_200, "1,200 homes are waiting"],
-])("%i waiting homes", (homes, label) => {
-  expect(waitingLabel(homes)).toBe(label);
+  [0, "home", "No homes are waiting"],
+  [1, "home", "1 home is waiting"],
+  [1_200, "home", "1,200 homes are waiting"],
+  [0, "landlord", "No landlords are waiting"],
+  [1, "landlord", "1 landlord is waiting"],
+  [2, "landlord", "2 landlords are waiting"],
+] as const)("%i waiting: %s", (count, what, label) => {
+  expect(waitingLabel(count, what)).toBe(label);
 });
 
 test("days and times are those of Manila", () => {

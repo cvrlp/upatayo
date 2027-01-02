@@ -8,15 +8,14 @@ import {
   sampleFiles,
   section,
   sendForApproval,
-  signIn,
   startAccount,
+  startAccountWithId,
   tabTo,
   updateOne,
   website,
 } from "./landlord";
 import { expect, test } from "./test";
 
-const landlord = newLandlord();
 const uploads = "**/api/uploads/**";
 const idPage = "/landlord/verification";
 
@@ -34,87 +33,49 @@ async function addFiles(page: Page, ...names: string[]) {
   await expect(deleteButtons(page)).toHaveCount(before + names.length);
 }
 
-function decide(change: string) {
-  updateOne(
-    `update identity.verification set decided_at = now(), ${change} where landlord_account_id = ${accountOf(landlord.email)}`,
-  );
-}
-
 const accountOf = (email: string) =>
   `(select landlord_account_id from identity.landlord_member join identity.user_account on user_account.id = user_id where email = '${email}')`;
 
-test.describe("one landlord", () => {
-  test.describe.configure({ mode: "serial" });
+test("a landlord sends an ID", async ({ page }) => {
+  await startAccount(page, newLandlord());
+  await main(page).getByRole("link", { name: "Send your ID" }).click();
+  await expect(page).toHaveURL(website + idPage);
+  await expect(status(page)).toContainText("Not sent");
+  await expect(main(page)).toContainText(
+    "Only our review team can open your files.",
+  );
 
-  test("a landlord sends an ID", async ({ page }) => {
-    await startAccount(page, landlord);
-    await main(page).getByRole("link", { name: "Send your ID" }).click();
-    await expect(page).toHaveURL(website + idPage);
-    await expect(status(page)).toContainText("Not sent");
-    await expect(main(page)).toContainText(
-      "Only our review team can open your files.",
-    );
+  await sendButton(page).click();
+  await expect(main(page).getByText("Add a photo of your ID.")).toBeVisible();
+  await expect(chooseFiles(page)).toBeFocused();
 
-    await sendButton(page).click();
-    await expect(main(page).getByText("Add a photo of your ID.")).toBeVisible();
-    await expect(chooseFiles(page)).toBeFocused();
+  await addFiles(page, "bay-1", "bay-2");
+  await expect(main(page).getByText("Add a photo of your ID.")).toBeHidden();
+  await expect(files(page)).toContainText(["bay-1.jpg", "bay-2.jpg"]);
+  await expect(chooseFiles(page)).toBeHidden();
+  await main(page).getByRole("button", { name: "Delete file 1" }).click();
+  await expect(deleteButtons(page)).toHaveCount(1);
+  await expect(files(page)).toContainText(["bay-2.jpg"]);
+  await expect(deleteButtons(page)).toBeFocused();
 
-    await addFiles(page, "bay-1", "bay-2");
-    await expect(main(page).getByText("Add a photo of your ID.")).toBeHidden();
-    await expect(files(page)).toContainText(["bay-1.jpg", "bay-2.jpg"]);
-    await expect(chooseFiles(page)).toBeHidden();
-    await main(page).getByRole("button", { name: "Delete file 1" }).click();
-    await expect(deleteButtons(page)).toHaveCount(1);
-    await expect(files(page)).toContainText(["bay-2.jpg"]);
-    await expect(deleteButtons(page)).toBeFocused();
+  await page.reload();
+  await expect(files(page)).toContainText([/^Photo/]);
+  await main(page).getByRole("link", { name: "Your homes" }).click();
+  await expect(page).toHaveURL(`${website}/landlord`);
+  await expect(main(page)).toContainText(
+    "We need your ID before you can send a home for approval.",
+  );
+  await page.goBack();
 
-    await page.reload();
-    await expect(files(page)).toContainText([/^Photo/]);
-    await main(page).getByRole("link", { name: "Your homes" }).click();
-    await expect(main(page)).toContainText("We have not received your ID yet.");
-    await page.goBack();
-
-    await sendButton(page).click();
-    await expect(status(page)).toContainText("Waiting for approval");
-    await expect(status(page)).toBeFocused();
-    await expect(files(page)).toHaveCount(1);
-    await expect(deleteButtons(page)).toHaveCount(0);
-    await expect(chooseFiles(page)).toBeHidden();
-    await expect(sendButton(page)).toBeHidden();
-    await main(page).getByRole("link", { name: "Your homes" }).click();
-    await expect(main(page)).toContainText("We are checking your ID.");
-  });
-
-  test("an ID that was sent back says why and is sent again", async ({
-    page,
-  }) => {
-    decide("status = 'RETURNED', reason = 'The name is hard to read.'");
-    await signIn(page, landlord);
-    await expect(main(page)).toContainText("We sent your ID back to you.");
-    await main(page).getByRole("link", { name: "See why" }).click();
-    await expect(status(page)).toContainText("The name is hard to read.");
-
-    await main(page).getByRole("button", { name: "Delete file 1" }).click();
-    await expect(files(page)).toHaveCount(0);
-    await expect(chooseFiles(page)).toBeFocused();
-    await addFiles(page, "bay-3");
-    await sendButton(page).click();
-
-    await expect(status(page)).toContainText("Waiting for approval");
-    await expect(status(page)).not.toContainText("The name is hard to read.");
-  });
-
-  test("an ID that was checked needs nothing more", async ({ page }) => {
-    decide("status = 'VERIFIED'");
-    await signIn(page, landlord);
-    await expect(main(page)).toContainText("We have checked your ID.");
-
-    await page.goto(website + idPage);
-
-    await expect(status(page)).toContainText("Checked");
-    await expect(deleteButtons(page)).toHaveCount(0);
-    await expect(sendButton(page)).toBeHidden();
-  });
+  await sendButton(page).click();
+  await expect(status(page)).toContainText("Waiting for approval");
+  await expect(status(page)).toBeFocused();
+  await expect(files(page)).toHaveCount(1);
+  await expect(deleteButtons(page)).toHaveCount(0);
+  await expect(chooseFiles(page)).toBeHidden();
+  await expect(sendButton(page)).toBeHidden();
+  await main(page).getByRole("link", { name: "Your homes" }).click();
+  await expect(main(page)).toContainText("We are checking your ID.");
 });
 
 test("an ID is sent on a phone with only a keyboard", async ({ page }) => {
@@ -206,7 +167,7 @@ test("only the owner of the account can send an ID", async ({ page }) => {
 test("proof is added to a home and stays while we check it", async ({
   page,
 }) => {
-  await startAccount(page, newLandlord());
+  await startAccountWithId(page, newLandlord());
   await addFinishedHome(page, "House with a garden");
   const proof = section(page, "Proof");
   const controls = proof.getByRole("button", { name: /^Delete file/ });
@@ -214,7 +175,6 @@ test("proof is added to a home and stays while we check it", async ({
     "Only our review team can open your files.",
   );
 
-  await proof.getByLabel("Add files").setInputFiles([pdf("title.pdf")]);
   await expect(controls).toHaveCount(1);
   await proof.getByLabel("Add files").setInputFiles(sampleFiles("glass-3"));
   await expect(controls).toHaveCount(2);

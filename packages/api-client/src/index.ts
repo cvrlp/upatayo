@@ -5,6 +5,7 @@ import { createClient, createConfig } from "./generated/client";
 export { ApiError } from "./api-error";
 export type {
   AdminHomeResponse,
+  AdminLandlordResponse,
   AdminMeResponse,
   ApprovedVersion,
   CreateLandlordAccountRequest,
@@ -24,6 +25,8 @@ export type {
   LandlordHomePageResponse,
   LandlordHomeResponse,
   LandlordMembership,
+  LandlordReviewCard,
+  LandlordReviewPageResponse,
   MapArea,
   MeResponse,
   PhotoResponse,
@@ -82,6 +85,30 @@ export function createApiClient({ baseUrl, getAccessToken }: ApiClientOptions) {
       bodyOf(backend.returnHome({ client, path: { id }, body })),
     removeHomeAsAdmin: (id: string, body: backend.RemoveHomeRequest) =>
       bodyOf(backend.removeHomeAsAdmin({ client, path: { id }, body })),
+    openHomeProof: (id: string, documentId: string) =>
+      fileOf(
+        backend.openHomeProof({
+          client,
+          path: { id, documentId },
+          parseAs: "stream",
+        }),
+      ),
+    getLandlordReviews: (after?: string) =>
+      bodyOf(backend.getLandlordReviews({ client, query: { after } })),
+    getLandlordForAdmin: (id: string) =>
+      bodyOf(backend.getLandlordForAdmin({ client, path: { id } })),
+    approveLandlord: (id: string, body: backend.ApproveLandlordRequest) =>
+      bodyOf(backend.approveLandlord({ client, path: { id }, body })),
+    returnLandlord: (id: string, body: backend.ReturnLandlordRequest) =>
+      bodyOf(backend.returnLandlord({ client, path: { id }, body })),
+    openIdentityDocument: (id: string, documentId: string) =>
+      fileOf(
+        backend.openIdentityDocument({
+          client,
+          path: { id, documentId },
+          parseAs: "stream",
+        }),
+      ),
     createLandlordAccount: (body: backend.CreateLandlordAccountRequest) =>
       bodyOf(backend.createLandlordAccount({ client, body })),
     getLandlordAccount: (id: string) =>
@@ -218,4 +245,10 @@ async function bodyOf<T>(call: Promise<Reply<T>>): Promise<T> {
     errors,
     detail,
   );
+}
+
+async function fileOf(call: Promise<Reply<unknown>>): Promise<Response> {
+  await bodyOf(call);
+  const { response } = await call;
+  return response as Response;
 }

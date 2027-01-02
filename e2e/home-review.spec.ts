@@ -1,10 +1,11 @@
 import type { Page } from "@playwright/test";
 import {
   adminSite,
-  approve,
+  approveLandlordOf,
   decide,
   openAdminSite,
   openAsAdmin,
+  openWaiting,
   removeAsAdmin,
 } from "./admin";
 import {
@@ -19,7 +20,7 @@ import {
   section,
   sendForApproval,
   signIn,
-  startAccount,
+  startAccountWithId,
   takeOffline,
   website,
 } from "./landlord";
@@ -50,7 +51,7 @@ test("the review pages are only for admins", async ({ request }) => {
 });
 
 test("a new home is checked and sent back with a reason", async ({ page }) => {
-  await startAccount(page, landlord);
+  await startAccountWithId(page, landlord);
   home = await addFinishedHome(page, title);
   await sendForApproval(page);
 
@@ -58,16 +59,7 @@ test("a new home is checked and sent back with a reason", async ({ page }) => {
   await main(page)
     .getByRole("link", { name: /homes? (is|are) waiting/ })
     .click();
-  const rows = main(page).getByRole("listitem");
-  const row = rows.filter({ hasText: title });
-  await expect(rows.first()).toBeVisible();
-  while (!(await row.count())) {
-    const newer = page.getByRole("link", { name: "Newer homes" });
-    const path = await newer.getAttribute("href");
-    await newer.click();
-    await expect(page).toHaveURL(`${adminSite}${path}`);
-    await expect(rows.first()).toBeVisible();
-  }
+  const row = await openWaiting(page, title);
   await expect(row).toContainText("New");
   await row.getByRole("link").click();
 
@@ -81,6 +73,17 @@ test("a new home is checked and sent back with a reason", async ({ page }) => {
   await expect(address).toContainText("12 Example Street");
   await address.scrollIntoViewIfNeeded();
   await expect(address.getByRole("region", { name: "Map" })).toBeVisible();
+
+  await expect(status).toContainText(
+    "Approve the ID of this landlord before you approve this home.",
+  );
+  await expect(
+    main(page).getByRole("button", { name: "Approve" }),
+  ).toBeHidden();
+  const proof = section(page, "Proof");
+  const download = page.waitForEvent("download");
+  await proof.getByRole("link", { name: "Download file 1" }).click();
+  expect(await (await download).failure()).toBeNull();
 
   const images = section(page, "Photos").getByRole("img");
   await expect(images).toHaveCount(3);
@@ -126,7 +129,11 @@ test("a fixed home is approved and everyone can see it", async ({
   await save(page);
   await sendForApproval(page);
 
-  await approve(page, home);
+  await approveLandlordOf(page, home);
+  await main(page).getByRole("link", { name: "Back to the home" }).click();
+  await expect(page).toHaveURL(`${adminSite}/homes/${home}`);
+  await main(page).getByRole("button", { name: "Approve" }).click();
+  await expect(section(page, "Status")).toContainText("Live");
 
   const visitor = await browser.newPage();
   await openPublicPage(visitor);
@@ -149,6 +156,9 @@ test("an admin sees what changed since the last approval", async ({ page }) => {
     /Changed since .+: bedrooms, photos\./,
   );
   await expect(section(page, "Home")).toContainText("Before: 2");
+  await expect(
+    main(page).getByRole("button", { name: "Approve" }),
+  ).toBeVisible();
   const photos = section(page, "Photos");
   await expect(photos).toContainText("1 photo is new.");
   await expect(photos.getByRole("listitem")).toHaveCount(4);

@@ -194,6 +194,8 @@ class LandlordHomeControllerTest : LandlordTest() {
                 "availableFrom" to "Choose a move-in date.",
                 "petsAllowed" to "Choose if pets are allowed.",
                 "photos" to "Add at least 3 photos.",
+                "proof" to "Add proof that you may rent this home out.",
+                "identity" to "We need your ID first.",
             ),
             reply.errors(),
         )
@@ -205,6 +207,8 @@ class LandlordHomeControllerTest : LandlordTest() {
         val home = newDraft()
         saveDetails(home, details - "houseRules")
         saveTerms(home, terms)
+        setIdentity(read(home).landlordAccountId, "WAITING")
+        addProof(home)
         addPhotos(home, count = 2)
         assertEquals(setOf("photos"), act(home, "submit").errors().keys)
         assertEquals(201, upload(home, smallPhoto).status)
@@ -214,6 +218,42 @@ class LandlordHomeControllerTest : LandlordTest() {
         assertFalse(isPublic(home))
 
         assertEquals("DRAFT", act(home, "withdraw").body()["status"].asString())
+    }
+
+    @Test
+    fun `a home is sent only while we have the ID of its landlord`() {
+        listOf("NOT_SENT" to 400, "WAITING" to 200, "VERIFIED" to 200, "RETURNED" to 400).forEach { (state, status) ->
+            val home = liveHome { this.status = "DRAFT" }
+            addProof(home)
+            setIdentity(read(home).landlordAccountId, state)
+
+            val reply = act(home, "submit")
+
+            assertEquals(status, reply.status, state)
+            if (status == 400) assertEquals(mapOf("identity" to "We need your ID first."), reply.errors())
+        }
+    }
+
+    @Test
+    fun `an address needs proof until it is approved`() {
+        val home = liveHome { status = "DRAFT" }
+        assertEquals(setOf("proof"), act(home, "submit").errors().keys)
+        addProof(home)
+        assertEquals(200, act(home, "submit").status)
+        asAdmin(POST, "/api/v1/admin/homes/$home/approve", mapOf("revision" to 1))
+        db.execute("update documents.document set delete_after = now() where owner_id = ?", home)
+
+        saveDetails(home, detailsOf(home).put("title", "Sunny corner flat"))
+        assertEquals(200, act(home, "submit").status)
+        act(home, "withdraw")
+
+        saveDetails(home, detailsOf(home).put("streetAddress", "14 Example Street"))
+        assertEquals(setOf("proof"), act(home, "submit").errors().keys)
+
+        saveDetails(home, detailsOf(home).put("streetAddress", "12 secret-street").put("barangayCode", "1380300023"))
+        assertEquals(setOf("proof"), act(home, "submit").errors().keys)
+        addProof(home)
+        assertEquals(200, act(home, "submit").status)
     }
 
     @Test
@@ -318,6 +358,7 @@ class LandlordHomeControllerTest : LandlordTest() {
             status = "DRAFT"
             adminNote = "Add a photo of the kitchen."
         }
+        addProof(home)
         assertEquals("Add a photo of the kitchen.", open(home)["adminNote"].asString())
 
         act(home, "submit")

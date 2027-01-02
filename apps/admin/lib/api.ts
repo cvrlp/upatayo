@@ -14,6 +14,13 @@ export function api() {
   });
 }
 
+export function fileApi() {
+  return createApiClient({
+    baseUrl: setting("BACKEND_URL"),
+    getAccessToken: auth().getRenewedAccessToken,
+  });
+}
+
 export async function currentPerson(): Promise<PersonState> {
   await connection();
   const token = await auth().getAccessToken();

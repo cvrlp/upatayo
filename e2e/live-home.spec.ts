@@ -1,5 +1,5 @@
 import type { APIRequestContext } from "@playwright/test";
-import { approve } from "./admin";
+import { approve, approveLandlordOf } from "./admin";
 import {
   addFinishedHome,
   addPhotos,
@@ -15,7 +15,7 @@ import {
   section,
   sendForApproval,
   signIn,
-  startAccount,
+  startAccountWithId,
   takeOffline,
   website,
 } from "./landlord";
@@ -41,9 +41,10 @@ test("a live home is paused, shown again and marked as rented", async ({
   page,
   request,
 }) => {
-  await startAccount(page, landlord);
+  await startAccountWithId(page, landlord);
   home = await addFinishedHome(page, "House on the hill");
   await sendForApproval(page);
+  await approveLandlordOf(page, home);
   await approve(page, home);
   await page.goto(`${website}/landlord/homes/${home}`);
   const status = section(page, "Status");

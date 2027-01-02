@@ -2,6 +2,9 @@ package com.upatayo.listings.internal.landlord
 
 import com.upatayo.billing.RentFees
 import com.upatayo.documents.Documents
+import com.upatayo.identity.LandlordVerification
+import com.upatayo.identity.VerificationStatus.VERIFIED
+import com.upatayo.identity.VerificationStatus.WAITING
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.LISTING
 import com.upatayo.listings.internal.db.tables.references.PLACE
@@ -34,6 +37,8 @@ class LandlordHomes(
     private val places: Places,
     private val photos: Photos,
     private val documents: Documents,
+    private val proof: HomeProof,
+    private val verification: LandlordVerification,
     private val fees: RentFees,
     private val validator: Validator,
 ) {
@@ -124,12 +129,14 @@ class LandlordHomes(
     @Transactional
     fun submit(id: UUID) {
         val home = listings.lockFor(ListingAction.SUBMIT, id)
-        val missingPhotos = if (photos.countOf(id) < FEWEST_PHOTOS) {
-            mapOf("photos" to "Add at least $FEWEST_PHOTOS photos.")
-        } else {
-            emptyMap()
+        val missing = missingIn(home.details()) + missingIn(home.terms()) + buildMap {
+            if (photos.countOf(id) < FEWEST_PHOTOS) put("photos", "Add at least $FEWEST_PHOTOS photos.")
+            if (proof.isMissing(home)) put("proof", "Add proof that you may rent this home out.")
+            if (verification.statusOf(home.landlordAccountId) !in setOf(WAITING, VERIFIED)) {
+                put("identity", "We need your ID first.")
+            }
         }
-        checkFinished(missingIn(home.details()) + missingIn(home.terms()) + missingPhotos)
+        checkFinished(missing)
         listings.change(id, ListingAction.SUBMIT)
     }
 

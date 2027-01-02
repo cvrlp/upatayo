@@ -13,6 +13,21 @@ export function StateLabel({ status }: { status: keyof typeof labels }) {
   return <Label isGood={status === "PUBLISHED"}>{labels[status]}</Label>;
 }
 
+const identityLabels = {
+  NOT_SENT: "Not sent",
+  WAITING: "Waiting for approval",
+  VERIFIED: "Approved",
+  RETURNED: "Sent back",
+};
+
+interface IdentityLabelProps {
+  status: keyof typeof identityLabels;
+}
+
+export function IdentityLabel({ status }: IdentityLabelProps) {
+  return <Label isGood={status === "VERIFIED"}>{identityLabels[status]}</Label>;
+}
+
 interface LabelProps {
   isGood?: boolean;
   children: ReactNode;

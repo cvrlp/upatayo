@@ -6,6 +6,7 @@ import { Form } from "@base-ui/react/form";
 import type { Problem } from "@upatayo/api-client";
 import { mainButton, quietButton } from "@upatayo/web-ui";
 import {
+  Fragment,
   type ReactNode,
   startTransition,
   useActionState,
@@ -21,6 +22,7 @@ interface SaveFormProps<Values> {
   maySave?: (values: Values) => Promise<boolean>;
   send?: () => Promise<Problem | null>;
   label: string;
+  links?: Record<string, ReactNode>;
   locked?: boolean;
   buttonStaysInView?: boolean;
   children: ReactNode;
@@ -44,6 +46,7 @@ export function SaveForm<Values extends Form.Values>({
   maySave,
   send,
   label,
+  links = {},
   locked = false,
   buttonStaysInView,
   children,
@@ -111,7 +114,13 @@ export function SaveForm<Values extends Form.Values>({
             {savedAt && !saving && `Saved at ${time.format(savedAt)}.`}
           </p>
           <p role="alert" className="text-alert">
-            {problem && messageOf(problem, savedAt !== null)}
+            {problem && (
+              <Message
+                problem={problem}
+                isSaved={savedAt !== null}
+                links={links}
+              />
+            )}
           </p>
         </div>
       )}
@@ -119,11 +128,33 @@ export function SaveForm<Values extends Form.Values>({
   );
 }
 
-function messageOf({ message }: Problem, isSaved: boolean) {
+interface MessageProps {
+  problem: Problem;
+  isSaved: boolean;
+  links: Record<string, ReactNode>;
+}
+
+function Message({ problem, isSaved, links }: MessageProps) {
+  const { message, errors = {} } = problem;
   if (message) return message;
-  return isSaved
-    ? "Check the parts in red, then send it again."
-    : "Check the fields in red, then save.";
+  const elsewhere = Object.keys(links).filter((name) => errors[name]);
+  const isOnlyElsewhere =
+    elsewhere.length > 0 && elsewhere.length === Object.keys(errors).length;
+
+  return (
+    <>
+      {!isOnlyElsewhere &&
+        (isSaved
+          ? "Check the parts in red, then send it again."
+          : "Check the fields in red, then save.")}
+      {elsewhere.map((name) => (
+        <Fragment key={name}>
+          {" "}
+          {errors[name]} {links[name]}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 function useUnsavedWarning(

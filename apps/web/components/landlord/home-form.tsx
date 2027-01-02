@@ -8,6 +8,7 @@ import type {
 } from "@upatayo/api-client";
 import { furnishingLabels, peso, withServiceFee } from "@upatayo/shared";
 import { TextField } from "@upatayo/web-ui/fields";
+import Link from "next/link";
 import { useState } from "react";
 import {
   deletePhoto,
@@ -35,6 +36,7 @@ type Typed = Omit<HomeDetails, "barangayCode" | "position"> &
   Omit<HomeTerms, "rentCentavos"> &
   Record<string, unknown>;
 
+const identityPage = "/landlord/verification";
 const furnishings = (
   ["UNFURNISHED", "SEMI_FURNISHED", "FURNISHED"] as const
 ).map((value) => ({ value, label: furnishingLabels[value] }));
@@ -137,6 +139,13 @@ export function HomeForm({
         !needsNewApproval(current, detailsOf(typed)) || mayChange()
       }
       send={isDraft ? send : undefined}
+      links={{
+        identity: (
+          <Link className="font-semibold underline" href={identityPage}>
+            Send your ID
+          </Link>
+        ),
+      }}
       locked={locked}
       buttonStaysInView
     >

@@ -61,8 +61,7 @@ test("photos are added in the chosen order and can be moved", async ({
   await expect(all.getByRole("status")).toHaveText("This is photo 3 of 4 now.");
 
   await choose(page, 1, "Delete");
-  await expect(savedPhotos(page)).toHaveCount(3);
-  await page.waitForLoadState("networkidle");
+  await expect(photos(page)).toHaveCount(3);
   await page.reload();
   await expect(savedPhotos(page)).toHaveCount(3);
   expect(await photoAddresses(page)).toEqual(moved.slice(1));

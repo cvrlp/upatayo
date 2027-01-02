@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page } from "@playwright/test";
+import { pdf } from "./files";
 import { fillLoginPage } from "./login";
 
 export type Role = Parameters<Page["getByRole"]>[0];
@@ -56,12 +57,35 @@ export async function register(page: Page, { email, password }: Landlord) {
   await expect(page).toHaveURL(`${website}/landlord`);
 }
 
-export async function startAccount(page: Page, landlord: Landlord) {
+export async function startAccount(
+  page: Page,
+  landlord: Landlord,
+  name = "Santos Homes",
+) {
   await register(page, landlord);
   await page.getByRole("radio", { name: "My own homes" }).click();
-  await page.getByRole("textbox", { name: "Name" }).fill("Santos Homes");
+  await page.getByRole("textbox", { name: "Name" }).fill(name);
   await page.getByRole("button", { name: "Start" }).click();
   await expect(main(page)).toContainText("You have no homes yet.");
+}
+
+export async function sendId(page: Page) {
+  await page.goto(`${website}/landlord/verification`);
+  const files = main(page).getByRole("button", { name: /^Delete file/ });
+  await main(page).getByLabel("Add files").setInputFiles(sampleFiles("bay-1"));
+  await expect(files).toHaveCount(1);
+  await main(page).getByRole("button", { name: "Send your ID" }).click();
+  await expect(section(page, "Status")).toContainText("Waiting for approval");
+  await page.goto(`${website}/landlord`);
+}
+
+export async function startAccountWithId(
+  page: Page,
+  landlord: Landlord,
+  name?: string,
+) {
+  await startAccount(page, landlord, name);
+  await sendId(page);
 }
 
 export async function signIn(
@@ -149,9 +173,18 @@ export async function fillHome(page: Page, title: string) {
   await main(page).getByRole("radio", { name: "No pets" }).click();
 }
 
+export async function addProof(page: Page) {
+  const proof = section(page, "Proof");
+  const files = proof.getByRole("button", { name: /^Delete file/ });
+  const before = await files.count();
+  await proof.getByLabel("Add files").setInputFiles([pdf("title.pdf")]);
+  await expect(files).toHaveCount(before + 1);
+}
+
 export async function addFinishedHome(page: Page, title: string) {
   const id = await addHome(page);
   await fillHome(page, title);
+  await addProof(page);
   await addPhotos(page, "bay-1", "bay-2", "bay-3");
   return id;
 }

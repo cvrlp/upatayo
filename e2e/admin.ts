@@ -13,6 +13,27 @@ export async function openAdminSite(page: Page, path: string) {
 export const openAsAdmin = (page: Page, homeId: string) =>
   openAdminSite(page, `/homes/${homeId}`);
 
+export async function openWaiting(page: Page, name: string) {
+  const rows = main(page).getByRole("listitem");
+  const row = rows.filter({ hasText: name });
+  await expect(rows.first()).toBeVisible();
+  while (!(await row.count())) {
+    const newer = page.getByRole("link", { name: /^Newer/ });
+    const path = await newer.getAttribute("href");
+    await newer.click();
+    await expect(page).toHaveURL(`${adminSite}${path}`);
+    await expect(rows.first()).toBeVisible();
+  }
+  return row;
+}
+
+export async function approveLandlordOf(page: Page, homeId: string) {
+  await openAsAdmin(page, homeId);
+  await main(page).getByRole("link", { name: "Check this landlord" }).click();
+  await main(page).getByRole("button", { name: "Approve" }).click();
+  await expect(section(page, "Status")).toContainText("Approved");
+}
+
 export async function approve(page: Page, homeId: string) {
   await openAsAdmin(page, homeId);
   await main(page).getByRole("button", { name: "Approve" }).click();
@@ -37,7 +58,7 @@ export async function removeAsAdmin(
 
 export async function decide(
   page: Page,
-  decision: "Send back" | "Remove",
+  decision: "Send back" | "Remove" | "Take back approval",
   reason: string,
 ) {
   await main(page).getByRole("button", { name: decision }).click();

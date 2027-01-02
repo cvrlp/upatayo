@@ -2,6 +2,7 @@ import {
   Alert,
   mainButton,
   PageTitle,
+  quietButton,
   SignOutButton,
   Unavailable,
 } from "@upatayo/web-ui";
@@ -11,6 +12,7 @@ import { OpenHome } from "@/components/open-home";
 import { currentPerson } from "@/lib/api";
 import { openReviews } from "@/lib/homes";
 import { waitingLabel } from "@/lib/labels";
+import { openLandlordReviews } from "@/lib/landlords";
 
 export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
@@ -47,7 +49,7 @@ async function Welcome({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           <p className="mb-6 text-lg/normal text-quiet">
             Signed in as {person.email}
           </p>
-          <WaitingLink />
+          <WaitingLinks />
           <div className="my-11">
             <OpenHome />
           </div>
@@ -60,13 +62,29 @@ async function Welcome({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   );
 }
 
-async function WaitingLink() {
-  const reviews = await openReviews();
-  if (!reviews) return <Unavailable />;
+async function WaitingLinks() {
+  const [homes, landlords] = await Promise.all([
+    openReviews(),
+    openLandlordReviews(),
+  ]);
+  if (!homes || !landlords) return <Unavailable />;
 
   return (
-    <Link className={mainButton} href="/reviews">
-      {waitingLabel(reviews.total)}
-    </Link>
+    <div className="flex flex-wrap gap-3">
+      {(
+        [
+          ["/landlords", landlords.total, "landlord"],
+          ["/reviews", homes.total, "home"],
+        ] as const
+      ).map(([path, total, what]) => (
+        <Link
+          key={path}
+          className={total > 0 ? mainButton : quietButton}
+          href={path}
+        >
+          {waitingLabel(total, what)}
+        </Link>
+      ))}
+    </div>
   );
 }

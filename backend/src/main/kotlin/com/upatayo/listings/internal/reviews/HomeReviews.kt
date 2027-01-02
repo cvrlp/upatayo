@@ -3,6 +3,7 @@ package com.upatayo.listings.internal.reviews
 import com.upatayo.audit.AuditLog
 import com.upatayo.identity.LandlordDirectory
 import com.upatayo.identity.LandlordVerification
+import com.upatayo.identity.VerificationStatus
 import com.upatayo.listings.internal.db.tables.records.ListingRecord
 import com.upatayo.listings.internal.db.tables.references.APPROVED_VERSION
 import com.upatayo.listings.internal.db.tables.references.LISTING
@@ -36,6 +37,14 @@ class HomeChangedException : ErrorResponseException(HttpStatus.CONFLICT) {
     init {
         setTitle("This home changed")
         setDetail("This home changed while you were looking at it. Open it again.")
+    }
+}
+
+class LandlordNotVerifiedException : ErrorResponseException(HttpStatus.CONFLICT) {
+
+    init {
+        setTitle("This landlord is not approved yet")
+        setDetail("Approve the ID of this landlord first.")
     }
 }
 
@@ -98,7 +107,10 @@ class HomeReviews(
 
     @Transactional
     fun approve(id: UUID, revision: Int, adminId: UUID) {
-        lockVersion(id, revision, ListingAction.APPROVE)
+        val home = lockVersion(id, revision, ListingAction.APPROVE)
+        if (verification.statusOf(home.landlordAccountId) != VerificationStatus.VERIFIED) {
+            throw LandlordNotVerifiedException()
+        }
         listings.change(id, ListingAction.APPROVE)
         keepVersion(id)
         record("HOME_APPROVED", id, adminId, revision)

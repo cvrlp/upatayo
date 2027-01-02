@@ -1,4 +1,3 @@
-import { homesLabel } from "@upatayo/shared";
 import type { PhotoChanges } from "./changes";
 
 const inManila = { dateStyle: "long", timeZone: "Asia/Manila" } as const;
@@ -7,6 +6,7 @@ const time = new Intl.DateTimeFormat("en-PH", {
   ...inManila,
   timeStyle: "short",
 });
+const counts = new Intl.NumberFormat("en-PH");
 const meters = distanceIn("meter");
 const kilometers = distanceIn("kilometer");
 
@@ -19,9 +19,9 @@ export function distanceLabel(distance: number) {
     : kilometers.format(distance / 1_000);
 }
 
-export function waitingLabel(homes: number) {
-  if (homes === 0) return "No homes are waiting";
-  return `${homesLabel(homes)} ${homes === 1 ? "is" : "are"} waiting`;
+export function waitingLabel(count: number, what: "home" | "landlord") {
+  if (count === 1) return `1 ${what} is waiting`;
+  return `${count === 0 ? "No" : counts.format(count)} ${what}s are waiting`;
 }
 
 export function photosLabel({ added, removed, reordered }: PhotoChanges) {

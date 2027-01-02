@@ -6,7 +6,7 @@ import type {
   Problem,
   VerificationResponse,
 } from "@upatayo/api-client";
-import { Label, mainButton } from "@upatayo/web-ui";
+import { IdentityLabel, mainButton } from "@upatayo/web-ui";
 import { useActionState, useRef, useState } from "react";
 import { deleteIdentityDocument, sendIdentity } from "@/app/landlord/actions";
 import { noAnswer } from "@/lib/no-answer";
@@ -17,23 +17,12 @@ import { Section } from "./section";
 import { StatusSection } from "./status-section";
 import { useFocusOnMistake } from "./use-focus-on-mistake";
 
-const states = {
-  NOT_SENT: {
-    label: "Not sent",
-    text: "Send us an ID so that we can check who you are.",
-  },
-  WAITING: {
-    label: "Waiting for approval",
-    text: "We are checking your ID. You cannot change the files now.",
-  },
-  VERIFIED: {
-    label: "Checked",
-    text: "We have checked your ID. There is nothing more to do.",
-  },
-  RETURNED: {
-    label: "Sent back",
-    text: "Change your files, then send your ID again.",
-  },
+const texts = {
+  NOT_SENT: "We need your ID before you can send a home for approval.",
+  WAITING:
+    "We are checking your ID. You cannot change the files now, but you can already send homes for approval.",
+  VERIFIED: "We approved your ID. There is nothing more to do.",
+  RETURNED: "Change your files, then send your ID again.",
 };
 
 interface IdentityEditorProps {
@@ -46,7 +35,6 @@ export function IdentityEditor({ account, verification }: IdentityEditorProps) {
   const { status, reason, documents } = verification;
   const isOpen = status === "NOT_SENT" || status === "RETURNED";
   const locked = !isOpen || role !== "OWNER";
-  const { label, text } = states[status];
 
   const [files] = useState(() =>
     createUploadList(
@@ -80,11 +68,11 @@ export function IdentityEditor({ account, verification }: IdentityEditorProps) {
     <>
       <StatusSection
         ref={statusSection}
-        label={<Label isGood={status === "VERIFIED"}>{label}</Label>}
+        label={<IdentityLabel status={status} />}
         text={
           isOpen && locked
             ? "Ask the owner of this landlord account to send their ID."
-            : text
+            : texts[status]
         }
         note={
           reason

@@ -4,11 +4,11 @@ import { IdIcon } from "../icons";
 
 const notices = {
   NOT_SENT: {
-    text: "We have not received your ID yet.",
+    text: "We need your ID before you can send a home for approval.",
     link: "Send your ID",
   },
   WAITING: { text: "We are checking your ID.", link: "See your ID" },
-  VERIFIED: { text: "We have checked your ID.", link: "See your ID" },
+  VERIFIED: { text: "We approved your ID.", link: "See your ID" },
   RETURNED: { text: "We sent your ID back to you.", link: "See why" },
 };
 
